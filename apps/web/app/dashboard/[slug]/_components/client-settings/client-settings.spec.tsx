@@ -75,15 +75,27 @@ describe("ClientSettings", () => {
     trpcMocks.clientUpdate.mockRejectedValue(trpcError("clients.slugTaken"));
     const user = userEvent.setup();
     render(<ClientSettings slug="acme" />);
+    const slug = screen.getByLabelText("URL slug");
+    const atFocus = { invalid: "", description: "" };
+    slug.addEventListener("focus", () => {
+      atFocus.invalid = slug.getAttribute("aria-invalid") ?? "";
+      atFocus.description = (slug.getAttribute("aria-describedby") ?? "")
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent ?? "")
+        .join(" ");
+    });
 
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
-    const slug = await screen.findByLabelText("URL slug");
     await waitFor(() => expect(slug).toHaveAttribute("aria-invalid", "true"));
     expect(slug).toHaveAccessibleDescription(
       "That URL is already used by another client.",
     );
-    expect(slug).toHaveFocus();
+    await waitFor(() => expect(slug).toHaveFocus());
+    expect(atFocus.invalid).toBe("true");
+    expect(atFocus.description).toBe(
+      "That URL is already used by another client.",
+    );
   });
 
   it("rejects an invalid slug before calling the API", async () => {

@@ -1,0 +1,82 @@
+import { z } from "zod";
+import { useForm } from "~/hooks/use-form";
+import Form from "./form";
+
+export const PROFILE_SCHEMA = z.object({
+  name: z.string().min(1, "name.required"),
+  email: z.email("email.invalid"),
+  plan: z.enum(["free", "pro"]),
+});
+
+export const PLAN_ITEMS = [
+  { value: "free", label: "Free" },
+  { value: "pro", label: "Pro" },
+];
+
+export const ERROR_TEXTS: Record<string, string> = {
+  "name.required": "Enter a name.",
+  "email.invalid": "Enter a valid email address.",
+  "profile.failed": "Saving failed. Try again.",
+};
+
+interface ProfileFormProps {
+  onSubmit?: (values: z.output<typeof PROFILE_SCHEMA>) => void;
+  defaultName?: string;
+  withErrorText?: boolean;
+}
+
+/** A form with one of each field, for specs and stories. */
+export function ProfileForm({
+  onSubmit,
+  defaultName = "",
+  withErrorText = true,
+}: ProfileFormProps) {
+  const form = useForm({
+    schema: PROFILE_SCHEMA,
+    defaultValues: { name: defaultName, email: "", plan: "free" },
+  });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={(values) => onSubmit?.(values)}
+      getErrorMessage={withErrorText ? (key) => ERROR_TEXTS[key] : undefined}
+      className="flex w-80 flex-col gap-4"
+    >
+      <Form.Input
+        name="name"
+        label="Name"
+        description="As shown on invoices."
+      />
+      <Form.Input name="email" label="Email" type="email" />
+      <Form.RadioGroup name="plan" label="Plan" items={PLAN_ITEMS} />
+      <Form.Error />
+      <button
+        type="button"
+        onClick={() => form.setError("root", { message: "profile.failed" })}
+      >
+        Fail
+      </button>
+      <button type="submit">Save</button>
+    </Form>
+  );
+}
+
+/** A form whose only field is a radio group with nothing picked, so it fails until one is. */
+export function RequiredPlanForm() {
+  const form = useForm({
+    schema: z.object({ plan: z.string().min(1, "plan.required") }),
+    defaultValues: { plan: "" },
+  });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={() => undefined}
+      getErrorMessage={() => "Pick a plan."}
+    >
+      <Form.RadioGroup name="plan" label="Plan" items={PLAN_ITEMS} />
+      <button type="submit">Save</button>
+    </Form>
+  );
+}

@@ -5,5 +5,3 @@ export const STATUS_ITEMS = CLIENT_STATUSES.map((status) => ({
   value: status,
   label: CLIENT_STATUS_LABELS[status],
 }));
-
-export const STATUS_LEGEND_ID = "client-status-legend";

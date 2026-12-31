@@ -1,0 +1,197 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Form > matches its snapshot 1`] = `
+<div>
+  <form
+    class="flex w-80 flex-col gap-4"
+    novalidate=""
+  >
+    <div
+      class="flex flex-col gap-1.5"
+    >
+      <label
+        class="text-sm font-medium text-foreground"
+        for="_r_0_"
+        id="_r_0_-label"
+      >
+        Name
+      </label>
+      <div
+        class="flex w-full items-center gap-2 rounded-md border border-input bg-transparent text-foreground transition-colors hover:border-primary focus-within:border-primary has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:outline-2 has-[input[aria-invalid=true]]:focus-within:outline-offset-2 has-[input[aria-invalid=true]]:focus-within:outline-destructive h-10 px-4 text-sm"
+        data-slot="input-wrapper"
+      >
+        <input
+          aria-describedby="_r_0_-description"
+          class="min-w-0 flex-1 bg-transparent placeholder:text-foreground outline-none [&[type=file]]:text-foreground file:mr-2 file:cursor-pointer file:rounded-sm file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm file:font-medium file:text-foreground disabled:cursor-not-allowed"
+          data-slot="input"
+          id="_r_0_"
+          name="name"
+          value=""
+        />
+      </div>
+      <p
+        class="text-xs text-muted-foreground"
+        id="_r_0_-description"
+      >
+        As shown on invoices.
+      </p>
+    </div>
+    <div
+      class="flex flex-col gap-1.5"
+    >
+      <label
+        class="text-sm font-medium text-foreground"
+        for="_r_1_"
+        id="_r_1_-label"
+      >
+        Email
+      </label>
+      <div
+        class="flex w-full items-center gap-2 rounded-md border border-input bg-transparent text-foreground transition-colors hover:border-primary focus-within:border-primary has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-50 has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:outline-2 has-[input[aria-invalid=true]]:focus-within:outline-offset-2 has-[input[aria-invalid=true]]:focus-within:outline-destructive h-10 px-4 text-sm"
+        data-slot="input-wrapper"
+      >
+        <input
+          class="min-w-0 flex-1 bg-transparent placeholder:text-foreground outline-none [&[type=file]]:text-foreground file:mr-2 file:cursor-pointer file:rounded-sm file:border-0 file:bg-secondary file:px-3 file:py-1 file:text-sm file:font-medium file:text-foreground disabled:cursor-not-allowed"
+          data-slot="input"
+          id="_r_1_"
+          name="email"
+          type="email"
+          value=""
+        />
+      </div>
+    </div>
+    <div
+      class="flex flex-col gap-1.5"
+    >
+      <span
+        class="text-sm font-medium text-foreground"
+        id="_r_2_-label"
+      >
+        Plan
+      </span>
+      <div
+        aria-labelledby="_r_2_-label"
+        aria-orientation="vertical"
+        aria-required="false"
+        class="flex gap-3 flex-col"
+        data-orientation="vertical"
+        data-slot="radio-group"
+        dir="ltr"
+        role="radiogroup"
+        style="outline: none;"
+        tabindex="0"
+      >
+        <div
+          class="flex items-start gap-2"
+          data-slot="radio-group-option"
+        >
+          <button
+            aria-checked="true"
+            class="size-4 shrink-0 rounded-full border border-input bg-transparent transition-colors hover:border-primary data-[state=checked]:border-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive mt-0.5"
+            data-orientation="vertical"
+            data-radix-collection-item=""
+            data-slot="radio-group-item"
+            data-state="checked"
+            id="_r_3_-free"
+            role="radio"
+            tabindex="-1"
+            type="button"
+            value="free"
+          >
+            <span
+              class="flex items-center justify-center"
+              data-slot="radio-group-indicator"
+              data-state="checked"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-circle size-2 fill-primary"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="10"
+                />
+              </svg>
+            </span>
+          </button>
+          <input
+            aria-hidden="true"
+            checked=""
+            name="plan"
+            style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 0px; height: 0px;"
+            tabindex="-1"
+            type="radio"
+            value="free"
+          />
+          <div
+            class="flex flex-col gap-0.5"
+          >
+            <label
+              class="text-sm font-medium text-foreground cursor-pointer"
+              for="_r_3_-free"
+            >
+              Free
+            </label>
+          </div>
+        </div>
+        <div
+          class="flex items-start gap-2"
+          data-slot="radio-group-option"
+        >
+          <button
+            aria-checked="false"
+            class="size-4 shrink-0 rounded-full border border-input bg-transparent transition-colors hover:border-primary data-[state=checked]:border-primary outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:focus-visible:outline-destructive mt-0.5"
+            data-orientation="vertical"
+            data-radix-collection-item=""
+            data-slot="radio-group-item"
+            data-state="unchecked"
+            id="_r_3_-pro"
+            role="radio"
+            tabindex="-1"
+            type="button"
+            value="pro"
+          />
+          <input
+            aria-hidden="true"
+            name="plan"
+            style="position: absolute; pointer-events: none; opacity: 0; margin: 0px; transform: translateX(-100%); width: 0px; height: 0px;"
+            tabindex="-1"
+            type="radio"
+            value="pro"
+          />
+          <div
+            class="flex flex-col gap-0.5"
+          >
+            <label
+              class="text-sm font-medium text-foreground cursor-pointer"
+              for="_r_3_-pro"
+            >
+              Pro
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button
+      type="button"
+    >
+      Fail
+    </button>
+    <button
+      type="submit"
+    >
+      Save
+    </button>
+  </form>
+</div>
+`;

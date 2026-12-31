@@ -5,7 +5,6 @@ import { ROUTES } from "~/app/_constants/routes";
 import { getSessionUser } from "~/utils/session";
 import DashboardTopBar from "./_components/dashboard-top-bar";
 
-// Private area: keep it out of search results.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({

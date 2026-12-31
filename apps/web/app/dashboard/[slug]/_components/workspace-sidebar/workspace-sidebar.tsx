@@ -1,8 +1,9 @@
 "use client";
 
+import { joinPath } from "@thera/contracts/routes";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Avatar, Button } from "~/components/ui";
+import { Avatar, Button, ConditionalContainer } from "~/components/ui";
 import { PlusIcon } from "~/components/icons";
 import { useToast } from "~/hooks/use-toast";
 import { cn } from "~/utils/cn";
@@ -91,18 +92,20 @@ export default function WorkspaceSidebar({
             New page
           </Button>
         </div>
-        {error ? (
+        <ConditionalContainer conditional={Boolean(error)}>
           <p role="alert" className="px-1 text-xs text-foreground">
-            {getErrorMessage(error.message)}
+            {getErrorMessage(error?.message)}
           </p>
-        ) : pages ? (
+        </ConditionalContainer>
+        <ConditionalContainer conditional={!error && Boolean(pages)}>
           <PageTree
             slug={slug}
-            nodes={buildPageTree(pages)}
+            nodes={buildPageTree(pages ?? [])}
             activePageId={pageId}
-            activeAncestorIds={getAncestorIds(pages, pageId)}
+            activeAncestorIds={getAncestorIds(pages ?? [], pageId)}
           />
-        ) : (
+        </ConditionalContainer>
+        <ConditionalContainer conditional={!error && !pages}>
           <div role="status" className="flex flex-col gap-1">
             <span className="sr-only">Loading pages</span>
             {[0, 1, 2, 3].map((row) => (
@@ -112,12 +115,12 @@ export default function WorkspaceSidebar({
               />
             ))}
           </div>
-        )}
+        </ConditionalContainer>
       </section>
 
       <ul className="flex flex-col gap-0.5 border-t border-border pt-3">
         {WORKSPACE_LINKS.map(({ label, path }) => {
-          const href = `${getWorkspacePath(slug)}/${path}`;
+          const href = joinPath(getWorkspacePath(slug), path);
           const isActive = pathname === href;
 
           return (

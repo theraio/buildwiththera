@@ -7,6 +7,7 @@ import {
   ChevronRightIcon,
   FileTextIcon,
 } from "~/components/icons";
+import { ConditionalContainer } from "~/components/ui";
 import { cn } from "~/utils/cn";
 import { FOCUS_RING_INSET } from "../../../_constants/focus-ring";
 import { getPagePath } from "../../../_utils/paths";
@@ -19,7 +20,6 @@ export default function PageTree({
   activePageId,
   activeAncestorIds = [],
 }: PageTreeProps) {
-  // Collapsed unless it holds the page being viewed.
   const [expandedIds, setExpandedIds] = useState(
     () => new Set(activeAncestorIds),
   );
@@ -56,12 +56,11 @@ export default function PageTree({
                     ? "bg-accent text-accent-foreground"
                     : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                 )}
-                // Indents one step per level, in spacing-scale units.
                 style={{
                   paddingInlineStart: `calc(var(--spacing) * ${depth * 3})`,
                 }}
               >
-                {hasChildren ? (
+                <ConditionalContainer conditional={hasChildren}>
                   <button
                     type="button"
                     aria-expanded={isExpanded}
@@ -73,15 +72,17 @@ export default function PageTree({
                       FOCUS_RING_INSET,
                     )}
                   >
-                    {isExpanded ? (
+                    <ConditionalContainer conditional={isExpanded}>
                       <ChevronDownIcon className="size-4" />
-                    ) : (
+                    </ConditionalContainer>
+                    <ConditionalContainer conditional={!isExpanded}>
                       <ChevronRightIcon className="size-4" />
-                    )}
+                    </ConditionalContainer>
                   </button>
-                ) : (
+                </ConditionalContainer>
+                <ConditionalContainer conditional={!hasChildren}>
                   <span aria-hidden className="size-6 shrink-0" />
-                )}
+                </ConditionalContainer>
                 <Link
                   href={getPagePath(slug, node.id)}
                   aria-current={isActive ? "page" : undefined}
@@ -91,21 +92,22 @@ export default function PageTree({
                     FOCUS_RING_INSET,
                   )}
                 >
-                  {node.icon ? (
+                  <ConditionalContainer conditional={Boolean(node.icon)}>
                     <span aria-hidden>{node.icon}</span>
-                  ) : (
+                  </ConditionalContainer>
+                  <ConditionalContainer conditional={!node.icon}>
                     <FileTextIcon className="size-4 shrink-0" />
-                  )}
+                  </ConditionalContainer>
                   <span title={node.title} className="truncate">
                     {node.title}
                   </span>
                 </Link>
               </div>
-              {hasChildren && isExpanded && (
+              <ConditionalContainer conditional={hasChildren && isExpanded}>
                 <div id={childrenId}>
                   {renderNodes(node.children, depth + 1)}
                 </div>
-              )}
+              </ConditionalContainer>
             </li>
           );
         })}

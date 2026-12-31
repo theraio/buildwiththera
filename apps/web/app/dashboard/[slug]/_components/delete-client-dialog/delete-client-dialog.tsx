@@ -1,14 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { ROUTES } from "~/app/_constants/routes";
-import { Button, Dialog } from "~/components/ui";
+import { Button, Dialog, Form } from "~/components/ui";
+import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
-import FormField from "../../../_components/form-field";
-import { getErrorMessage } from "../../../_utils/get-error-message";
 import { requestHeadingFocus } from "../../../_utils/focus-request";
-import { CONFIRM_FIELD_ID } from "./constants";
+import { getErrorMessage } from "../../../_utils/get-error-message";
+import { DELETE_CLIENT_SCHEMA } from "./constants";
 import type { DeleteClientDialogProps } from "./types";
 
 export default function DeleteClientDialog({
@@ -17,8 +17,11 @@ export default function DeleteClientDialog({
   const router = useRouter();
   const invalidate = useInvalidate();
   const [open, setOpen] = useState(false);
-  const [confirmation, setConfirmation] = useState("");
-  const [formError, setFormError] = useState<string>();
+  const form = useForm({
+    schema: DELETE_CLIENT_SCHEMA,
+    defaultValues: { confirmation: "" },
+  });
+  const isConfirmed = form.watch("confirmation") === client.name;
 
   const deleteClient = trpc.client.delete.useMutation({
     onSuccess: async () => {
@@ -26,20 +29,12 @@ export default function DeleteClientDialog({
       requestHeadingFocus();
       router.push(ROUTES.DASHBOARD);
     },
-    onError: (error) => setFormError(getErrorMessage(error.message)),
+    onError: (error) => form.setError("root", { message: error.message }),
   });
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
-    if (!next) {
-      setConfirmation("");
-      setFormError(undefined);
-    }
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    deleteClient.mutate({ id: client.id });
+    if (!next) form.reset();
   }
 
   return (
@@ -53,19 +48,18 @@ export default function DeleteClientDialog({
         title="Delete client"
         description={`This permanently deletes ${client.name} and all of its pages. This can't be undone.`}
       >
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <FormField
-            id={CONFIRM_FIELD_ID}
+        <Form
+          form={form}
+          onSubmit={() => deleteClient.mutate({ id: client.id })}
+          getErrorMessage={getErrorMessage}
+          className="flex flex-col gap-4"
+        >
+          <Form.Input
+            name="confirmation"
             label={`Type "${client.name}" to confirm`}
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
             autoComplete="off"
           />
-          {formError && (
-            <p role="alert" className="text-sm text-foreground">
-              {formError}
-            </p>
-          )}
+          <Form.Error />
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -77,12 +71,12 @@ export default function DeleteClientDialog({
             <Button
               type="submit"
               variant="destructive"
-              disabled={confirmation !== client.name || deleteClient.isPending}
+              disabled={!isConfirmed || deleteClient.isPending}
             >
               Delete client
             </Button>
           </div>
-        </form>
+        </Form>
       </Dialog>
     </>
   );

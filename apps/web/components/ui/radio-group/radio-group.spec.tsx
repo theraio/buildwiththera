@@ -125,4 +125,20 @@ describe("RadioGroup", () => {
       screen.getByRole("radiogroup", { name: "Plan" }),
     ).toBeInTheDocument();
   });
+
+  it("is described by the element aria-describedby points to", () => {
+    render(
+      <>
+        <span id="plan-help">Billed monthly</span>
+        <RadioGroup
+          aria-describedby="plan-help"
+          items={[{ value: "free", label: "Free" }]}
+        />
+      </>,
+    );
+
+    expect(screen.getByRole("radiogroup")).toHaveAccessibleDescription(
+      "Billed monthly",
+    );
+  });
 });

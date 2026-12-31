@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { ConditionalContainer } from "~/components/ui/conditional-container";
 import RadioGroupCore from "./radio-group-core";
 import { RadioGroupProps } from "./types";
@@ -16,8 +17,13 @@ function RadioGroup({
   className,
   itemClassName,
   "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
+  ref,
   "data-testid": dataTestId,
 }: RadioGroupProps) {
+  const idPrefix = useId();
+
   return (
     <RadioGroupCore
       value={value}
@@ -26,6 +32,9 @@ function RadioGroup({
       disabled={disabled}
       name={name}
       aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
+      aria-invalid={ariaInvalid}
+      ref={ref}
       orientation={orientation}
       className={cn(
         "flex gap-3",
@@ -35,7 +44,7 @@ function RadioGroup({
       data-testid={dataTestId}
     >
       {items.map((item) => {
-        const itemId = `${name ?? "radio-group"}-${item.value}`;
+        const itemId = `${idPrefix}-${item.value}`;
         const descriptionId = item.description
           ? `${itemId}-description`
           : undefined;

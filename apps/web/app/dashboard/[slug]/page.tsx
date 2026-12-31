@@ -11,7 +11,6 @@ export default async function WorkspacePage({
   const client = await getClient(slug);
   const trpc = await createServerClient();
 
-  // A new client opens on its first page: the onboarding one.
   const [firstPage] = buildPageTree(
     await trpc.page.tree.query({ clientId: client.id }),
   );

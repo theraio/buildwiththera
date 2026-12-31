@@ -2,28 +2,22 @@
 
 import { createClientInputSchema } from "@thera/contracts/clients";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { Button, Dialog } from "~/components/ui";
+import { useState } from "react";
+import { Button, Dialog, Form } from "~/components/ui";
+import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
-import { useFocusFirstInvalid } from "../../_hooks/use-focus-first-invalid";
 import { requestHeadingFocus } from "../../_utils/focus-request";
-import {
-  getErrorMessage,
-  getFieldMessages,
-} from "../../_utils/get-error-message";
+import { getErrorMessage } from "../../_utils/get-error-message";
 import { getWorkspacePath } from "../../_utils/paths";
-import FormField from "../form-field";
-import { NEW_CLIENT_FIELD_IDS } from "./constants";
 
 export default function NewClientDialog() {
   const router = useRouter();
   const invalidate = useInvalidate();
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [contactEmail, setContactEmail] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [formError, setFormError] = useState<string>();
-  const { formRef, focusFirstInvalid } = useFocusFirstInvalid();
+  const form = useForm({
+    schema: createClientInputSchema,
+    defaultValues: { name: "", contactEmail: "" },
+  });
 
   const createClient = trpc.client.create.useMutation({
     onSuccess: async (created) => {
@@ -32,32 +26,12 @@ export default function NewClientDialog() {
       requestHeadingFocus();
       router.push(getWorkspacePath(created.slug));
     },
-    onError: (error) => setFormError(getErrorMessage(error.message)),
+    onError: (error) => form.setError("root", { message: error.message }),
   });
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
-    if (!next) {
-      setName("");
-      setContactEmail("");
-      setFieldErrors({});
-      setFormError(undefined);
-    }
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setFormError(undefined);
-
-    const parsed = createClientInputSchema.safeParse({ name, contactEmail });
-    if (!parsed.success) {
-      setFieldErrors(getFieldMessages(parsed.error));
-      focusFirstInvalid();
-      return;
-    }
-
-    setFieldErrors({});
-    createClient.mutate(parsed.data);
+    if (!next) form.reset();
   }
 
   return (
@@ -71,34 +45,20 @@ export default function NewClientDialog() {
         title="New client"
         description="Creates the client's workspace with its four starter pages."
       >
-        <form
-          ref={formRef}
-          noValidate
-          onSubmit={handleSubmit}
+        <Form
+          form={form}
+          onSubmit={(values) => createClient.mutate(values)}
+          getErrorMessage={getErrorMessage}
           className="flex flex-col gap-4"
         >
-          <FormField
-            id={NEW_CLIENT_FIELD_IDS.name}
-            label="Name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            error={fieldErrors.name}
-            autoComplete="off"
-          />
-          <FormField
-            id={NEW_CLIENT_FIELD_IDS.contactEmail}
+          <Form.Input name="name" label="Name" autoComplete="off" />
+          <Form.Input
+            name="contactEmail"
             label="Contact email"
             type="email"
-            value={contactEmail}
-            onChange={(event) => setContactEmail(event.target.value)}
-            error={fieldErrors.contactEmail}
             autoComplete="off"
           />
-          {formError && (
-            <p role="alert" className="text-sm text-foreground">
-              {formError}
-            </p>
-          )}
+          <Form.Error />
           <div className="flex justify-end gap-2">
             <Button
               type="button"
@@ -111,7 +71,7 @@ export default function NewClientDialog() {
               Create client
             </Button>
           </div>
-        </form>
+        </Form>
       </Dialog>
     </>
   );

@@ -1,3 +1,4 @@
+import { joinPath } from "@thera/contracts/routes";
 import { ROUTES } from "~/app/_constants/routes";
 
 /**
@@ -7,7 +8,7 @@ import { ROUTES } from "~/app/_constants/routes";
  * @returns The workspace path, e.g. `/dashboard/acme`.
  */
 export function getWorkspacePath(slug: string): string {
-  return `${ROUTES.DASHBOARD}/${slug}`;
+  return joinPath(ROUTES.DASHBOARD, slug);
 }
 
 /**
@@ -18,5 +19,5 @@ export function getWorkspacePath(slug: string): string {
  * @returns The page path, e.g. `/dashboard/acme/p/<id>`.
  */
 export function getPagePath(slug: string, pageId: string): string {
-  return `${getWorkspacePath(slug)}/p/${pageId}`;
+  return joinPath(getWorkspacePath(slug), "p", pageId);
 }
