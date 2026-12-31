@@ -7,14 +7,21 @@ import {
   MAX_TRPC_BODY_BYTES,
 } from "@thera/contracts/routes";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
+import {
+  OTP_MIN_RESPONSE_MS,
+  OTP_SEND_PATH,
+  OTP_SIGN_IN_PATH,
+} from "./auth/constants.ts";
 import { hasSessionCookie } from "./auth/utils/session-cookie.ts";
 import { createAuth } from "./auth/utils/better-auth.ts";
 import { getAuthConfig } from "./auth/utils/config.ts";
+import { withMinimumDuration } from "./auth/utils/min-duration.ts";
 import { getSessionUser } from "./auth/utils/session-user.ts";
 import { createDatabase } from "./db/client.ts";
+import { getEmailService } from "./email/email.ts";
 import { getStorageConfig } from "./files/config.ts";
 import { createStorage } from "./files/storage.ts";
 import { createUploadHandler } from "./files/upload.ts";
@@ -28,13 +35,26 @@ import { getLoggableError } from "./trpc/utils.ts";
 
 const TRPC_ROUTES = joinPath(API_PATHS.trpc, "*");
 const AUTH_ROUTES = joinPath(API_PATHS.auth, "*");
+const OTP_ROUTES = new Set([
+  joinPath(API_PATHS.auth, OTP_SEND_PATH),
+  joinPath(API_PATHS.auth, OTP_SIGN_IN_PATH),
+]);
+
+// Route and duration only: no email, IP or code.
+function warnSlowOtpRoute(path: string, elapsedMs: number) {
+  console.warn(
+    `OTP route ${path} took ${elapsedMs} ms, over the ${OTP_MIN_RESPONSE_MS} ms response floor`,
+  );
+}
 
 export async function createApp(): Promise<Hono> {
   const app = new Hono();
   // Read first, so a misconfigured production server fails before it connects to anything.
   const authConfig = getAuthConfig();
+  // Throws in production without SMTP_URL/EMAIL_FROM; prints emails to stdout in dev without them.
+  const email = getEmailService();
   const db = await createDatabase();
-  const auth = createAuth(db, authConfig);
+  const auth = createAuth(db, authConfig, email);
   // `null` when S3 isn't configured outside production: uploads answer 503 then.
   const storageConfig = getStorageConfig();
   const storage = storageConfig ? createStorage(storageConfig) : null;
@@ -91,7 +111,19 @@ export async function createApp(): Promise<Hono> {
     }),
   );
   // Better Auth's routes (Google sign-in and its callback, session, sign-out).
-  app.on(["GET", "POST"], AUTH_ROUTES, (ctx) => auth.handler(ctx.req.raw));
+  const handleAuth = (ctx: Context) => {
+    const path = new URL(ctx.req.url).pathname;
+    // Around the whole handler: Better Auth's own `after` hook never runs when a `before` hook
+    // answers or throws.
+    return OTP_ROUTES.has(path)
+      ? withMinimumDuration(
+          OTP_MIN_RESPONSE_MS,
+          () => auth.handler(ctx.req.raw),
+          warnSlowOtpRoute.bind(null, path),
+        )
+      : auth.handler(ctx.req.raw);
+  };
+  app.on(["GET", "POST"], AUTH_ROUTES, handleAuth);
   // Per-IP limit on every tRPC request, ahead of the handler: `createContext` looks the session up
   // (a database query), which a flood must not reach.
   app.use(

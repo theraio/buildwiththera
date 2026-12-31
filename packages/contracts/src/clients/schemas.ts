@@ -6,6 +6,7 @@ import {
   MAX_NAME_LENGTH,
   MAX_SLUG_LENGTH,
   RESERVED_SLUGS,
+  SLUG_PATTERN,
 } from "./constants.ts";
 
 const idSchema = z.uuid(CLIENT_ERRORS.idInvalid);
@@ -16,11 +17,10 @@ const nameSchema = z
   .min(1, CLIENT_ERRORS.nameInvalid)
   .max(MAX_NAME_LENGTH, CLIENT_ERRORS.nameInvalid);
 
-// Lowercase letters and digits, joined by single hyphens: what the slug generator produces.
 const slugSchema = z
   .string({ error: CLIENT_ERRORS.slugInvalid })
   .max(MAX_SLUG_LENGTH, CLIENT_ERRORS.slugInvalid)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, CLIENT_ERRORS.slugInvalid)
+  .regex(SLUG_PATTERN, CLIENT_ERRORS.slugInvalid)
   .refine((slug) => !RESERVED_SLUGS.includes(slug), CLIENT_ERRORS.slugReserved);
 
 const contactEmailSchema = z

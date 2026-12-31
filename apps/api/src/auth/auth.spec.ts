@@ -24,6 +24,7 @@ vi.mock("better-auth/adapters/drizzle", async () => {
 const { createAuth } = await import("./utils/better-auth.ts");
 
 const OWNER_EMAIL = "owner@example.com";
+const EMAIL = { send: async () => undefined };
 const GOOGLE_SOURCE = {
   method: "oauth",
   oauth: { providerId: "google" },
@@ -39,7 +40,7 @@ const CONFIG = {
 
 /** Creates a user the way a first Google sign-in does, which runs the `create.before` hook. */
 async function createUser(email: string, emailVerified = true) {
-  const auth = createAuth({} as Database, CONFIG);
+  const auth = createAuth({} as Database, CONFIG, EMAIL);
   const { internalAdapter } = await auth.$context;
   return internalAdapter.createUser(
     { email, name: "Someone", emailVerified },
@@ -70,7 +71,7 @@ describe("owner-only sign-in", () => {
 
   it("rejects any other email without creating a user row", async () => {
     await expect(createUser("intruder@example.com")).rejects.toThrow(
-      "Only the owner can sign in",
+      "Not allowed to sign in",
     );
 
     expect(store.user).toEqual([]);
@@ -78,14 +79,18 @@ describe("owner-only sign-in", () => {
 
   it("rejects the owner's email when Google hasn't verified it, without creating a user row", async () => {
     await expect(createUser(OWNER_EMAIL, false)).rejects.toThrow(
-      "Only the owner can sign in",
+      "Not allowed to sign in",
     );
 
     expect(store.user).toEqual([]);
   });
 
   it("rejects everyone when no owner is configured", async () => {
-    const auth = createAuth({} as Database, { ...CONFIG, ownerEmail: null });
+    const auth = createAuth(
+      {} as Database,
+      { ...CONFIG, ownerEmail: null },
+      EMAIL,
+    );
     const { internalAdapter } = await auth.$context;
 
     await expect(
@@ -93,7 +98,7 @@ describe("owner-only sign-in", () => {
         { email: OWNER_EMAIL, name: "Owner", emailVerified: true },
         GOOGLE_SOURCE,
       ),
-    ).rejects.toThrow("Only the owner can sign in");
+    ).rejects.toThrow("Not allowed to sign in");
     expect(store.user).toEqual([]);
   });
 });

@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./access": {
+      "development": "./src/access/index.ts",
+      "types": "./dist/access/index.d.ts",
+      "default": "./dist/access/index.js"
+    },
     "./auth": {
       "development": "./src/auth/index.ts",
       "types": "./dist/auth/index.d.ts",
@@ -28,6 +33,11 @@
       "development": "./src/pages/index.ts",
       "types": "./dist/pages/index.d.ts",
       "default": "./dist/pages/index.js"
+    },
+    "./portal": {
+      "development": "./src/portal/index.ts",
+      "types": "./dist/portal/index.d.ts",
+      "default": "./dist/portal/index.js"
     },
     "./routes": {
       "development": "./src/routes/index.ts",

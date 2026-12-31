@@ -1,7 +1,9 @@
 import { AUTH_ERRORS } from "@thera/contracts/auth";
 import { COMMON_ERRORS } from "@thera/contracts/common";
+import { PORTAL_ERRORS, portalPagesInputSchema } from "@thera/contracts/portal";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { ZodError } from "zod";
+import { getAccessibleClientId } from "../access/utils.ts";
 import { isOwnerEmail } from "../auth/utils/owner.ts";
 import type { Context } from "./types.ts";
 import { getFieldErrors } from "./utils.ts";
@@ -64,3 +66,45 @@ export const ownerProcedure = t.procedure.use(({ ctx, next }) => {
   }
   return next({ ctx: { ...ctx, user: ctx.user } });
 });
+
+/**
+ * A procedure for a client of Thera, reading their own portal: the input must carry the client's
+ * `slug`, and the session's email must have a `client_access` row for that client, checked on every
+ * call (so removing the row locks them out at once). Inside it, `ctx.clientId` is that client's id.
+ *
+ * - `UNAUTHORIZED` without a session.
+ * - `FORBIDDEN` for the owner, who uses the dashboard, never this path.
+ * - `NOT_FOUND` for a slug that doesn't exist and for one the email has no access to, the same
+ *   answer, so it can't be used to find out which clients exist.
+ *
+ * Portal procedures only read: never put a mutation behind it.
+ */
+export const clientProcedure = t.procedure.use(
+  async ({ ctx, next, getRawInput }) => {
+    if (!ctx.user) {
+      throw new TRPCError({
+        code: "UNAUTHORIZED",
+        message: AUTH_ERRORS.unauthorized,
+      });
+    }
+    if (isOwnerEmail(ctx.user.email, ctx.ownerEmail)) {
+      throw new TRPCError({
+        code: "FORBIDDEN",
+        message: AUTH_ERRORS.forbidden,
+      });
+    }
+
+    const parsed = portalPagesInputSchema.safeParse(await getRawInput());
+    const clientId = parsed.success
+      ? await getAccessibleClientId(ctx.db, parsed.data.slug, ctx.user.email)
+      : null;
+    if (!clientId) {
+      throw new TRPCError({
+        code: "NOT_FOUND",
+        message: PORTAL_ERRORS.notFound,
+      });
+    }
+
+    return next({ ctx: { ...ctx, user: ctx.user, clientId } });
+  },
+);

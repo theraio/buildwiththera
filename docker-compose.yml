@@ -59,6 +59,11 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       OWNER_EMAIL: ${OWNER_EMAIL:-}
+      # Client sign-in codes by email (Resend SMTP). API only. Required in production (see
+      # apps/api/src/email/email.ts). EMAIL_LOG_TO_CONSOLE is deliberately not passed: the container
+      # runs in production, where the API refuses to start with it.
+      SMTP_URL: ${SMTP_URL:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
       # Uploads: the uploads-only IAM user (PutObject/GetObject on uploads/*), never the backup
       # one. Required in production (see apps/api/src/files/config.ts). No AWS_ENDPOINT_URL here:
       # the API ignores it in production, which is what this container always runs.

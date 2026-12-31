@@ -29,6 +29,20 @@
       "when": 1798681379383,
       "tag": "0003_create_task_table",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798696395511,
+      "tag": "0004_create_client_access_table",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798696395804,
+      "tag": "0005_create_otp_send_table",
+      "breakpoints": true
     }
   ]
 }
