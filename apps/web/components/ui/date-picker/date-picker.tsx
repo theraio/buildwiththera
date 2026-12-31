@@ -2,7 +2,7 @@
 
 import { CalendarIcon, XIcon } from "~/components/icons";
 import { DEFAULT_DATE_FORMAT, formatDate } from "~/utils/date";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { Calendar } from "~/components/ui/calendar";
 import { ConditionalContainer } from "~/components/ui/conditional-container";
@@ -26,10 +26,14 @@ function DatePicker({
   contentClassName,
   side,
   align,
+  id,
+  "aria-label": ariaLabel,
+  "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   "data-testid": dataTestId,
 }: DatePickerProps) {
   const contentId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [uncontrolledValue, setUncontrolledValue] = useState<Date | undefined>(
     defaultValue,
   );
@@ -37,7 +41,8 @@ function DatePicker({
   // (e.g. after clearing) must not flip the component back to uncontrolled,
   // or it would fall back to stale internal state instead of staying blank.
   const [isValueControlled] = useState(() => value !== undefined);
-  const selectedDate = isValueControlled ? value : uncontrolledValue;
+  const selectedDate =
+    (isValueControlled ? value : uncontrolledValue) ?? undefined;
 
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [isOpenControlled] = useState(() => open !== undefined);
@@ -54,13 +59,16 @@ function DatePicker({
     handleOpenChange(false);
   }
 
+  // The clear button sits beside the trigger, not over it, so each has its own target; 24px is WCAG 2.5.8's minimum.
   const showClear = !disabled && selectedDate !== undefined;
 
   return (
     <PopoverCore open={internalOpen} onOpenChange={handleOpenChange}>
-      <div className="relative inline-flex">
+      <div className="inline-flex items-center gap-1">
         <PopoverCore.Trigger asChild>
           <button
+            ref={triggerRef}
+            id={id}
             type="button"
             role="combobox"
             aria-expanded={internalOpen}
@@ -68,27 +76,31 @@ function DatePicker({
             disabled={disabled}
             data-empty={!selectedDate}
             data-slot="date-picker-trigger"
+            aria-label={ariaLabel}
+            aria-describedby={ariaDescribedBy}
             aria-invalid={ariaInvalid}
             data-testid={dataTestId}
-            className={cn(
-              datePickerTriggerVariants({ disabled, clearable: showClear }),
-              className,
-            )}
+            className={cn(datePickerTriggerVariants({ disabled }), className)}
           >
             <CalendarIcon className="size-4 shrink-0" />
-            {selectedDate ? (
-              formatDate(selectedDate, dateFormat)
-            ) : (
+            <ConditionalContainer conditional={Boolean(selectedDate)}>
+              {formatDate(selectedDate, dateFormat)}
+            </ConditionalContainer>
+            <ConditionalContainer conditional={!selectedDate}>
               <span>{placeholder}</span>
-            )}
+            </ConditionalContainer>
           </button>
         </PopoverCore.Trigger>
         <ConditionalContainer conditional={showClear}>
           <button
             type="button"
             aria-label="Clear date"
-            onClick={() => handleSelect(undefined)}
-            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-sm text-foreground outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
+            onClick={() => {
+              handleSelect(undefined);
+              // The button is gone once the date is cleared: keep focus in the control.
+              triggerRef.current?.focus();
+            }}
+            className="grid size-6 shrink-0 place-items-center rounded-sm text-foreground outline-none hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <XIcon className="size-4" />
           </button>

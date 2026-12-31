@@ -97,3 +97,19 @@ describe("page title", () => {
     }
   });
 });
+
+describe("page title and icon", () => {
+  it("reject NUL, which Postgres can't store", () => {
+    for (const field of ["title", "icon"]) {
+      const result = updatePageInputSchema.safeParse({
+        id: ID,
+        [field]: "a\u0000b",
+      });
+
+      expect(result.success).toBe(false);
+    }
+    expect(
+      updatePageInputSchema.safeParse({ id: ID, title: "Hola 👋" }).success,
+    ).toBe(true);
+  });
+});

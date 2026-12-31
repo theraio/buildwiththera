@@ -4,11 +4,6 @@ import type { FieldValues, UseFormReturn } from "react-hook-form";
 export interface FormContextValue {
   /** Turns an error's message (e.g. a contract key) into the text shown under the field. */
   getErrorMessage: (message: string) => string;
-  /**
-   * Fields announce their error as it appears, because the form validates while the user types
-   * (`onValidChange`). Off for submit-validated forms, whose focus move already reads the error.
-   */
-  liveErrors: boolean;
 }
 
 export interface FormProps<

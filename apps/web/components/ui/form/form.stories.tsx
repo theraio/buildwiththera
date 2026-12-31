@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import { ProfileForm } from "./mocks";
+import { ProfileForm, ScheduleForm } from "./mocks";
 
 const meta = {
   title: "UI/Form",
@@ -60,5 +60,23 @@ export const FocusesFirstInvalidField: Story = {
     const name = await canvas.findByLabelText("Name");
     await expect(name).toHaveAttribute("aria-invalid", "true");
     await expect(name).toHaveFocus();
+  },
+};
+
+/** The date picker and the chips input inside a form that saves as you type. */
+export const DatePickerAndChips: Story = {
+  render: () => <ScheduleForm onValidChange={fn()} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(
+      canvas.getByRole("textbox", { name: "Tags" }),
+      "b{Enter}",
+    );
+
+    await expect(canvas.getByText("Added b")).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("combobox", { name: "Due date" }),
+    ).toHaveAccessibleDescription("June 10th, 2026");
   },
 };

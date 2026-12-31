@@ -1,13 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AUTOSAVE_DELAY_MS } from "../_constants/autosave";
-import type { SaveStatus } from "../_types/save-status";
+import { AUTOSAVE_DELAY_MS } from "~/app/dashboard/_constants/autosave";
+import type { SaveStatus } from "~/app/dashboard/_types/save-status";
 
 interface UseAutosaveOptions<Patch extends object> {
   /** Sends a patch; rejecting marks the save as failed and keeps the patch for a retry. */
   save: (patch: Patch) => Promise<unknown>;
   delayMs?: number;
+  /** The form holds edits it can't hand over: closing the tab would lose them, so it still asks. */
+  invalid?: boolean;
 }
 
 /**
@@ -23,15 +25,18 @@ interface UseAutosaveOptions<Patch extends object> {
 export function useAutosave<Patch extends object>({
   save,
   delayMs = AUTOSAVE_DELAY_MS,
+  invalid = false,
 }: UseAutosaveOptions<Patch>) {
   const [status, setStatus] = useState<SaveStatus>("saved");
   const saveRef = useRef(save);
+  const invalidRef = useRef(invalid);
   const pending = useRef<Patch | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const inFlight = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     saveRef.current = save;
+    invalidRef.current = invalid;
   });
 
   const run = useCallback((): Promise<void> => {
@@ -75,9 +80,9 @@ export function useAutosave<Patch extends object>({
   );
 
   useEffect(() => {
-    // A save that can't finish before the page goes away is the one thing worth a prompt.
+    // Edits that can't be saved before the page goes away are the one thing worth a prompt.
     function warnIfUnsaved(event: BeforeUnloadEvent) {
-      if (!pending.current && !inFlight.current) return;
+      if (!pending.current && !inFlight.current && !invalidRef.current) return;
       event.preventDefault();
       event.returnValue = "";
     }

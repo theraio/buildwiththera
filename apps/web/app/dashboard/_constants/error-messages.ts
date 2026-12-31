@@ -3,6 +3,12 @@ import { CLIENT_ERRORS, MAX_NAME_LENGTH } from "@thera/contracts/clients";
 import { COMMON_ERRORS } from "@thera/contracts/common";
 import { FILE_ERRORS, MAX_FILE_BYTES } from "@thera/contracts/files";
 import { PAGE_ERRORS } from "@thera/contracts/pages";
+import {
+  MAX_LABEL_LENGTH,
+  MAX_LABELS,
+  MAX_TASK_TITLE_LENGTH,
+  TASK_ERRORS,
+} from "@thera/contracts/tasks";
 
 /** Readable text for each error key the API (or a contract schema) returns. */
 export const ERROR_MESSAGES: Record<string, string> = {
@@ -26,6 +32,15 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [PAGE_ERRORS.notFound]: "That page doesn't exist.",
   [PAGE_ERRORS.parentNotFound]: "The parent page doesn't exist.",
   [PAGE_ERRORS.notShareable]: "This kind of page can't be shared.",
+  [PAGE_ERRORS.contentInvalid]: "The text is too large or can't be saved.",
+  [TASK_ERRORS.idInvalid]: "That task doesn't exist.",
+  [TASK_ERRORS.titleInvalid]: `Enter a title of up to ${MAX_TASK_TITLE_LENGTH} characters.`,
+  [TASK_ERRORS.statusInvalid]: "Pick a column.",
+  [TASK_ERRORS.priorityInvalid]: "Pick a priority.",
+  [TASK_ERRORS.dueDateInvalid]: "Pick a valid due date.",
+  [TASK_ERRORS.labelsInvalid]: `Use up to ${MAX_LABELS} labels of up to ${MAX_LABEL_LENGTH} characters.`,
+  [TASK_ERRORS.positionInvalid]: "That position isn't valid.",
+  [TASK_ERRORS.notFound]: "That task doesn't exist. It may have been deleted.",
   [FILE_ERRORS.notFound]: "That file doesn't exist.",
   [FILE_ERRORS.fileMissing]: "Pick a file to upload.",
   [FILE_ERRORS.typeNotAllowed]:

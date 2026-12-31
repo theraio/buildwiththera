@@ -33,6 +33,11 @@
       "development": "./src/routes/index.ts",
       "types": "./dist/routes/index.d.ts",
       "default": "./dist/routes/index.js"
+    },
+    "./tasks": {
+      "development": "./src/tasks/index.ts",
+      "types": "./dist/tasks/index.d.ts",
+      "default": "./dist/tasks/index.js"
     }
   },
   "scripts": {

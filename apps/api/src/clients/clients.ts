@@ -8,10 +8,11 @@ import {
   updateClientInputSchema,
 } from "@thera/contracts/clients";
 import { TRPCError } from "@trpc/server";
-import { eq, max } from "drizzle-orm";
+import { count, eq, max, ne } from "drizzle-orm";
 import { isUniqueViolation } from "../db/utils.ts";
 import { client } from "../db/schemas/client.ts";
 import { page } from "../db/schemas/page.ts";
+import { task } from "../db/schemas/task.ts";
 import { ownerProcedure, router } from "../trpc/trpc.ts";
 import { TEMPLATE_PAGES } from "./constants.ts";
 import { getAvailableSlug } from "./utils.ts";
@@ -36,12 +37,20 @@ export const clientRouter = router({
         .from(client)
         .leftJoin(page, eq(page.clientId, client.id))
         .groupBy(client.id);
+      // Counted apart: joining tasks too would multiply each client's pages by its tasks.
+      const openTasks = await ctx.db
+        .select({ clientId: task.clientId, open: count() })
+        .from(task)
+        .where(ne(task.status, "done"))
+        .groupBy(task.clientId);
+      const openByClient = new Map(
+        openTasks.map((row) => [row.clientId, row.open]),
+      );
 
       return rows
         .map(({ client: row, lastPageUpdate }) => ({
           ...row,
-          // Tasks don't exist yet; the field is here so the UI contract is stable.
-          openTaskCount: 0,
+          openTaskCount: openByClient.get(row.id) ?? 0,
           lastActivity:
             lastPageUpdate && lastPageUpdate > row.updatedAt
               ? lastPageUpdate

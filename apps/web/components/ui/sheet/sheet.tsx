@@ -13,6 +13,7 @@ function Sheet({
   children,
   className,
   contentId,
+  onCloseAutoFocus,
   "data-testid": dataTestId,
 }: SheetProps) {
   return (
@@ -21,6 +22,7 @@ function Sheet({
         id={contentId}
         className={className}
         data-testid={dataTestId}
+        onCloseAutoFocus={onCloseAutoFocus}
         open={open}
       >
         <div className="flex items-start justify-between gap-4">

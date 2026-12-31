@@ -6,8 +6,8 @@ type Patch = { title?: string; content?: string[] };
 
 const save = vi.fn<(patch: Patch) => Promise<unknown>>();
 
-function setup(delayMs?: number) {
-  return renderHook(() => useAutosave<Patch>({ save, delayMs }));
+function setup(delayMs?: number, invalid?: boolean) {
+  return renderHook(() => useAutosave<Patch>({ save, delayMs, invalid }));
 }
 
 /** Lets pending promise callbacks (the save's `await`s) run. */
@@ -131,6 +131,15 @@ describe("useAutosave", () => {
     expect(save).toHaveBeenCalledTimes(2);
     expect(save).toHaveBeenLastCalledWith({ content: ["a", "b"] });
     expect(result.current.status).toBe("saved");
+  });
+
+  it("asks before the tab closes while the form holds edits it can't save", () => {
+    setup(undefined, true);
+    const event = new Event("beforeunload", { cancelable: true });
+
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
   });
 
   it("asks before the tab closes while a change is unsaved, and not otherwise", async () => {

@@ -5,6 +5,7 @@ import { Controller, useFormContext } from "react-hook-form";
 import { ConditionalContainer } from "~/components/ui/conditional-container";
 import { cn } from "~/utils/cn";
 import { FormContext } from "../context";
+import { getFieldErrorMessage } from "../utils";
 import type { FormFieldProps } from "./types";
 
 function FormField({
@@ -17,7 +18,7 @@ function FormField({
   children,
 }: FormFieldProps) {
   const { control } = useFormContext();
-  const { getErrorMessage, liveErrors } = useContext(FormContext);
+  const { getErrorMessage } = useContext(FormContext);
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
@@ -31,7 +32,7 @@ function FormField({
       control={control}
       name={name}
       render={({ field, fieldState }) => {
-        const message = fieldState.error?.message;
+        const message = getFieldErrorMessage(fieldState.error);
         const error = message ? getErrorMessage(message) : undefined;
         const describedBy = [
           description ? descriptionId : undefined,
@@ -70,7 +71,7 @@ function FormField({
               {/* Magenta text on white misses AA (see DESIGN.md): the invalid border and dot carry the colour. */}
               <p
                 id={errorId}
-                role={liveErrors ? "alert" : undefined}
+                role="alert"
                 className="flex items-center gap-1.5 text-xs text-foreground"
               >
                 <span

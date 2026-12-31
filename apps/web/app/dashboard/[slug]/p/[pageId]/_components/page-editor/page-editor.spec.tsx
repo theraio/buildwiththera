@@ -195,8 +195,8 @@ describe("PageEditor", () => {
     expect(title).toHaveAttribute("aria-invalid", "true");
     expect(title).toHaveAccessibleDescription("Enter a page title.");
     expect(screen.getByRole("alert")).toHaveTextContent("Enter a page title.");
-    // Not "Saved" while the title can't be saved.
-    expect(screen.getByText("Title not saved")).toBeVisible();
+    // Not "Saved" while the change can't be saved.
+    expect(screen.getByText("Changes not saved")).toBeVisible();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
     await user.tab();
@@ -204,7 +204,7 @@ describe("PageEditor", () => {
     expect(title).toHaveValue("Kickoff Notes");
     expect(title).not.toHaveAttribute("aria-invalid");
     expect(title).not.toHaveAccessibleDescription();
-    expect(screen.queryByText("Title not saved")).not.toBeInTheDocument();
+    expect(screen.queryByText("Changes not saved")).not.toBeInTheDocument();
     expect(trpcMocks.pageUpdate).not.toHaveBeenCalled();
   });
 

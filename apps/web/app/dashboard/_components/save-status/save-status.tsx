@@ -9,13 +9,13 @@ import type { SaveStatusProps } from "./types";
 
 export default function SaveStatus({
   status,
-  titleInvalid = false,
+  invalid = false,
   onRetry,
 }: SaveStatusProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const hasFailed = status === "error";
-  const isSaved = status === "saved" && !titleInvalid;
-  const isSaving = status === "saving" && !titleInvalid;
+  const isSaved = status === "saved" && !invalid;
+  const isSaving = status === "saving" && !invalid;
 
   function handleRetry() {
     // The error (and this button) disappears once the retry starts: keep focus here, not on <body>.
@@ -61,8 +61,8 @@ export default function SaveStatus({
           </Button>
         </span>
       </ConditionalContainer>
-      <ConditionalContainer conditional={!hasFailed && titleInvalid}>
-        <span>Title not saved</span>
+      <ConditionalContainer conditional={!hasFailed && invalid}>
+        <span>Changes not saved</span>
       </ConditionalContainer>
       <ConditionalContainer conditional={isSaving}>
         <span>Saving…</span>

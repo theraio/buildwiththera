@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DATE_FORMATS } from "./constants";
-import { formatDate, formatDateRange, formatRelativeTime } from "./date";
+import {
+  formatDate,
+  formatDateRange,
+  formatRelativeTime,
+  getEndOfWeek,
+  parseDateOnly,
+} from "./date";
 
 const JUNE_10_2026 = new Date(2026, 5, 10);
 const JUNE_20_2026 = new Date(2026, 5, 20);
@@ -57,5 +63,31 @@ describe("formatRelativeTime", () => {
     expect(
       formatRelativeTime(new Date(Date.now() - 2 * 86_400_000).toISOString()),
     ).toBe("2 days ago");
+  });
+});
+
+describe("parseDateOnly", () => {
+  it("reads the day in the local time zone", () => {
+    const date = parseDateOnly("2026-06-10");
+
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([
+      2026, 5, 10,
+    ]);
+    expect(formatDate(date, DATE_FORMATS.ISO)).toBe("2026-06-10");
+  });
+});
+
+describe("getEndOfWeek", () => {
+  it("ends the week on Sunday", () => {
+    // June 10, 2026 is a Wednesday.
+    expect(formatDate(getEndOfWeek(JUNE_10_2026), DATE_FORMATS.ISO)).toBe(
+      "2026-06-14",
+    );
+    expect(
+      formatDate(getEndOfWeek(new Date(2026, 5, 14)), DATE_FORMATS.ISO),
+    ).toBe("2026-06-14");
+    expect(
+      formatDate(getEndOfWeek(new Date(2026, 5, 15)), DATE_FORMATS.ISO),
+    ).toBe("2026-06-21");
   });
 });

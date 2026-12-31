@@ -6,6 +6,8 @@ export { Button } from "./button";
 export type { ButtonProps } from "./button";
 export { Calendar } from "./calendar";
 export type { CalendarProps } from "./calendar";
+export { ChipsInput } from "./chips-input";
+export type { ChipsInputProps } from "./chips-input";
 export { Combobox } from "./combobox";
 export type {
   ComboboxOption,
@@ -22,6 +24,8 @@ export { Dialog } from "./dialog";
 export type { DialogProps } from "./dialog";
 export { Form } from "./form";
 export type {
+  FormChipsInputProps,
+  FormDatePickerProps,
   FormFieldProps,
   FormInputProps,
   FormProps,

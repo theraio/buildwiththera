@@ -1,7 +1,13 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { AutosaveForm, ProfileForm, RequiredPlanForm } from "./mocks";
+import {
+  AutosaveForm,
+  ProfileForm,
+  RequiredDueForm,
+  RequiredPlanForm,
+  ScheduleForm,
+} from "./mocks";
 
 /**
  * Records what a screen reader would find on a field the moment it takes focus.
@@ -136,14 +142,17 @@ describe("Form", () => {
     );
   });
 
-  it("leaves a submit-validated field's error to the focus move, not a live region", async () => {
+  it("announces a submit-validated field's error, mounted with its text", async () => {
     const user = userEvent.setup();
     render(<ProfileForm />);
 
     await user.click(screen.getByRole("button", { name: "Save" }));
 
-    await screen.findByText("Enter a name.");
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.map((alert) => alert.textContent)).toEqual([
+      "Enter a name.",
+      "Enter a valid email address.",
+    ]);
   });
 
   it("clears an error once the field is valid again", async () => {
@@ -221,5 +230,127 @@ describe("Form", () => {
     await user.tab();
 
     expect(onBlur).toHaveBeenCalledOnce();
+  });
+
+  describe("date picker and chips fields", () => {
+    it("names the date picker with its label and reads the day as its description", () => {
+      render(<ScheduleForm onValidChange={vi.fn()} />);
+
+      const due = screen.getByRole("combobox", { name: "Due date" });
+      expect(due).toHaveTextContent("June 10th, 2026");
+      expect(due).toHaveAccessibleDescription("June 10th, 2026");
+    });
+
+    it("saves the picked day as YYYY-MM-DD, and null once cleared", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<ScheduleForm onValidChange={onValidChange} />);
+
+      await user.click(screen.getByRole("combobox", { name: "Due date" }));
+      await user.click(screen.getByRole("button", { name: /15th/ }));
+
+      await waitFor(() =>
+        expect(onValidChange).toHaveBeenLastCalledWith({
+          due: "2026-06-15",
+          tags: ["a"],
+        }),
+      );
+      expect(screen.getByRole("combobox", { name: "Due date" })).toHaveFocus();
+
+      await user.click(screen.getByRole("button", { name: "Clear date" }));
+
+      await waitFor(() =>
+        expect(onValidChange).toHaveBeenLastCalledWith({
+          due: null,
+          tags: ["a"],
+        }),
+      );
+      expect(screen.getByRole("combobox", { name: "Due date" })).toHaveFocus();
+      expect(
+        screen.getByRole("combobox", { name: "Due date" }),
+      ).toHaveAccessibleDescription("No due date");
+    });
+
+    it("flags an unpicked required day, links its error and focuses the trigger", async () => {
+      const user = userEvent.setup();
+      render(<RequiredDueForm />);
+      const due = screen.getByRole("combobox", { name: "Due date" });
+      const atFocus = recordFocus(due);
+
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() => expect(due).toHaveAttribute("aria-invalid", "true"));
+      expect(due).toHaveAccessibleDescription("Pick a day. No due date");
+      expect(due).toHaveFocus();
+      expect(atFocus.invalid).toBe("true");
+      expect(await screen.findByRole("alert")).toHaveTextContent("Pick a day.");
+    });
+
+    it("adds and removes chips, linking the field's description", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<ScheduleForm onValidChange={onValidChange} />);
+      const input = screen.getByRole("textbox", { name: "Tags" });
+
+      expect(input).toHaveAccessibleDescription("Press Enter to add a tag.");
+      await user.type(input, "b{Enter}");
+
+      expect(screen.getByText("Added b")).toBeInTheDocument();
+      await waitFor(() =>
+        expect(onValidChange).toHaveBeenLastCalledWith({
+          due: "2026-06-10",
+          tags: ["a", "b"],
+        }),
+      );
+
+      await user.click(screen.getByRole("button", { name: "Remove tag a" }));
+
+      expect(screen.getByText("Removed a")).toBeInTheDocument();
+      expect(input).toHaveFocus();
+      await waitFor(() =>
+        expect(onValidChange).toHaveBeenLastCalledWith({
+          due: "2026-06-10",
+          tags: ["b"],
+        }),
+      );
+    });
+
+    it("announces the error of one chip as it appears and doesn't save the list", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<ScheduleForm onValidChange={onValidChange} />);
+      const input = screen.getByRole("textbox", { name: "Tags" });
+
+      await user.type(input, "abcd{Enter}");
+
+      // The error is of one item, which react-hook-form reports as an array.
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Tags have up to 3 characters.",
+      );
+      expect(input).toHaveAttribute("aria-invalid", "true");
+      expect(input).toHaveAccessibleDescription(
+        "Press Enter to add a tag. Tags have up to 3 characters.",
+      );
+      expect(input).toHaveFocus();
+      expect(onValidChange).not.toHaveBeenCalled();
+
+      await user.click(screen.getByRole("button", { name: "Remove tag abcd" }));
+
+      await waitFor(() => expect(input).not.toHaveAttribute("aria-invalid"));
+    });
+
+    it("lets the chips input refuse a tag past its maximum", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<ScheduleForm onValidChange={onValidChange} max={1} />);
+
+      await user.type(
+        screen.getByRole("textbox", { name: "Tags" }),
+        "b{Enter}",
+      );
+
+      expect(screen.getByRole("status")).toHaveTextContent("Up to 1 tag");
+      expect(onValidChange).not.toHaveBeenCalled();
+    });
   });
 });

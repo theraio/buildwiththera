@@ -14,13 +14,15 @@ const titleSchema = z
   .string({ error: PAGE_ERRORS.titleInvalid })
   .trim()
   .min(1, PAGE_ERRORS.titleInvalid)
-  .max(MAX_TITLE_LENGTH, PAGE_ERRORS.titleInvalid);
+  .max(MAX_TITLE_LENGTH, PAGE_ERRORS.titleInvalid)
+  .refine(isStorableText, PAGE_ERRORS.titleInvalid);
 
 const iconSchema = z
   .string({ error: PAGE_ERRORS.iconInvalid })
   .trim()
   .min(1, PAGE_ERRORS.iconInvalid)
   .max(MAX_ICON_LENGTH, PAGE_ERRORS.iconInvalid)
+  .refine(isStorableText, PAGE_ERRORS.iconInvalid)
   .nullable();
 
 // A lone half of a surrogate pair: not valid text, and Postgres' jsonb refuses it.
@@ -28,7 +30,7 @@ const LONE_SURROGATE =
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 /** Whether a string (a value or a key) can be stored in `jsonb`: no NUL, no lone surrogate. */
-function isStorableText(text: string): boolean {
+export function isStorableText(text: string): boolean {
   return !text.includes("\u0000") && !LONE_SURROGATE.test(text);
 }
 
@@ -61,7 +63,8 @@ function isStorableContent(content: unknown[]): boolean {
 // BlockNote's blocks: only that it's a list of storable values within the size cap is checked, not
 // each block's shape. One check, not a chain: zod runs every refinement even after one fails, and
 // the size check serializes the content, which is only safe once the depth is known to be small.
-const contentSchema = z
+/** BlockNote's blocks as the API stores them: shared by page content and task descriptions. */
+export const pageContentSchema = z
   .array(z.unknown(), { error: PAGE_ERRORS.contentInvalid })
   .refine(
     (blocks) =>
@@ -95,7 +98,7 @@ export const updatePageInputSchema = z.object({
   id: idSchema,
   title: titleSchema.optional(),
   icon: iconSchema.optional(),
-  content: contentSchema.optional(),
+  content: pageContentSchema.optional(),
 });
 
 // `parentId: null` moves the page to the top level. `position` is clamped to the last slot.

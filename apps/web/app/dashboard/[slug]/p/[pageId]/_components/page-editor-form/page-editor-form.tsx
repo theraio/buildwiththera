@@ -15,8 +15,9 @@ import { Button, ConditionalContainer, Form } from "~/components/ui";
 import { useForm } from "~/hooks/use-form";
 import { useToast } from "~/hooks/use-toast";
 import { createTrpcClient, trpc, useInvalidate } from "~/widgets/trpc/client";
+import SaveStatus from "~/app/dashboard/_components/save-status";
 import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
-import { useAutosave } from "../../_hooks/use-autosave";
+import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
 import { usePageTitle } from "../../_hooks/use-page-title";
 import { createFileUrlResolver } from "../../_utils/create-file-url-resolver";
 import {
@@ -24,7 +25,6 @@ import {
   getMarkdownFileName,
 } from "../../_utils/download-markdown";
 import { uploadFile } from "../../_utils/upload-file";
-import SaveStatus from "../save-status";
 import ShareToggle from "../share-toggle";
 import type { PageEditorFormProps, PagePatch } from "./types";
 
@@ -52,6 +52,7 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
   });
 
   const { status, schedule, flush } = useAutosave<PagePatch>({
+    invalid: titleInvalid,
     save: async (patch) => {
       await updatePage.mutateAsync({ id: page.id, ...patch });
       // The sidebar's tree shows titles.
@@ -116,7 +117,7 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SaveStatus
           status={status}
-          titleInvalid={titleInvalid}
+          invalid={titleInvalid}
           onRetry={() => void flush()}
         />
         <div className="flex flex-wrap items-center gap-3">

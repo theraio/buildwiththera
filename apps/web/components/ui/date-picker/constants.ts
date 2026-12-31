@@ -14,14 +14,9 @@ export const datePickerTriggerVariants = cva(
         true: "pointer-events-none opacity-50",
         false: "hover:border-primary",
       },
-      clearable: {
-        true: "pr-9",
-        false: "",
-      },
     },
     defaultVariants: {
       disabled: false,
-      clearable: false,
     },
   },
 );

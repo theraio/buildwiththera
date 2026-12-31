@@ -4,3 +4,4 @@ export * from "./schemas/auth.ts";
 export * from "./schemas/client.ts";
 export * from "./schemas/file.ts";
 export * from "./schemas/page.ts";
+export * from "./schemas/task.ts";
