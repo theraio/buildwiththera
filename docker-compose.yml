@@ -71,6 +71,10 @@ services:
       S3_REGION: ${S3_REGION:-}
       UPLOADS_AWS_ACCESS_KEY_ID: ${UPLOADS_AWS_ACCESS_KEY_ID:-}
       UPLOADS_AWS_SECRET_ACCESS_KEY: ${UPLOADS_AWS_SECRET_ACCESS_KEY:-}
+      # The GitHub App (read-only statistics). Reaches the API only. Required in production (see
+      # apps/api/src/github/config.ts).
+      GITHUB_APP_ID: ${GITHUB_APP_ID:-}
+      GITHUB_APP_PRIVATE_KEY: ${GITHUB_APP_PRIVATE_KEY:-}
     networks:
       default:
         aliases: [thera-api]

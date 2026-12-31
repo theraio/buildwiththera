@@ -25,6 +25,10 @@ interface ComboboxSharedProps {
   side?: ComboboxCoreContentProps["side"];
   align?: ComboboxCoreContentProps["align"];
   sideOffset?: number;
+  id?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
   "data-testid"?: string;
 }
 

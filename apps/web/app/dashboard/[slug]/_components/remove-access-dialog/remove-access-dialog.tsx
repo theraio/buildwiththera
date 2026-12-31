@@ -18,14 +18,15 @@ export default function RemoveAccessDialog({
   const invalidate = useInvalidate();
   const toast = useToast();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const removedRef = useRef(false);
   const form = useForm({ schema: REMOVE_ACCESS_SCHEMA, defaultValues: {} });
 
   const removeAccess = trpc.access.remove.useMutation({
     onSuccess: async () => {
       toast.success("Access removed");
       await invalidate(trpc.access.list, { clientId });
+      removedRef.current = true;
       onClose();
-      onRemoved();
     },
     onError: (error) => {
       form.setError("root", { message: error.message });
@@ -48,6 +49,13 @@ export default function RemoveAccessDialog({
     cancelRef.current?.focus();
   }
 
+  function handleCloseAutoFocus(event: Event) {
+    if (!removedRef.current) return;
+    removedRef.current = false;
+    event.preventDefault();
+    onRemoved();
+  }
+
   function handleSubmit() {
     if (access && !removeAccess.isPending) {
       removeAccess.mutate({ id: access.id });
@@ -59,6 +67,7 @@ export default function RemoveAccessDialog({
       open={access !== null}
       onOpenChange={handleOpenChange}
       onOpenAutoFocus={handleOpenAutoFocus}
+      onCloseAutoFocus={handleCloseAutoFocus}
       title="Remove access"
       description={
         access

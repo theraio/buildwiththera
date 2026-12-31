@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import Dialog from "./dialog";
@@ -116,5 +116,97 @@ describe("Dialog", () => {
     render(<Choice />);
 
     expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+  });
+
+  it("opens on a combobox when it is the first control", () => {
+    render(
+      <Dialog open onOpenChange={() => {}} title="Pick">
+        <button role="combobox" aria-expanded="false" aria-controls="list">
+          Select
+        </button>
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("combobox")).toHaveFocus();
+  });
+
+  describe("when it closes", () => {
+    // Opens from state, like the dashboard's dialogs: there is no Radix Trigger.
+    function Opener({
+      onCloseAutoFocus,
+    }: {
+      onCloseAutoFocus?: (event: Event) => void;
+    }) {
+      const [open, setOpen] = useState(false);
+      const [showOpener, setShowOpener] = useState(true);
+      return (
+        <>
+          {showOpener && <button onClick={() => setOpen(true)}>Open it</button>}
+          <button onClick={() => setShowOpener(false)}>Remove opener</button>
+          <button>Elsewhere</button>
+          <Dialog
+            open={open}
+            onOpenChange={setOpen}
+            title="Feedback"
+            onCloseAutoFocus={onCloseAutoFocus}
+          >
+            <button
+              onClick={() => {
+                setShowOpener(false);
+                setOpen(false);
+              }}
+            >
+              Remove and close
+            </button>
+          </Dialog>
+        </>
+      );
+    }
+
+    it("gives focus back to the element that had it when it opened", async () => {
+      const user = userEvent.setup();
+      render(<Opener />);
+
+      await user.click(screen.getByRole("button", { name: "Open it" }));
+      await user.keyboard("{Escape}");
+
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Open it" })).toHaveFocus(),
+      );
+    });
+
+    it("lets the caller's preventDefault win over restoring the opener", async () => {
+      const user = userEvent.setup();
+      render(
+        <Opener
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            screen.getByRole("button", { name: "Elsewhere" }).focus();
+          }}
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Open it" }));
+      await user.keyboard("{Escape}");
+
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus(),
+      );
+    });
+
+    it("doesn't try to focus an opener that left the page", async () => {
+      const user = userEvent.setup();
+      render(<Opener />);
+
+      await user.click(screen.getByRole("button", { name: "Open it" }));
+      await user.click(
+        screen.getByRole("button", { name: "Remove and close" }),
+      );
+
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole("button", { name: "Open it" })).toBeNull();
+    });
   });
 });

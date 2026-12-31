@@ -23,6 +23,7 @@ function callerFor(user: Context["user"]) {
     user,
     ownerEmail: OWNER.email,
     storage: null,
+    github: null,
     resHeaders: new Headers(),
   });
 }

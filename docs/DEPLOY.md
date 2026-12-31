@@ -28,6 +28,7 @@ They all live in one `.env` at the repo root (copy `.env.example`). Compose hand
 | `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY`                      | backup                   | Backup IAM user keys (below). Passed to the container as `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`.                                                                                                                                                                                                                                      |
 | `UPLOADS_AWS_ACCESS_KEY_ID`, `UPLOADS_AWS_SECRET_ACCESS_KEY`                    | api                      | Uploads IAM user keys (below). The API refuses to start in production without them.                                                                                                                                                                                                                                                          |
 | `AWS_ENDPOINT_URL`                                                              | `pnpm dev:api` only      | Optional: an S3-compatible server (moto, MinIO) for local testing. Not passed to the container, and the API ignores it (with a warning) when `NODE_ENV=production`.                                                                                                                                                                          |
+| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`                                       | api                      | The GitHub App's id and PEM private key (`\n`-escaped on one line works). The API refuses to start in production without them. See "GitHub App" below.                                                                                                                                                                                       |
 | `BACKUP_INTERVAL_SECONDS`                                                       | backup                   | Time between backups. Default `86400` (daily).                                                                                                                                                                                                                                                                                               |
 | `LIVE_NETWORK`                                                                  | compose                  | Name of alfred's external network. Default `alfred-assistant_live`.                                                                                                                                                                                                                                                                          |
 
@@ -93,8 +94,24 @@ Set by Compose itself, not from `.env`: `DATABASE_URL` (api, migrate; built from
        }
        ```
    - Put `S3_BUCKET`, `S3_REGION`, `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY`, `UPLOADS_AWS_ACCESS_KEY_ID` and `UPLOADS_AWS_SECRET_ACCESS_KEY` in `.env`. Without the S3 and uploads variables the API won't start in production. Outside production (`pnpm dev:api`) they're optional: when any is unset, uploads are disabled and `POST /upload` and `file.url` answer `503` (`files.uploadsDisabled`).
-8. Make sure alfred's Caddy sets `X-Forwarded-For` for the upstream (its `reverse_proxy` does by default). The web forwards the rightmost `X-Forwarded-For` entry to the API, which keys its rate limiting on it; without the header every client shares one bucket.
-9. Deploy (below), then sign in at `https://buildwiththera.com/dashboard` with `OWNER_EMAIL`.
+8. Create the GitHub App (below) and put `GITHUB_APP_ID` and `GITHUB_APP_PRIVATE_KEY` in `.env`. Without them the API won't start in production.
+9. Make sure alfred's Caddy sets `X-Forwarded-For` for the upstream (its `reverse_proxy` does by default). The web forwards the rightmost `X-Forwarded-For` entry to the API, which keys its rate limiting on it; without the header every client shares one bucket.
+10. Deploy (below), then sign in at `https://buildwiththera.com/dashboard` with `OWNER_EMAIL`.
+
+## GitHub App
+
+The dashboard's GitHub page reads statistics (commits, pull requests, issues) through a GitHub App with read-only access. It needs no webhooks and never writes.
+
+1. On GitHub, go to Settings > Developer settings > GitHub Apps > New GitHub App (use the organization's settings if the repositories belong to one).
+2. Name it, set any Homepage URL (`https://buildwiththera.com`), and **untick Webhook > Active**.
+3. Repository permissions, all **Read-only**: **Metadata**, **Contents**, **Pull requests**, **Issues**. Leave everything else at "No access".
+4. "Where can this GitHub App be installed?": **Only on this account** is enough.
+5. Create the App, then note its **App ID** (`GITHUB_APP_ID`) and, under "Private keys", **Generate a private key**: a `.pem` file downloads.
+6. Install the App (the App's page > Install App) on every account or organization that owns a client's repository, on all repositories or only the ones you'll link.
+7. Put the values in `.env`: `GITHUB_APP_ID=123456` and `GITHUB_APP_PRIVATE_KEY` on one line with `\n` for the line breaks (`awk 'NF {printf "%s\\n", $0}' key.pem` prints it). The API turns each `\n` back into a line break. Redeploy.
+8. Open a client's GitHub page, **Link repository** and pick a repo. Statistics are read live and cached in memory for an hour per repository; GitHub computes a repo's commit history on the first request, so a new repo can show "computing" for a minute.
+
+Keep the private key out of the repository and logs. To revoke access, delete the key on the App's page or uninstall the App; linked repos then show an error until it is reinstalled or unlinked.
 
 ## Deploy
 

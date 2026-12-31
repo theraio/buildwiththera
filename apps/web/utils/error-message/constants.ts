@@ -3,6 +3,7 @@ import { AUTH_ERRORS } from "@thera/contracts/auth";
 import { CLIENT_ERRORS, MAX_NAME_LENGTH } from "@thera/contracts/clients";
 import { COMMON_ERRORS } from "@thera/contracts/common";
 import { FILE_ERRORS, MAX_FILE_BYTES } from "@thera/contracts/files";
+import { GITHUB_ERRORS } from "@thera/contracts/github";
 import { PAGE_ERRORS } from "@thera/contracts/pages";
 import { PORTAL_ERRORS } from "@thera/contracts/portal";
 import {
@@ -61,4 +62,22 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [FILE_ERRORS.tooLarge]: `Files can be up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`,
   [FILE_ERRORS.uploadsDisabled]: "File uploads aren't set up on this server.",
   [FILE_ERRORS.uploadFailed]: "The file couldn't be uploaded. Try again.",
+  [GITHUB_ERRORS.idInvalid]: "That repository link doesn't exist.",
+  [GITHUB_ERRORS.ownerInvalid]: "That isn't a valid GitHub owner.",
+  [GITHUB_ERRORS.nameInvalid]: "That isn't a valid repository name.",
+  [GITHUB_ERRORS.repoMissing]: "Pick a repository to link.",
+  [GITHUB_ERRORS.notConfigured]:
+    "GitHub isn't set up on this server yet. Create the GitHub App and set its id and private key.",
+  [GITHUB_ERRORS.alreadyLinked]:
+    "That repository is already linked to this client.",
+  [GITHUB_ERRORS.repoNotFound]:
+    "The GitHub App can't see that repository. Install the App on its account or organization first.",
+  [GITHUB_ERRORS.notFound]:
+    "That repository link doesn't exist. It may have been removed.",
+  [GITHUB_ERRORS.requestFailed]:
+    "GitHub didn't answer as expected. Try again in a moment.",
+  [GITHUB_ERRORS.repoUnavailable]:
+    "GitHub can't show this repository. It may have been deleted, or the App was uninstalled from it.",
+  [GITHUB_ERRORS.rateLimited]:
+    "GitHub's rate limit was reached. Try again later.",
 };

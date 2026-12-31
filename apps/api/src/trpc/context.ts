@@ -3,6 +3,7 @@ import type { Context as HonoContext } from "hono";
 import type { Auth } from "../auth/types.ts";
 import { getSessionUser } from "../auth/utils/session-user.ts";
 import type { Storage } from "../files/types.ts";
+import type { GitHub } from "../github/types.ts";
 import type { Context } from "./types.ts";
 
 /**
@@ -12,12 +13,14 @@ import type { Context } from "./types.ts";
  * @param auth - The Better Auth instance.
  * @param ownerEmail - The only email `ownerProcedure` accepts (`OWNER_EMAIL`, lowercased).
  * @param storage - The S3 uploads, or `null` when they're disabled.
+ * @param github - The GitHub App client, or `null` when it isn't configured.
  * @returns The per-request context factory.
  */
 export function createContextFactory(
   auth: Auth,
   ownerEmail: string | null,
   storage: Storage | null,
+  github: GitHub | null,
 ) {
   return async (
     { resHeaders }: FetchCreateContextFnOptions,
@@ -28,6 +31,7 @@ export function createContextFactory(
       user: await getSessionUser(auth, honoCtx.req.raw.headers),
       ownerEmail,
       storage,
+      github,
       resHeaders,
     };
   };

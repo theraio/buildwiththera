@@ -29,6 +29,11 @@
       "types": "./dist/files/index.d.ts",
       "default": "./dist/files/index.js"
     },
+    "./github": {
+      "development": "./src/github/index.ts",
+      "types": "./dist/github/index.d.ts",
+      "default": "./dist/github/index.js"
+    },
     "./pages": {
       "development": "./src/pages/index.ts",
       "types": "./dist/pages/index.d.ts",
