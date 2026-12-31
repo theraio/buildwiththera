@@ -1,6 +1,6 @@
 import Link from "next/link";
 import TaskPriorityBadge from "~/app/dashboard/_components/task-priority-badge";
-import { FOCUS_RING } from "~/app/dashboard/_constants/focus-ring";
+import { FOCUS_RING } from "~/utils/focus-ring";
 import { getTasksPath } from "~/app/dashboard/_utils/paths";
 import { cn } from "~/utils/cn";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";

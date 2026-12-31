@@ -1,7 +1,7 @@
 import { ConditionalContainer } from "~/components/ui";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
 import { cn } from "~/utils/cn";
-import { FOCUS_RING } from "~/app/dashboard/_constants/focus-ring";
+import { FOCUS_RING } from "~/utils/focus-ring";
 import TaskPriorityBadge from "~/app/dashboard/_components/task-priority-badge";
 import type { TaskCardProps } from "./types";
 

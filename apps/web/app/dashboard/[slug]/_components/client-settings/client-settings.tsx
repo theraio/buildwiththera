@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from "~/widgets/trpc/client";
-import { getErrorMessage } from "../../../_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import ClientSettingsForm from "../client-settings-form";
 import DeleteClientDialog from "../delete-client-dialog";
 import type { ClientSettingsProps } from "./types";

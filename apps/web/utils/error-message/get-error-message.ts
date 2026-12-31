@@ -1,5 +1,5 @@
 import { COMMON_ERRORS } from "@thera/contracts/common";
-import { ERROR_MESSAGES } from "../_constants/error-messages";
+import { ERROR_MESSAGES } from "./constants";
 
 /**
  * Turns an API error's message (a contract i18n key) into text to show.

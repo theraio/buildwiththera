@@ -3,7 +3,7 @@
 import { TASK_STATUSES } from "@thera/contracts/tasks";
 import { useId, useState } from "react";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
-import { FOCUS_RING_INSET } from "~/app/dashboard/_constants/focus-ring";
+import { FOCUS_RING_INSET } from "~/utils/focus-ring";
 import { EllipsisIcon } from "~/components/icons";
 import { Popover } from "~/components/ui";
 import { cn } from "~/utils/cn";

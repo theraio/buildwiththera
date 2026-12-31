@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ROUTES } from "~/app/_constants/routes";
 import { Avatar, Button, Popover } from "~/components/ui";
 import { authClient } from "~/widgets/auth/client";
-import { FOCUS_RING } from "../../_constants/focus-ring";
+import { FOCUS_RING } from "~/utils/focus-ring";
 import { getInitials } from "../../_utils/get-initials";
 import type { UserMenuProps } from "./types";
 

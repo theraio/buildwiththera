@@ -7,7 +7,7 @@ import { Button, Dialog, Form } from "~/components/ui";
 import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { requestHeadingFocus } from "../../../_utils/focus-request";
-import { getErrorMessage } from "../../../_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import { DELETE_CLIENT_SCHEMA } from "./constants";
 import type { DeleteClientDialogProps } from "./types";
 

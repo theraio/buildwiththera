@@ -9,7 +9,7 @@ import type { TaskStatus } from "@thera/contracts/tasks";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
-import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import type { TaskItem } from "~/app/dashboard/_types/task";
 import type {
   BoardColumns,

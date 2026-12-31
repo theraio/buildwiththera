@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { FOCUS_RING } from "~/app/dashboard/_constants/focus-ring";
+import { FOCUS_RING } from "~/utils/focus-ring";
 import { CheckIcon } from "~/components/icons";
 import { Button, ConditionalContainer } from "~/components/ui";
 import { cn } from "~/utils/cn";

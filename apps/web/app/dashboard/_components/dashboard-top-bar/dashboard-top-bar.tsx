@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "~/app/_constants/routes";
 import { ThemeToggle } from "~/components/theme-toggle";
-import { FOCUS_RING } from "../../_constants/focus-ring";
+import { FOCUS_RING } from "~/utils/focus-ring";
 import UserMenu from "../user-menu";
 import { LINK_CLASS } from "./constants";
 import type { DashboardTopBarProps } from "./types";

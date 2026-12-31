@@ -2,7 +2,7 @@
 
 import { TASK_STATUSES } from "@thera/contracts/tasks";
 import { trpc } from "~/widgets/trpc/client";
-import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import TaskBoardView from "~/app/dashboard/[slug]/tasks/_components/task-board-view";
 import type { TaskBoardProps } from "./types";
 
