@@ -15,7 +15,7 @@ import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import DeleteTaskDialog from "~/app/dashboard/_components/delete-task-dialog";
 import SaveStatus from "~/app/dashboard/_components/save-status";
 import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
-import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import { PRIORITY_ITEMS } from "./constants";
 import type { TaskFormProps, TaskPatch } from "./types";
 

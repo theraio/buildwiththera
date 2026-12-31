@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { FOCUS_RING_INSET } from "~/app/dashboard/_constants/focus-ring";
+import { FOCUS_RING_INSET } from "~/utils/focus-ring";
 import { GripVerticalIcon } from "~/components/icons";
 import { cn } from "~/utils/cn";
 import TaskCard from "~/app/dashboard/[slug]/tasks/_components/task-card";

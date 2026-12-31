@@ -10,7 +10,7 @@ import { Button, Form } from "~/components/ui";
 import { useForm } from "~/hooks/use-form";
 import { useToast } from "~/hooks/use-toast";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
-import { getErrorMessage } from "../../../_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import { getWorkspacePath } from "../../../_utils/paths";
 import { STATUS_ITEMS } from "./constants";
 import type { ClientSettingsFormProps } from "./types";

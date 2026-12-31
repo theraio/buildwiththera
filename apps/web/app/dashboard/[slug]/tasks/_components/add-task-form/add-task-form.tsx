@@ -7,7 +7,7 @@ import { Button, Form } from "~/components/ui";
 import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
-import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import type { AddTaskFormProps } from "./types";
 
 export default function AddTaskForm({ clientId, status }: AddTaskFormProps) {

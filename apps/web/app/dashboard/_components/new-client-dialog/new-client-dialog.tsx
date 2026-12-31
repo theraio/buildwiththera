@@ -7,7 +7,7 @@ import { Button, Dialog, Form } from "~/components/ui";
 import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { requestHeadingFocus } from "../../_utils/focus-request";
-import { getErrorMessage } from "../../_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import { getWorkspacePath } from "../../_utils/paths";
 
 export default function NewClientDialog() {

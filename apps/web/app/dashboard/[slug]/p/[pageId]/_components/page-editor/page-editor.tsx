@@ -1,7 +1,7 @@
 "use client";
 
 import { trpc } from "~/widgets/trpc/client";
-import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import PageEditorForm from "../page-editor-form";
 import type { PageEditorProps } from "./types";
 

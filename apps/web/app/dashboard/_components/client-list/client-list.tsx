@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Avatar } from "~/components/ui";
 import { formatRelativeTime } from "~/utils/date";
 import { trpc } from "~/widgets/trpc/client";
-import { getErrorMessage } from "../../_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import { getInitials } from "../../_utils/get-initials";
 import { getWorkspacePath } from "../../_utils/paths";
-import { FOCUS_RING_INSET } from "../../_constants/focus-ring";
+import { FOCUS_RING_INSET } from "~/utils/focus-ring";
 import ClientStatusBadge from "../client-status-badge";
 
 export default function ClientList() {

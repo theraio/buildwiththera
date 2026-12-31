@@ -16,10 +16,10 @@ import { useForm } from "~/hooks/use-form";
 import { useToast } from "~/hooks/use-toast";
 import { createTrpcClient, trpc, useInvalidate } from "~/widgets/trpc/client";
 import SaveStatus from "~/app/dashboard/_components/save-status";
-import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
+import { getErrorMessage } from "~/utils/error-message";
 import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
 import { usePageTitle } from "../../_hooks/use-page-title";
-import { createFileUrlResolver } from "../../_utils/create-file-url-resolver";
+import { createFileUrlResolver } from "~/utils/file-url";
 import {
   downloadMarkdown,
   getMarkdownFileName,

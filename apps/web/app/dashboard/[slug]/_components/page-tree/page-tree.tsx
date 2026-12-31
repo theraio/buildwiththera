@@ -9,7 +9,7 @@ import {
 } from "~/components/icons";
 import { ConditionalContainer } from "~/components/ui";
 import { cn } from "~/utils/cn";
-import { FOCUS_RING_INSET } from "../../../_constants/focus-ring";
+import { FOCUS_RING_INSET } from "~/utils/focus-ring";
 import { getPagePath } from "../../../_utils/paths";
 import type { PageTreeNode } from "../../_types/page-tree";
 import type { PageTreeProps } from "./types";
