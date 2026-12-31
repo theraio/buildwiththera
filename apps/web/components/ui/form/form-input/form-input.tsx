@@ -1,5 +1,6 @@
 "use client";
 
+import type { FocusEvent } from "react";
 import { Input } from "~/components/ui/input";
 import FormField from "../form-field";
 import type { FormInputProps } from "./types";
@@ -11,6 +12,7 @@ function FormInput({
   description,
   fieldClassName,
   onBlur,
+  "aria-describedby": describedBy,
   ...inputProps
 }: FormInputProps) {
   return (
@@ -21,17 +23,26 @@ function FormInput({
       description={description}
       className={fieldClassName}
     >
-      {({ field, controlProps }) => (
-        <Input
-          {...inputProps}
-          {...field}
-          {...controlProps}
-          onBlur={(event) => {
-            field.onBlur();
-            onBlur?.(event);
-          }}
-        />
-      )}
+      {({ field, controlProps }) => {
+        function handleBlur(event: FocusEvent<HTMLInputElement>) {
+          field.onBlur();
+          onBlur?.(event);
+        }
+
+        return (
+          <Input
+            {...inputProps}
+            {...field}
+            {...controlProps}
+            aria-describedby={
+              [describedBy, controlProps["aria-describedby"]]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
+            onBlur={handleBlur}
+          />
+        );
+      }}
     </FormField>
   );
 }

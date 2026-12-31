@@ -56,6 +56,31 @@ describe("RichTextEditor", () => {
     expect(container.querySelector(".bn-root")).toHaveClass("ph-no-capture");
   });
 
+  it("shows the blocks without letting anyone edit them when read only", async () => {
+    const onContentChange = vi.fn();
+    render(
+      <RichTextEditor
+        initialContent={BLOCKS}
+        onContentChange={onContentChange}
+        readOnly
+        aria-label="Page content"
+      />,
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Kickoff" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Page content")).toHaveAttribute(
+      "contenteditable",
+      "false",
+    );
+    expect(screen.queryByText("Press Esc to leave the editor")).toBeNull();
+    expect(screen.getByLabelText("Page content")).not.toHaveAttribute(
+      "aria-multiline",
+    );
+    expect(onContentChange).not.toHaveBeenCalled();
+  });
+
   it("starts with a blank paragraph when the page has no content yet", async () => {
     render(
       <RichTextEditor

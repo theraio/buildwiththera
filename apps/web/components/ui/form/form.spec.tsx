@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
   AutosaveForm,
+  DescribedByForm,
   ProfileForm,
   RequiredDueForm,
   RequiredPlanForm,
@@ -46,6 +47,21 @@ describe("Form", () => {
     expect(
       screen.getByRole("radiogroup", { name: "Plan" }),
     ).toBeInTheDocument();
+  });
+
+  it("describes a field with the text it points at as well as its own error", async () => {
+    const user = userEvent.setup();
+    render(<DescribedByForm />);
+    const name = screen.getByLabelText("Name");
+    expect(name).toHaveAccessibleDescription("Names are public.");
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(name).toHaveAccessibleDescription(
+        "Names are public. Enter a name.",
+      ),
+    );
   });
 
   it("submits the validated values", async () => {

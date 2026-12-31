@@ -57,6 +57,11 @@ export const trpcMocks = {
   pageUpdate: vi.fn(),
   pageSetShared: vi.fn(),
   fileUrl: vi.fn(),
+  accessList: vi.fn(),
+  accessAdd: vi.fn(),
+  accessRemove: vi.fn(),
+  portalPages: vi.fn(),
+  portalFileUrl: vi.fn(),
   taskList: vi.fn(),
   taskGet: vi.fn(),
   taskCreate: vi.fn(),
@@ -75,6 +80,8 @@ export function resetTrpcMocks() {
   trpcMocks.pageGet.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.taskList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.taskGet.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.accessList.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.portalPages.mockReturnValue({ data: undefined, isPending: true });
 }
 
 /** The module `vi.mock("~/widgets/trpc/client")` swaps in. */
@@ -82,6 +89,9 @@ export const trpcModuleMock = {
   useInvalidate: () => trpcMocks.invalidate,
   createTrpcClient: () => ({
     file: { url: { query: (input: unknown) => trpcMocks.fileUrl(input) } },
+    portal: {
+      fileUrl: { query: (input: unknown) => trpcMocks.portalFileUrl(input) },
+    },
   }),
   trpc: {
     client: {
@@ -101,6 +111,22 @@ export const trpcModuleMock = {
         useMutation: createUseMutation((input) =>
           trpcMocks.clientDelete(input),
         ),
+      },
+    },
+    access: {
+      list: { useQuery: (...args: unknown[]) => trpcMocks.accessList(...args) },
+      add: {
+        useMutation: createUseMutation((input) => trpcMocks.accessAdd(input)),
+      },
+      remove: {
+        useMutation: createUseMutation((input) =>
+          trpcMocks.accessRemove(input),
+        ),
+      },
+    },
+    portal: {
+      pages: {
+        useQuery: (...args: unknown[]) => trpcMocks.portalPages(...args),
       },
     },
     page: {

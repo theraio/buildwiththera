@@ -1,8 +1,10 @@
+import { ACCESS_ERRORS, MAX_ACCESS_PER_CLIENT } from "@thera/contracts/access";
 import { AUTH_ERRORS } from "@thera/contracts/auth";
 import { CLIENT_ERRORS, MAX_NAME_LENGTH } from "@thera/contracts/clients";
 import { COMMON_ERRORS } from "@thera/contracts/common";
 import { FILE_ERRORS, MAX_FILE_BYTES } from "@thera/contracts/files";
 import { PAGE_ERRORS } from "@thera/contracts/pages";
+import { PORTAL_ERRORS } from "@thera/contracts/portal";
 import {
   MAX_LABEL_LENGTH,
   MAX_LABELS,
@@ -41,6 +43,17 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [TASK_ERRORS.labelsInvalid]: `Use up to ${MAX_LABELS} labels of up to ${MAX_LABEL_LENGTH} characters.`,
   [TASK_ERRORS.positionInvalid]: "That position isn't valid.",
   [TASK_ERRORS.notFound]: "That task doesn't exist. It may have been deleted.",
+  [ACCESS_ERRORS.idInvalid]: "That access entry doesn't exist.",
+  [ACCESS_ERRORS.emailInvalid]: "Enter a valid email address.",
+  [ACCESS_ERRORS.emailTaken]: "That email already has access.",
+  [ACCESS_ERRORS.emailReserved]:
+    "That email can't be a client. Use the address your client signs in with.",
+  [ACCESS_ERRORS.limitReached]: `Up to ${MAX_ACCESS_PER_CLIENT} emails can have access. Remove one first.`,
+  [ACCESS_ERRORS.notFound]:
+    "That access entry doesn't exist. It may have been removed.",
+  [PORTAL_ERRORS.slugInvalid]: "That portal link isn't valid.",
+  [PORTAL_ERRORS.idInvalid]: "That page doesn't exist.",
+  [PORTAL_ERRORS.notFound]: "That page isn't available.",
   [FILE_ERRORS.notFound]: "That file doesn't exist.",
   [FILE_ERRORS.fileMissing]: "Pick a file to upload.",
   [FILE_ERRORS.typeNotAllowed]:
