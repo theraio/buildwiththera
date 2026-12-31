@@ -1,3 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+# One version of each package that crosses the web–API boundary (the API lands in a later phase).
+# A schema or router built with one version and used with another can fail at runtime, so every
+# package references these via `catalog:`.
+catalog:
+  "@trpc/client": ^11.19.0
+  "@trpc/react-query": ^11.19.0
+  "@trpc/server": ^11.19.0
+  zod: ^4.6.6
+
 allowBuilds:
   core-js: false
   esbuild: true
