@@ -1,6 +1,9 @@
-import { publicProcedure, router } from "../trpc/trpc.ts";
+import { ownerProcedure, router } from "../trpc/trpc.ts";
 import { meGetOutputSchema } from "./schemas.ts";
 
 export const meRouter = router({
-  get: publicProcedure.output(meGetOutputSchema).query(() => ({ user: null })),
+  // The web's dashboard calls this to tell whether the session belongs to the owner.
+  get: ownerProcedure
+    .output(meGetOutputSchema)
+    .query(({ ctx }) => ({ user: ctx.user })),
 });

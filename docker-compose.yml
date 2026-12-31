@@ -52,6 +52,13 @@ services:
     environment:
       DATABASE_URL: *database-url
       DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+      # Auth secrets reach the API only, never the web. In production the API refuses to start
+      # without them (see apps/api/src/auth/utils/config.ts).
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
     networks:
       default:
         aliases: [thera-api]

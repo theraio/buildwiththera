@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Database } from "../db/client.ts";
 import { createApp } from "../server.ts";
 import { appRouter } from "./root-router.ts";
+import { RATE_LIMITS } from "../rate-limit/constants.ts";
 import { createCallerFactory } from "./trpc.ts";
 import type { Context } from "./types.ts";
 
@@ -13,7 +14,23 @@ vi.mock("../db/client.ts", () => ({
 
 const createCaller = createCallerFactory(appRouter);
 
-const context: Context = { db: {} as Database, resHeaders: new Headers() };
+const OWNER = {
+  id: crypto.randomUUID(),
+  email: "owner@example.com",
+  name: "Owner",
+};
+
+function createContext(overrides: Partial<Context> = {}): Context {
+  return {
+    db: {} as Database,
+    user: null,
+    ownerEmail: OWNER.email,
+    resHeaders: new Headers(),
+    ...overrides,
+  };
+}
+
+const context = createContext();
 
 describe("health.ping", () => {
   it("responds ok", async () => {
@@ -24,9 +41,39 @@ describe("health.ping", () => {
   });
 });
 
-describe("me.get", () => {
-  it("returns no user until auth lands", async () => {
-    expect(await createCaller(context).me.get()).toEqual({ user: null });
+describe("ownerProcedure (me.get)", () => {
+  it("rejects a call without a session with UNAUTHORIZED", async () => {
+    await expect(createCaller(context).me.get()).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+      message: "auth.unauthorized",
+    });
+  });
+
+  it("rejects a signed-in user who isn't the owner with FORBIDDEN", async () => {
+    const caller = createCaller(
+      createContext({ user: { ...OWNER, email: "someone@example.com" } }),
+    );
+
+    await expect(caller.me.get()).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "auth.forbidden",
+    });
+  });
+
+  it("rejects everyone when no owner is configured", async () => {
+    const caller = createCaller(
+      createContext({ user: OWNER, ownerEmail: null }),
+    );
+
+    await expect(caller.me.get()).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("returns the user to the owner, whatever the email's case", async () => {
+    const user = { ...OWNER, email: "Owner@Example.com" };
+
+    expect(await createCaller(createContext({ user })).me.get()).toEqual({
+      user,
+    });
   });
 });
 
@@ -53,6 +100,21 @@ describe("over HTTP", () => {
     );
 
     expect(await res.json()).toHaveLength(2);
+  });
+
+  it("answers 429 with Retry-After once a client is over the limit, counting each IP separately", async () => {
+    const ping = (ip: string) =>
+      app.request("/trpc/health.ping", { headers: { "x-forwarded-for": ip } });
+
+    for (let i = 0; i < RATE_LIMITS.requestsPerIp; i++) {
+      expect((await ping("192.0.2.10")).status).toBe(200);
+    }
+    const blocked = await ping("192.0.2.10");
+
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("retry-after")).not.toBeNull();
+    expect(await blocked.json()).toEqual({ error: "common.tooManyRequests" });
+    expect((await ping("192.0.2.11")).status).toBe(200);
   });
 
   it("returns 404 for an unknown procedure, with no stack trace", async () => {

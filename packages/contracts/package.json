@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./auth": {
+      "development": "./src/auth/index.ts",
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
+    },
     "./common": {
       "development": "./src/common/index.ts",
       "types": "./dist/common/index.d.ts",

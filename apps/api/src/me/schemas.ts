@@ -1,6 +1,5 @@
 import { z } from "zod";
 
 export const meGetOutputSchema = z.object({
-  // Always `null` until auth lands (it will carry the signed-in user).
-  user: z.null(),
+  user: z.object({ id: z.uuid(), email: z.email(), name: z.string() }),
 });

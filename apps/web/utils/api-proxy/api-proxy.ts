@@ -39,7 +39,7 @@ function getForwardedHeaders(
  * @param headers - The incoming request's headers.
  * @returns The IP, or `null` without the header.
  */
-function getClientIp(headers: Headers): string | null {
+export function getClientIp(headers: Headers): string | null {
   const entries = headers.get("x-forwarded-for")?.split(",");
 
   return entries?.at(-1)?.trim() || null;

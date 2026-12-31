@@ -27,3 +27,7 @@ Node.js backend service for Thera: a tRPC router served by Hono on Node ≥ 24, 
 | `pnpm db:push`     | Push the schema directly (local dev only) |
 
 `PORT` (default `3001`) sets the listening port; `DATABASE_URL` is required (see the root `.env.example`). `dev` and the `db:*` scripts load `apps/api/.env` if present.
+
+## Auth
+
+Owner-only: Google sign-in through Better Auth (`src/auth/`, served at `/api/auth/*`, proxied by the web), allowed only for `OWNER_EMAIL` (`databaseHooks.user.create.before`; compared lowercased, and the email must be verified). Procedures use `ownerProcedure` (`UNAUTHORIZED` without a session, `FORBIDDEN` for any other user); `publicProcedure` is only for what must work signed out. Every tRPC request is rate limited per client IP by a Hono middleware ahead of the handler, so before the session lookup (`src/rate-limit/`). `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `OWNER_EMAIL`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are required in production (startup fails otherwise); in dev missing ones fall back to defaults and nobody can sign in.

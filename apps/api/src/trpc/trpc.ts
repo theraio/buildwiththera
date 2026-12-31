@@ -1,5 +1,6 @@
+import { AUTH_ERRORS } from "@thera/contracts/auth";
 import { COMMON_ERRORS } from "@thera/contracts/common";
-import { initTRPC } from "@trpc/server";
+import { initTRPC, TRPCError } from "@trpc/server";
 import { ZodError } from "zod";
 import type { Context } from "./types.ts";
 import { getFieldErrors } from "./utils.ts";
@@ -40,7 +41,25 @@ export const router = t.router;
 export const createCallerFactory = t.createCallerFactory;
 
 /**
- * A procedure anyone can call. Every procedure is public until auth lands; from then on, only
- * endpoints that must work signed out should use it.
+ * A procedure anyone can call. **Only for endpoints that must work signed out** (today: the
+ * health check). Everything else is `ownerProcedure`. Neither counts a rate limit itself: that's a
+ * Hono middleware ahead of the tRPC handler (see `server.ts`).
  */
 export const publicProcedure = t.procedure;
+
+/**
+ * A procedure for the owner only: `UNAUTHORIZED` without a session, `FORBIDDEN` when the signed-in
+ * email isn't `OWNER_EMAIL`. Inside it, `ctx.user` is never `null`.
+ */
+export const ownerProcedure = t.procedure.use(({ ctx, next }) => {
+  if (!ctx.user) {
+    throw new TRPCError({
+      code: "UNAUTHORIZED",
+      message: AUTH_ERRORS.unauthorized,
+    });
+  }
+  if (ctx.user.email.toLowerCase() !== ctx.ownerEmail) {
+    throw new TRPCError({ code: "FORBIDDEN", message: AUTH_ERRORS.forbidden });
+  }
+  return next({ ctx: { ...ctx, user: ctx.user } });
+});
