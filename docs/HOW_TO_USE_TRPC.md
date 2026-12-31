@@ -1,8 +1,12 @@
 # How to use the tRPC integration
 
-All tRPC usage in this repo is centralized in [`widgets/trpc`](../widgets/trpc). It has its own cookie-based auth (`AUTH_COOKIE_NAME`), independent of `utils/fetcher`'s localStorage-based auth — see [Why a cookie instead of localStorage here](#why-a-cookie-instead-of-localstorage-here) below for why the two are deliberately kept separate.
+The tRPC router lives in the API ([`apps/api/src/trpc`](../apps/api/src/trpc)); the web only talks to it through [`widgets/trpc`](../apps/web/widgets/trpc):
 
-**No real login flow exists yet.** `protectedProcedure` only checks that the `spar_auth_token` cookie is present — there's no session/user lookup behind it. Build real auth against this pattern once a project needs it; don't treat `me.get` as a real "current user" endpoint.
+- The browser calls this app's same-origin `/api/trpc/*`, which `widgets/trpc/route-handler.ts` forwards to the API's `/trpc/*` (using `API_URL`, never exposed to the browser).
+- The web imports only the `AppRouter` **type** (`@thera/api/trpc`), so renaming or reshaping a procedure breaks the web's type-check. Never import runtime code from the API; shared runtime code goes in [`@thera/contracts`](../packages/contracts).
+- Plain JSON, no transformer: send dates as ISO strings. Errors carry i18n keys from `@thera/contracts` (`common.internal`, `common.invalidInput`), never stack traces.
+
+**No auth yet.** Every procedure is public and `me.get` returns `{ user: null }` until auth lands.
 
 ## Calling a procedure from a Client Component
 
@@ -21,52 +25,15 @@ export default function HealthCheck() {
 
 `trpc.<router>.<procedure>.useQuery()`/`.useMutation()` only work inside the `TrpcProvider` mounted in `app/layout.tsx` — every route already has it. For an imperative (non-hook) call — inside an event handler or effect — use `trpc.useUtils().client`, e.g. `await trpc.useUtils().client.health.ping.query()`.
 
-## Calling a procedure from a Server Component
-
-No HTTP round-trip — a direct, in-process call:
-
-```tsx
-import { createServerCaller } from "~/widgets/trpc";
-
-export default async function HealthStatus() {
-  const trpc = await createServerCaller();
-  const { status } = await trpc.health.ping();
-
-  return <p>Status: {status}</p>;
-}
-```
-
-This reuses the same `createContext()` the HTTP route uses, so a `protectedProcedure` behaves identically whether called from a Server Component or over HTTP from the browser.
-
 ## Adding a new router
 
-Each router gets its own co-located folder under `widgets/trpc/server/routers/`, following this repo's standard per-unit `index.ts` barrel pattern (same as `utils/<name>/`):
+1. In `apps/api/src/<name>/`, create `schemas.ts` (zod input/output schemas) and `<name>.ts` exporting `<name>Router`, built with `publicProcedure` and `router` from `../trpc/trpc.ts`.
+2. Register it in `apps/api/src/trpc/root-router.ts`.
+3. Add a behavior spec next to it, calling the router through `createCallerFactory(appRouter)` with a hand-built context (see `src/trpc/root-router.spec.ts`).
+4. Schemas the web also needs at runtime (e.g. form validation) go in `packages/contracts` instead.
 
-1. Create `widgets/trpc/server/routers/<name>/schema.ts` — the zod schema(s).
-2. Create `widgets/trpc/server/routers/<name>/<name>.ts`, using `publicProcedure` or `protectedProcedure` from `~/widgets/trpc/server/trpc`.
-3. Create `widgets/trpc/server/routers/<name>/index.ts`, re-exporting the router and every schema it uses (e.g. `health`'s barrel exports `healthRouter` and `healthPingOutputSchema`):
+The web needs no change: `trpc.<name>.…` is typed from the API's `AppRouter`.
 
-   ```ts
-   export { <name>Router } from "./<name>";
-   export { <name>SomeActionOutputSchema } from "./schema";
-   ```
+## Checking it by hand
 
-4. Re-export it from `widgets/trpc/server/routers/index.ts` alongside the existing routers.
-5. Register it in `widgets/trpc/server/root.ts`:
-
-   ```ts
-   import { router } from "./trpc";
-   import { healthRouter, meRouter, <name>Router } from "./routers";
-
-   export const appRouter = router({
-     health: healthRouter,
-     me: meRouter,
-     <name>: <name>Router,
-   });
-   ```
-
-6. Add a behavior test in `widgets/trpc/server/root.spec.ts` calling `appRouter.createCaller(...)` directly — no HTTP mocking needed.
-
-## Why a cookie instead of localStorage here
-
-`utils/fetcher` reads its bearer token from `localStorage`, which only exists in the browser. tRPC needs to work from Server Components too, where there's no `localStorage` at all. A cookie solves this for both: the browser sends it automatically on every request (client-side calls, via `credentials: "include"` in `widgets/trpc/client/trpc-client.ts`), and the server reads it directly via `next/headers` (Server Components, the `/api/trpc` route handler) — no token has to be manually passed around.
+`GET /api/health` on the web returns the API's `{ "status": "ok" }`, and `GET /api/trpc/health.ping` returns the procedure's result, both through the proxy. The API itself answers on `http://localhost:3001` when run with `pnpm dev:api`; in Docker it is only reachable from the web.

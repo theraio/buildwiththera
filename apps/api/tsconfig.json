@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "noEmit": true,
+    // Resolve workspace packages (e.g. @thera/contracts) to their TypeScript source, so
+    // type-checking doesn't need them built first.
+    "customConditions": ["development"]
+  },
+  "include": ["src", "*.ts", "*.mts", "*.mjs"]
+}
