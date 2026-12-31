@@ -1,3 +1,4 @@
+import { RESERVED_SLUGS } from "@thera/contracts/clients";
 import { like, or, eq } from "drizzle-orm";
 import type { Database } from "../db/client.ts";
 import { client } from "../db/schemas/client.ts";
@@ -24,7 +25,7 @@ export function slugify(name: string): string {
 }
 
 /**
- * Finds a slug for a new client: the name's own, or the first free `-2`, `-3`, ... after it.
+ * Finds a slug for a new client: the name's own, or the first free (and not reserved) `-2`, `-3`, ... after it.
  *
  * @param db - The Drizzle instance.
  * @param name - The new client's name.
@@ -40,7 +41,8 @@ export async function getAvailableSlug(
     .select({ slug: client.slug })
     .from(client)
     .where(or(eq(client.slug, base), like(client.slug, `${base}-%`)));
-  const taken = new Set(rows.map((row) => row.slug));
+  // Reserved slugs count as taken, so a client named "Tasks" gets `tasks-2`.
+  const taken = new Set([...rows.map((row) => row.slug), ...RESERVED_SLUGS]);
 
   if (!taken.has(base)) return base;
   let suffix = 2;

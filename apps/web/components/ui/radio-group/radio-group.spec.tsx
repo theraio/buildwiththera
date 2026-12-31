@@ -109,4 +109,20 @@ describe("RadioGroup", () => {
       radio.getAttribute("aria-describedby"),
     );
   });
+
+  it("is named by the element aria-labelledby points to", () => {
+    render(
+      <>
+        <span id="plan-label">Plan</span>
+        <RadioGroup
+          aria-labelledby="plan-label"
+          items={[{ value: "free", label: "Free" }]}
+        />
+      </>,
+    );
+
+    expect(
+      screen.getByRole("radiogroup", { name: "Plan" }),
+    ).toBeInTheDocument();
+  });
 });

@@ -9,8 +9,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY apps/api/package.json apps/api/
 COPY packages/contracts/package.json packages/contracts/
-# `--filter @thera/web...` includes the workspace packages the web depends on: @thera/api, whose
-# source `next build` type-checks for `AppRouter`, and @thera/contracts, which the web bundles.
+# `--filter @thera/web...` includes the workspace packages the web depends on: @thera/contracts
+# (its schemas run in the browser) and @thera/api, whose source `next build` type-checks for `AppRouter`.
 RUN pnpm install --frozen-lockfile --filter @thera/web...
 
 FROM deps AS build
@@ -26,8 +26,10 @@ ARG NEXT_PUBLIC_POSTHOG_HOST
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ENV NEXT_TELEMETRY_DISABLED=1
-# @thera/contracts is built first: the production build loads its `dist/`, not its source.
-RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN pnpm --filter @thera/contracts build && pnpm --filter @thera/web build
+# Contracts first: production builds load it from its compiled `dist/`. Its own step, so the
+# Sentry secret is only mounted for the web build.
+RUN pnpm --filter @thera/contracts build
+RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN pnpm --filter @thera/web build
 
 FROM node:24-alpine AS runner
 WORKDIR /app

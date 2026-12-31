@@ -15,6 +15,7 @@ function RadioGroup({
   orientation = "vertical",
   className,
   itemClassName,
+  "aria-labelledby": ariaLabelledBy,
   "data-testid": dataTestId,
 }: RadioGroupProps) {
   return (
@@ -24,6 +25,7 @@ function RadioGroup({
       onValueChange={onValueChange}
       disabled={disabled}
       name={name}
+      aria-labelledby={ariaLabelledBy}
       orientation={orientation}
       className={cn(
         "flex gap-3",

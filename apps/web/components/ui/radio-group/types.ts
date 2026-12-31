@@ -17,5 +17,7 @@ export interface RadioGroupProps {
   orientation?: "horizontal" | "vertical";
   className?: string;
   itemClassName?: string;
+  /** Id of the element naming the group, e.g. a `<legend>`. */
+  "aria-labelledby"?: string;
   "data-testid"?: string;
 }

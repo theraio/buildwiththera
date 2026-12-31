@@ -14,7 +14,7 @@ export const badgeVariants = cva(
       variant: {
         primary: "bg-primary text-primary-foreground [a&]:hover:bg-primary/86",
         destructive:
-          "bg-destructive/90 text-destructive-foreground [a&]:hover:bg-destructive",
+          "bg-destructive text-destructive-foreground [a&]:hover:bg-destructive/90",
         outline:
           "border-foreground/30 bg-transparent text-foreground [a&]:hover:border-primary [a&]:hover:bg-primary/10 [a&]:hover:text-primary",
         secondary:

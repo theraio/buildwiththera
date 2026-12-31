@@ -13,6 +13,7 @@ function Popover({
   className,
   contentClassName,
   contentId,
+  contentLabel,
   side,
   align,
   sideOffset,
@@ -42,6 +43,7 @@ function Popover({
       </PopoverCore.Trigger>
       <PopoverCore.Content
         id={contentId}
+        aria-label={contentLabel}
         side={side}
         align={align}
         sideOffset={sideOffset}

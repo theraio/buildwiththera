@@ -3,4 +3,4 @@ export {
   DEFAULT_DATE_FORMAT,
   DEFAULT_DATE_RANGE_FORMAT,
 } from "./constants";
-export { formatDate, formatDateRange } from "./date";
+export { formatDate, formatDateRange, formatRelativeTime } from "./date";

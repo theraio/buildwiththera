@@ -5,6 +5,7 @@ import {
   MAX_EMAIL_LENGTH,
   MAX_NAME_LENGTH,
   MAX_SLUG_LENGTH,
+  RESERVED_SLUGS,
 } from "./constants.ts";
 
 const idSchema = z.uuid(CLIENT_ERRORS.idInvalid);
@@ -19,7 +20,8 @@ const nameSchema = z
 const slugSchema = z
   .string({ error: CLIENT_ERRORS.slugInvalid })
   .max(MAX_SLUG_LENGTH, CLIENT_ERRORS.slugInvalid)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, CLIENT_ERRORS.slugInvalid);
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, CLIENT_ERRORS.slugInvalid)
+  .refine((slug) => !RESERVED_SLUGS.includes(slug), CLIENT_ERRORS.slugReserved);
 
 const contactEmailSchema = z
   .email(CLIENT_ERRORS.contactEmailInvalid)

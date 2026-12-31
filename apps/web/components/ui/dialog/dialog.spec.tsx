@@ -70,4 +70,27 @@ describe("Dialog", () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("opens on its first form field, and on the first control otherwise", () => {
+    const { rerender } = render(
+      <Dialog open onOpenChange={() => {}} title="Feedback">
+        <input aria-label="Name" />
+      </Dialog>,
+    );
+
+    expect(screen.getByLabelText("Name")).toHaveFocus();
+
+    rerender(
+      <Dialog open={false} onOpenChange={() => {}} title="Feedback">
+        <input aria-label="Name" />
+      </Dialog>,
+    );
+    rerender(
+      <Dialog open onOpenChange={() => {}} title="Feedback">
+        <p>No fields</p>
+      </Dialog>,
+    );
+
+    expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
 });
