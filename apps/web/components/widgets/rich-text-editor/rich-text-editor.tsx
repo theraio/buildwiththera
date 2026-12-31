@@ -12,6 +12,7 @@ import type { RichTextEditorProps } from "./types";
 export default function RichTextEditor({
   initialContent,
   onContentChange,
+  readOnly = false,
   uploadFile,
   resolveFileUrl,
   "aria-label": ariaLabel,
@@ -29,9 +30,11 @@ export default function RichTextEditor({
     domAttributes: {
       editor: {
         "aria-label": ariaLabel,
-        // A rich-text area is multi-line, which a bare contenteditable doesn't announce.
-        "aria-multiline": "true",
-        "aria-describedby": hintId,
+        // Editing only: a rich-text area is multi-line, which a bare contenteditable doesn't
+        // announce, and the hint is about leaving it. Neither applies to a read-only document.
+        ...(readOnly
+          ? {}
+          : { "aria-multiline": "true", "aria-describedby": hintId }),
       },
     },
   });
@@ -39,15 +42,18 @@ export default function RichTextEditor({
   return (
     <>
       {/* BlockNote's own Esc shortcut blurs the editor (unless a menu is open). */}
-      <p id={hintId} className="sr-only">
-        Press Esc to leave the editor
-      </p>
+      {!readOnly && (
+        <p id={hintId} className="sr-only">
+          Press Esc to leave the editor
+        </p>
+      )}
       {/* `ph-no-capture`: PostHog never records or autocaptures client content. */}
       <BlockNoteView
         editor={editor}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         className="thera-editor ph-no-capture"
-        onChange={() => onContentChange(editor.document)}
+        editable={!readOnly}
+        onChange={() => onContentChange?.(editor.document)}
       />
     </>
   );

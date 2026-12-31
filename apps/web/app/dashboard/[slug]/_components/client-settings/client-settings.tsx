@@ -2,6 +2,7 @@
 
 import { trpc } from "~/widgets/trpc/client";
 import { getErrorMessage } from "~/utils/error-message";
+import ClientAccess from "../client-access";
 import ClientSettingsForm from "../client-settings-form";
 import DeleteClientDialog from "../delete-client-dialog";
 import type { ClientSettingsProps } from "./types";
@@ -19,7 +20,10 @@ export default function ClientSettings({ slug }: ClientSettingsProps) {
 
   if (!client) {
     return (
-      <div role="status" className="h-64 animate-pulse rounded-2xl bg-muted">
+      <div
+        role="status"
+        className="h-64 rounded-2xl bg-muted motion-safe:animate-pulse"
+      >
         <span className="sr-only">Loading settings</span>
       </div>
     );
@@ -38,6 +42,18 @@ export default function ClientSettings({ slug }: ClientSettingsProps) {
           Details
         </h2>
         <ClientSettingsForm client={client} />
+      </section>
+      <section
+        aria-labelledby="client-access-heading"
+        className="flex flex-col gap-4"
+      >
+        <h2
+          id="client-access-heading"
+          className="text-sm font-semibold text-foreground"
+        >
+          Client access
+        </h2>
+        <ClientAccess client={client} />
       </section>
       <section
         aria-labelledby="client-danger-heading"
