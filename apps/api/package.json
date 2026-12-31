@@ -33,6 +33,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^9.39.5",
     "@types/node": "^24.19.2",
     "drizzle-kit": "^0.31.11",

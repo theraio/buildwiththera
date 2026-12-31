@@ -24,6 +24,7 @@ export const API_PROXY = {
     "x-forwarded-proto",
     "x-real-ip",
   ],
-  // Largest request body the proxy forwards (tRPC and auth inputs are small; uploads come later).
-  maxBodyBytes: 1024 * 1024,
+  // Largest request body a proxy forwards unless its route asks for more; mirrors the API's own
+  // default limit.
+  maxBodyBytes: 64 * 1024,
 } as const;

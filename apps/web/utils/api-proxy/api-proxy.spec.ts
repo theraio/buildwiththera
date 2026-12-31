@@ -140,6 +140,26 @@ describe("API proxy route", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("lets a route raise the limit, and still enforces it", async () => {
+    const big = createApiProxy(
+      "/api/trpc",
+      "/trpc",
+      API_PROXY.maxBodyBytes * 4,
+    );
+    const request = (size: number) =>
+      new Request("http://web.test/api/trpc/page.update", {
+        method: "POST",
+        headers: { "content-length": String(size) },
+        body: "{}",
+      });
+
+    expect((await big(request(API_PROXY.maxBodyBytes * 2))).status).toBe(200);
+    expect((await big(request(API_PROXY.maxBodyBytes * 4 + 1))).status).toBe(
+      413,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects a streamed body that grows past the limit with 413", async () => {
     fetchMock.mockImplementation(async (_url, init) => {
       await new Response(init!.body).arrayBuffer();

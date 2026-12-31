@@ -13,3 +13,11 @@ export const PROXY_PATHS = {
   trpc: `${PROXY_PREFIX}${API_PATHS.trpc}`,
   auth: API_PATHS.auth,
 } as const;
+
+// Both the API and the web proxy enforce these, so they must match.
+// Largest request body on `API_PATHS.trpc` from a request carrying a session cookie: a page's
+// content is up to 1M characters, 3 MB as UTF-8, plus the rest of the input.
+export const MAX_TRPC_BODY_BYTES = 4 * 1024 * 1024;
+
+// Most calls in one batched tRPC request.
+export const MAX_BATCH_SIZE = 10;

@@ -1,0 +1,19 @@
+{
+  "title": "Branding",
+  "content": [
+    {
+      "type": "heading",
+      "props": {
+        "level": 1
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Branding",
+          "styles": {}
+        }
+      ],
+      "children": []
+    }
+  ]
+}

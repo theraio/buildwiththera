@@ -1,5 +1,9 @@
 export const AUTH_COOKIE_PREFIX = "thera";
 
+export const SESSION_COOKIE_PATTERN = new RegExp(
+  `(?:^|;\\s*)(?:__Secure-)?${AUTH_COOKIE_PREFIX}\\.session_token=`,
+);
+
 export const CLIENT_IP_HEADER = "x-forwarded-for";
 
 export const MIN_SECRET_LENGTH = 32;
