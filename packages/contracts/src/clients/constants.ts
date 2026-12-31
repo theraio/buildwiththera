@@ -16,6 +16,9 @@ export const MAX_NAME_LENGTH = 100;
 
 export const MAX_SLUG_LENGTH = 100;
 
+// Lowercase letters and digits, joined by single hyphens: what the slug generator produces.
+export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export const MAX_EMAIL_LENGTH = 254;
 
 /** Slugs no client can have: the dashboard's own routes (`/dashboard/tasks`, `/dashboard/new`) live at the same level. */

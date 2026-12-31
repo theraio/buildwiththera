@@ -1,12 +1,19 @@
 import { createTransport } from "nodemailer";
 import type { EmailMessage, EmailService } from "./types.ts";
 
+const SILENT_SERVICE: EmailService = { send: async () => undefined };
+
+const CONSOLE_SERVICE: EmailService = {
+  send: async ({ to, subject, text }) => {
+    console.info(`Email to ${to}: ${subject}\n${text}`);
+  },
+};
+
 /**
  * Builds the email service from `SMTP_URL` and `EMAIL_FROM`, once at startup.
  *
- * Without `SMTP_URL`, nothing is sent. Printing each email (the sign-in code included) to stdout
- * is a deliberate local-dev choice: it takes `EMAIL_LOG_TO_CONSOLE=1`, and is refused in production.
- * Without it, the emails are dropped, so a forgotten `SMTP_URL` can't put codes in the logs.
+ * Without `SMTP_URL`, nothing is sent unless `EMAIL_LOG_TO_CONSOLE=1` prints each email (the code
+ * included) to stdout for local dev, so a forgotten `SMTP_URL` can't put codes in the logs.
  *
  * @returns The service.
  * @throws In production without `SMTP_URL` (or with `EMAIL_LOG_TO_CONSOLE`), or with `SMTP_URL` but
@@ -29,14 +36,10 @@ export function getEmailService(): EmailService {
       console.warn(
         "SMTP_URL is not set: emails are not sent (set EMAIL_LOG_TO_CONSOLE=1 to print them)",
       );
-      return { send: async () => undefined };
+      return SILENT_SERVICE;
     }
     console.warn("SMTP_URL is not set: emails are printed to the console");
-    return {
-      send: async ({ to, subject, text }: EmailMessage) => {
-        console.info(`Email to ${to}: ${subject}\n${text}`);
-      },
-    };
+    return CONSOLE_SERVICE;
   }
   if (!EMAIL_FROM) {
     throw new Error("EMAIL_FROM is not set — see .env.example");

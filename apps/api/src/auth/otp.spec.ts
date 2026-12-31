@@ -20,14 +20,12 @@ import { page } from "../db/schemas/page.ts";
 import { createTestDatabase } from "../db/test-database.ts";
 import { OTP_SEND_PATH, OTP_SIGN_IN_PATH } from "./constants.ts";
 
-// The real floor, for the "response time" specs.
 const { OTP_MIN_RESPONSE_MS: FLOOR } =
   await vi.importActual<typeof import("./constants.ts")>("./constants.ts");
 
 const holder = vi.hoisted(() => ({
   db: null as unknown,
-  // The response floor the routes use. Off (0) except in the "response time" specs: with it on,
-  // every OTP request waits 300 ms, which made this file run for ~45 s of mostly idle waiting.
+  // Off (0) except in the "response time" specs: on, every OTP request waits 300 ms.
   floorMs: 0,
 }));
 vi.mock("./constants.ts", async (importOriginal) => ({
@@ -168,7 +166,6 @@ describe("sending a code", () => {
     expect(owner).toEqual(listed);
     expect(ownerCased).toEqual(listed);
     expect(printedEmails().map((email) => email.to)).toEqual(["ana@acme.com"]);
-    // Nothing is even stored for them.
     const identifiers = (await db.select().from(verification)).map(
       (row) => row.identifier,
     );
@@ -312,7 +309,6 @@ describe("signing in with a code", () => {
     };
     expect(body.result.data.map((row) => row.title)).toEqual(["Welcome"]);
 
-    // The same session is nothing to an owner procedure.
     const owner = await app.request("/trpc/client.list", {
       headers: { cookie, "x-forwarded-for": freshIp() },
     });
@@ -561,9 +557,8 @@ describe("response time", () => {
     holder.floorMs = 0;
   });
 
-  // Past the floor, a request only gets slower, so a lower bound can't flake on a loaded machine.
-  // That the floor holds the same for every branch is shown by the wrapper's own spec (fake
-  // timers); this is the smoke check that the routes are wrapped, and every branch is.
+  // A lower bound only: past the floor a request just gets slower, so it can't flake. The wrapper's
+  // own spec covers the floor itself.
   const FLOOR_MS = FLOOR - 15;
 
   async function elapsed(request: () => Response | Promise<Response>) {
@@ -575,7 +570,6 @@ describe("response time", () => {
   it("holds every send and sign-in branch to at least the minimum", async () => {
     await sendCode("ana@acme.com"); // a live code, so the next wrong sign-in reaches the plugin
     await settle();
-    // Past the hour's budget: the sixth send to this email.
     for (let i = 0; i < 4; i++) await sendCode("ana@acme.com");
     const [acme] = await db.select({ id: client.id }).from(client);
     await db
@@ -724,7 +718,6 @@ describe("requests refused for reasons of their own", () => {
       expect(signIns[0].status).toBe(403);
       expect(signIns[1]).toEqual(signIns[0]);
       expect(signIns[2]).toEqual(signIns[0]);
-      // Nothing was spent, stored or sent.
       expect(await db.select().from(otpSend)).toEqual([]);
       expect(await db.select().from(verification)).toEqual([]);
       expect(printedEmails()).toEqual([]);

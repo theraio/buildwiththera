@@ -1,10 +1,15 @@
+import type { Database } from "../db/client.ts";
 import type { user } from "../db/schemas/auth.ts";
 import type { createAuth } from "./utils/better-auth.ts";
+import type { createOtpGuard } from "./utils/otp-guard.ts";
 
 export type User = typeof user.$inferSelect;
 
 /** A user as the API sends it. */
 export type PublicUser = Pick<User, "id" | "email" | "name">;
+
+/** What a sign-in policy needs to know about the account being signed in. */
+export type SignInUser = Pick<User, "email" | "emailVerified">;
 
 export type GoogleCredentials = {
   clientId: string;
@@ -28,3 +33,8 @@ export type AuthConfig = {
 };
 
 export type Auth = ReturnType<typeof createAuth>;
+
+export type OtpGuard = ReturnType<typeof createOtpGuard>;
+
+/** What the guard's budget queries need: a database or a transaction. */
+export type SelectableDb = Pick<Database, "select">;

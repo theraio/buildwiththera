@@ -2,7 +2,6 @@ import { z } from "zod";
 import { MAX_EMAIL_LENGTH } from "../clients/constants.ts";
 import { ACCESS_ERRORS } from "./constants.ts";
 
-/** An email, trimmed and lowercased: how `client_access` stores it and how every lookup compares it. */
 export const accessEmailSchema = z
   .string({ error: ACCESS_ERRORS.emailInvalid })
   .trim()

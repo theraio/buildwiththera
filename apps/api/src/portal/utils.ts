@@ -18,9 +18,8 @@ export function contentReferencesFile(
 }
 
 /**
- * The only pages a client can see: the client's own, shared, and of a shareable kind (onboarding,
- * contract, analysis). Every portal query uses it, so branding, custom and unshared pages can't
- * be reached through any route.
+ * The only pages a client can see: the client's own, shared, and of a shareable kind. Every portal
+ * query uses it.
  *
  * @param clientId - The client the session has access to (`ctx.clientId`).
  * @returns The `where` condition.

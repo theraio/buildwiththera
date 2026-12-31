@@ -18,13 +18,11 @@ import { page } from "../db/schemas/page.ts";
 import { clientProcedure, router } from "../trpc/trpc.ts";
 import { contentReferencesFile, getPortalPageFilter } from "./utils.ts";
 
-// Not found for everything outside the portal's filter (unshared, branding, custom, another
-// client's), the same answer for all, so it doesn't say which pages exist.
+// The same answer for every page outside the portal's filter, so it doesn't say which exist.
 function notFound() {
   return new TRPCError({ code: "NOT_FOUND", message: PORTAL_ERRORS.notFound });
 }
 
-// Read-only on purpose: no mutation belongs here.
 export const portalRouter = router({
   pages: clientProcedure
     .input(portalPagesInputSchema)
@@ -60,8 +58,6 @@ export const portalRouter = router({
       return row;
     }),
 
-  // The only way the portal reads an upload: a file of that shared page (`file.page_id`, same
-  // client) that the page's content actually references. `file.url` stays owner-only.
   fileUrl: clientProcedure
     .input(portalFileUrlInputSchema)
     .output(fileUrlSchema)

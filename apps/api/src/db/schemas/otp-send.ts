@@ -1,8 +1,7 @@
 import { index, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { appSchema } from "./client.ts";
 
-// One row per sign-in code sent to a listed email. The OTP guard counts them to enforce the
-// per-email send budget; rows older than a day are deleted as it goes.
+// Rows older than a day are deleted as the OTP guard goes.
 export const otpSend = appSchema.table(
   "otp_send",
   {

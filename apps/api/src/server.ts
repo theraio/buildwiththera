@@ -7,7 +7,7 @@ import {
   MAX_TRPC_BODY_BYTES,
 } from "@thera/contracts/routes";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import {
@@ -39,6 +39,13 @@ const OTP_ROUTES = new Set([
   joinPath(API_PATHS.auth, OTP_SEND_PATH),
   joinPath(API_PATHS.auth, OTP_SIGN_IN_PATH),
 ]);
+
+// Route and duration only: no email, IP or code.
+function warnSlowOtpRoute(path: string, elapsedMs: number) {
+  console.warn(
+    `OTP route ${path} took ${elapsedMs} ms, over the ${OTP_MIN_RESPONSE_MS} ms response floor`,
+  );
+}
 
 export async function createApp(): Promise<Hono> {
   const app = new Hono();
@@ -104,24 +111,19 @@ export async function createApp(): Promise<Hono> {
     }),
   );
   // Better Auth's routes (Google sign-in and its callback, session, sign-out).
-  app.on(["GET", "POST"], AUTH_ROUTES, (ctx) => {
+  const handleAuth = (ctx: Context) => {
     const path = new URL(ctx.req.url).pathname;
-    // The sign-in code routes answer after the same minimum time whatever happened (sent, not
-    // listed, the owner's, over budget, wrong code), so timing can't tell listed emails apart.
-    // Done here, around the whole handler: Better Auth's own `after` hook never runs when a
-    // `before` hook answers or throws.
+    // Around the whole handler: Better Auth's own `after` hook never runs when a `before` hook
+    // answers or throws.
     return OTP_ROUTES.has(path)
       ? withMinimumDuration(
           OTP_MIN_RESPONSE_MS,
           () => auth.handler(ctx.req.raw),
-          // Route and duration only: no email, IP or code.
-          (elapsedMs) =>
-            console.warn(
-              `OTP route ${path} took ${elapsedMs} ms, over the ${OTP_MIN_RESPONSE_MS} ms response floor`,
-            ),
+          warnSlowOtpRoute.bind(null, path),
         )
       : auth.handler(ctx.req.raw);
-  });
+  };
+  app.on(["GET", "POST"], AUTH_ROUTES, handleAuth);
   // Per-IP limit on every tRPC request, ahead of the handler: `createContext` looks the session up
   // (a database query), which a flood must not reach.
   app.use(

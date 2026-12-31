@@ -1,8 +1,7 @@
 import type { EmailMessage } from "./types.ts";
 
 /**
- * Builds the sign-in code email. Plain on purpose: no images, links or tracking. The code is
- * digits only, so nothing in the HTML needs escaping.
+ * Builds the sign-in code email. The code is digits only, so nothing in the HTML needs escaping.
  *
  * @param to - The recipient.
  * @param code - The one-time code.

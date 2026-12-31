@@ -1,13 +1,12 @@
 import { z } from "zod";
+import { MAX_SLUG_LENGTH, SLUG_PATTERN } from "../clients/constants.ts";
 import { PAGE_KINDS } from "../pages/constants.ts";
 import { PORTAL_ERRORS } from "./constants.ts";
 
-// Same shape rules as a client slug; a non-matching slug can't belong to a client, so it never
-// reaches the database.
 const slugSchema = z
   .string({ error: PORTAL_ERRORS.slugInvalid })
-  .max(100, PORTAL_ERRORS.slugInvalid)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, PORTAL_ERRORS.slugInvalid);
+  .max(MAX_SLUG_LENGTH, PORTAL_ERRORS.slugInvalid)
+  .regex(SLUG_PATTERN, PORTAL_ERRORS.slugInvalid);
 
 const idSchema = z.uuid(PORTAL_ERRORS.idInvalid);
 
@@ -24,7 +23,6 @@ export const portalFileUrlInputSchema = z.object({
   fileId: idSchema,
 });
 
-/** A shared page in the client's list: no content. `kind` is always a shareable one (the API filters on it). */
 export const portalPageListItemSchema = z.object({
   id: z.uuid(),
   title: z.string(),
