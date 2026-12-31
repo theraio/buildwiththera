@@ -4,8 +4,8 @@ import { useState } from "react";
 import TaskSheet from "~/app/dashboard/_components/task-sheet";
 import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
 import { trpc } from "~/widgets/trpc/client";
-import { groupTasksByDue } from "../../_utils/group-tasks-by-due";
-import TaskGroup from "../task-group";
+import { groupTasksByDue } from "~/app/dashboard/tasks/_utils/group-tasks-by-due";
+import TaskGroup from "~/app/dashboard/tasks/_components/task-group";
 
 export default function MyTasks() {
   const { data: tasks, isPending, error } = trpc.task.list.useQuery({});

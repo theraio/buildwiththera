@@ -107,3 +107,59 @@ export function AutosaveForm({ onValidChange, onBlur }: AutosaveFormProps) {
     </Form>
   );
 }
+
+export const SCHEDULE_SCHEMA = z.object({
+  due: z.string().nullable(),
+  tags: z.array(z.string().max(3, "tags.long")),
+});
+
+interface ScheduleFormProps {
+  onValidChange: (values: z.output<typeof SCHEDULE_SCHEMA>) => void;
+  /** Most tags the field takes; the schema itself has no limit. */
+  max?: number;
+}
+
+/** A form that saves as you type: a due day and a list of tags of up to three characters. */
+export function ScheduleForm({ onValidChange, max }: ScheduleFormProps) {
+  const form = useForm({
+    schema: SCHEDULE_SCHEMA,
+    defaultValues: { due: "2026-06-10", tags: ["a"] },
+  });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={() => undefined}
+      onValidChange={onValidChange}
+      getErrorMessage={() => "Tags have up to 3 characters."}
+    >
+      <Form.DatePicker name="due" label="Due date" placeholder="No due date" />
+      <Form.ChipsInput
+        name="tags"
+        label="Tags"
+        itemName="tag"
+        max={max}
+        description="Press Enter to add a tag."
+      />
+    </Form>
+  );
+}
+
+/** A form whose only field is a date picker with no day picked, so it fails until one is. */
+export function RequiredDueForm() {
+  const form = useForm({
+    schema: z.object({ due: z.string().min(1, "due.required") }),
+    defaultValues: { due: "" },
+  });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={() => undefined}
+      getErrorMessage={() => "Pick a day."}
+    >
+      <Form.DatePicker name="due" label="Due date" placeholder="No due date" />
+      <button type="submit">Save</button>
+    </Form>
+  );
+}

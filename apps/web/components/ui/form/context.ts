@@ -4,5 +4,4 @@ import type { FormContextValue } from "./types";
 
 export const FormContext = createContext<FormContextValue>({
   getErrorMessage: DEFAULT_GET_ERROR_MESSAGE,
-  liveErrors: false,
 });

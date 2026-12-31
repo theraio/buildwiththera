@@ -47,6 +47,17 @@ const positionSchema = z
   // Far past any column; the server clamps to the last slot.
   .max(MAX_TASK_POSITION, TASK_ERRORS.positionInvalid);
 
+/** The title field on its own, for the board's add-task form. */
+export const taskTitleInputSchema = z.object({ title: taskTitleSchema });
+
+/** The fields of a task the sheet edits as form fields: the description has its own editor. */
+export const taskFieldsInputSchema = z.object({
+  title: taskTitleSchema,
+  priority: prioritySchema,
+  dueDate: dueDateSchema.nullable(),
+  labels: taskLabelsSchema,
+});
+
 // Without a client: the not-done tasks of every client.
 export const listTasksInputSchema = z.object({
   clientId: z.uuid(TASK_ERRORS.idInvalid).optional(),

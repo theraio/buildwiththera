@@ -1,8 +1,9 @@
 "use client";
 
+import { TASK_STATUSES } from "@thera/contracts/tasks";
 import { trpc } from "~/widgets/trpc/client";
 import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
-import TaskBoardView from "../task-board-view";
+import TaskBoardView from "~/app/dashboard/[slug]/tasks/_components/task-board-view";
 import type { TaskBoardProps } from "./types";
 
 export default function TaskBoard({ clientId }: TaskBoardProps) {
@@ -16,9 +17,9 @@ export default function TaskBoard({ clientId }: TaskBoardProps) {
     return (
       <div role="status" className="flex gap-4 overflow-hidden">
         <span className="sr-only">Loading tasks</span>
-        {[0, 1, 2, 3, 4].map((column) => (
+        {TASK_STATUSES.map((status) => (
           <div
-            key={column}
+            key={status}
             className="h-64 w-72 shrink-0 animate-pulse rounded-2xl bg-muted"
           />
         ))}

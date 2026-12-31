@@ -29,5 +29,5 @@ export function getPagePath(slug: string, pageId: string): string {
  * @returns The board path, e.g. `/dashboard/acme/tasks`.
  */
 export function getTasksPath(slug: string): string {
-  return `${getWorkspacePath(slug)}/tasks`;
+  return joinPath(getWorkspacePath(slug), "tasks");
 }

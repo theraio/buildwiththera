@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TaskItem } from "~/app/dashboard/_types/task";
-import type { BoardColumns } from "../_types/board";
+import type { BoardColumns } from "~/app/dashboard/[slug]/tasks/_types/board";
 import {
   findCard,
   findColumn,

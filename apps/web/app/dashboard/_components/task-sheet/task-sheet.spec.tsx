@@ -9,13 +9,17 @@ import {
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { makeTask } from "../../_mocks/tasks";
-import { resetTrpcMocks, trpcError, trpcMocks } from "../../_mocks/trpc";
+import { makeTask } from "~/app/dashboard/_mocks/tasks";
+import {
+  resetTrpcMocks,
+  trpcError,
+  trpcMocks,
+} from "~/app/dashboard/_mocks/trpc";
 import TaskSheet from "./task-sheet";
 
 vi.mock(
   "~/widgets/trpc/client",
-  async () => (await import("../../_mocks/trpc")).trpcModuleMock,
+  async () => (await import("~/app/dashboard/_mocks/trpc")).trpcModuleMock,
 );
 // BlockNote itself is covered by the widget's spec: here a stand-in that "types" on click.
 vi.mock("~/components/widgets/rich-text-editor", () => ({
@@ -43,6 +47,18 @@ const TASK = makeTask({
   dueDate: "2026-06-10",
   labels: ["docs", "web"],
 });
+
+/** What the form sends for an edit: all of its fields, the edited one changed. */
+function saved(changes: Record<string, unknown> = {}) {
+  return {
+    id: "task-1",
+    title: "Write docs",
+    priority: "high",
+    dueDate: "2026-06-10",
+    labels: ["docs", "web"],
+    ...changes,
+  };
+}
 
 /** Moves past the 1 s autosave delay. */
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
@@ -143,10 +159,9 @@ describe("TaskSheet", () => {
     await wait(1);
 
     expect(trpcMocks.taskUpdate).toHaveBeenCalledTimes(1);
-    expect(trpcMocks.taskUpdate).toHaveBeenCalledWith({
-      id: "task-1",
-      title: "Write the docs",
-    });
+    expect(trpcMocks.taskUpdate).toHaveBeenCalledWith(
+      saved({ title: "Write the docs" }),
+    );
     expect(trpcMocks.invalidate).toHaveBeenCalled();
     expect(screen.getByText("Saved")).toBeVisible();
   });
@@ -176,19 +191,18 @@ describe("TaskSheet", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "type" }));
     fireEvent.click(screen.getByRole("radio", { name: "Low" }));
+    // The form validates the edit before it schedules it.
+    await wait(100);
     await wait(1000);
-    expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith({
-      id: "task-1",
-      description: [{ id: "new" }],
-      priority: "low",
-    });
+    expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
+      saved({ description: [{ id: "new" }], priority: "low" }),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
     await wait(1000);
-    expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith({
-      id: "task-1",
-      dueDate: null,
-    });
+    expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
+      saved({ priority: "low", dueDate: null }),
+    );
   });
 
   it("saves a picked due date as a plain ISO day", async () => {
@@ -200,10 +214,11 @@ describe("TaskSheet", () => {
 
     await waitFor(
       () =>
-        expect(trpcMocks.taskUpdate).toHaveBeenCalledWith({
-          id: "task-1",
-          dueDate: expect.stringMatching(/^\d{4}-\d{2}-15$/),
-        }),
+        expect(trpcMocks.taskUpdate).toHaveBeenCalledWith(
+          saved({
+            dueDate: expect.stringMatching(/^\d{4}-\d{2}-15$/),
+          }),
+        ),
       { timeout: 2500 },
     );
   });
@@ -233,15 +248,14 @@ describe("TaskSheet", () => {
     expect(input).toHaveFocus();
     await waitFor(
       () =>
-        expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith({
-          id: "task-1",
-          labels: ["docs", "api", "ui"],
-        }),
+        expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
+          saved({ labels: ["docs", "api", "ui"] }),
+        ),
       { timeout: 2500 },
     );
   });
 
-  it("refuses an 11th label with a message tied to the field", async () => {
+  it("refuses an 11th label, saying so, and keeps the task saved", async () => {
     const user = userEvent.setup();
     const labels = Array.from({ length: 10 }, (_, i) => `l${i}`);
     renderSheet({ ...TASK, labels });
@@ -249,12 +263,16 @@ describe("TaskSheet", () => {
 
     await user.type(input, "extra{Enter}");
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Use up to 10 labels of up to 32 characters.",
+    expect(within(screen.getByRole("dialog")).getAllByRole("status")).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ textContent: "Up to 10 labels" }),
+      ]),
     );
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAccessibleDescription(/Use up to 10 labels/);
-    expect(screen.queryByText("extra")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Remove label extra" }),
+    ).not.toBeInTheDocument();
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(screen.queryByText("Changes not saved")).not.toBeInTheDocument();
   });
 
   it("offers a retry when a save fails", async () => {

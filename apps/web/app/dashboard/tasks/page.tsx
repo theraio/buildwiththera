@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import FocusOnArrival from "../_components/focus-on-arrival";
+import FocusOnArrival from "~/app/dashboard/_components/focus-on-arrival";
 import MyTasks from "./_components/my-tasks";
 
 export const metadata: Metadata = { title: "My tasks" };

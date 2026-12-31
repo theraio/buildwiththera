@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { BoardColumns } from "../_types/board";
+import type { BoardColumns } from "~/app/dashboard/[slug]/tasks/_types/board";
 import { getAnnouncements } from "./get-announcements";
 
 const columns: BoardColumns = {

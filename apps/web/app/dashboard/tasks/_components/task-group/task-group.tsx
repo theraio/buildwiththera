@@ -1,6 +1,6 @@
 import { useId } from "react";
-import { DUE_GROUP_LABELS } from "../../_constants/due-groups";
-import TaskRow from "../task-row";
+import { DUE_GROUP_LABELS } from "~/app/dashboard/tasks/_constants/due-groups";
+import TaskRow from "~/app/dashboard/tasks/_components/task-row";
 import type { TaskGroupProps } from "./types";
 
 export default function TaskGroup({ group, onOpenTask }: TaskGroupProps) {

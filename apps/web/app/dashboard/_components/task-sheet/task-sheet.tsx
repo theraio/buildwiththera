@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import { Sheet } from "~/components/ui";
-import { TASK_STATUS_LABELS } from "../../_constants/tasks";
-import TaskForm from "../task-form";
+import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
+import TaskForm from "~/app/dashboard/_components/task-form";
 import type { TaskSheetProps } from "./types";
 
 export default function TaskSheet({ task, onOpenChange }: TaskSheetProps) {
@@ -24,27 +24,25 @@ export default function TaskSheet({ task, onOpenChange }: TaskSheetProps) {
     (opener ?? document.querySelector<HTMLElement>("main h1"))?.focus();
   }
 
+  if (!shown) return null;
+
   return (
     <Sheet
       open={task !== undefined}
       onOpenChange={onOpenChange}
       title="Task details"
-      description={
-        shown && `${shown.client.name} · ${TASK_STATUS_LABELS[shown.status]}`
-      }
+      description={`${shown.client.name} · ${TASK_STATUS_LABELS[shown.status]}`}
       className="max-w-xl"
       onCloseAutoFocus={handleCloseAutoFocus}
     >
-      {shown && (
-        <TaskForm
-          key={shown.id}
-          task={shown}
-          onDeleted={() => {
-            deletedRef.current = true;
-            onOpenChange(false);
-          }}
-        />
-      )}
+      <TaskForm
+        key={shown.id}
+        task={shown}
+        onDeleted={() => {
+          deletedRef.current = true;
+          onOpenChange(false);
+        }}
+      />
     </Sheet>
   );
 }

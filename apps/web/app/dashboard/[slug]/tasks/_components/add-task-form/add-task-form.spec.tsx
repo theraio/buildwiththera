@@ -46,7 +46,7 @@ describe("AddTaskForm", () => {
 
     expect(trpcMocks.taskCreate).toHaveBeenCalledWith({
       clientId: "client-1",
-      title: "  Ship it  ",
+      title: "Ship it",
       status: "review",
     });
     // The board's list and the client list's open counts are refreshed.
@@ -70,7 +70,7 @@ describe("AddTaskForm", () => {
     await user.type(input, "   {Enter}");
 
     expect(trpcMocks.taskCreate).not.toHaveBeenCalled();
-    const error = screen.getByRole("alert");
+    const error = await screen.findByRole("alert");
     expect(error).toHaveTextContent("Enter a title of up to 200 characters.");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAccessibleDescription(error.textContent!);
@@ -90,6 +90,7 @@ describe("AddTaskForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "That client doesn't exist.",
     );
+    expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
   it("closes with Escape or Cancel and gives focus back to the button", async () => {

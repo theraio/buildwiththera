@@ -5,8 +5,8 @@ import { CSS } from "@dnd-kit/utilities";
 import { FOCUS_RING_INSET } from "~/app/dashboard/_constants/focus-ring";
 import { GripVerticalIcon } from "~/components/icons";
 import { cn } from "~/utils/cn";
-import TaskCard from "../task-card";
-import TaskMoveMenu from "../task-move-menu";
+import TaskCard from "~/app/dashboard/[slug]/tasks/_components/task-card";
+import TaskMoveMenu from "~/app/dashboard/[slug]/tasks/_components/task-move-menu";
 import type { SortableTaskCardProps } from "./types";
 
 export default function SortableTaskCard({

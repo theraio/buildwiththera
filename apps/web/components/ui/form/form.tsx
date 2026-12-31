@@ -5,6 +5,8 @@ import { FormProvider, type FieldValues } from "react-hook-form";
 import { createNamespaceComponent } from "~/utils/create-namespace-component";
 import { DEFAULT_GET_ERROR_MESSAGE } from "./constants";
 import { FormContext } from "./context";
+import FormChipsInput from "./form-chips-input";
+import FormDatePicker from "./form-date-picker";
 import FormError from "./form-error";
 import FormField from "./form-field";
 import FormInput from "./form-input";
@@ -72,9 +74,7 @@ function Form<TInput extends FieldValues, TOutput extends FieldValues>({
 
   return (
     <FormProvider {...form}>
-      <FormContext.Provider
-        value={{ getErrorMessage, liveErrors: Boolean(onValidChange) }}
-      >
+      <FormContext.Provider value={{ getErrorMessage }}>
         <form
           ref={formRef}
           noValidate
@@ -91,6 +91,8 @@ function Form<TInput extends FieldValues, TOutput extends FieldValues>({
 export default createNamespaceComponent(Form, {
   Field: FormField,
   Input: FormInput,
+  DatePicker: FormDatePicker,
+  ChipsInput: FormChipsInput,
   RadioGroup: FormRadioGroup,
   Error: FormError,
 });

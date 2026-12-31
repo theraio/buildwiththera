@@ -1,32 +1,37 @@
 "use client";
 
-import { MAX_TASK_TITLE_LENGTH } from "@thera/contracts/tasks";
-import type { TaskPriority } from "@thera/contracts/tasks";
-import { useId, useRef, useState } from "react";
+import {
+  MAX_LABEL_LENGTH,
+  MAX_LABELS,
+  MAX_TASK_TITLE_LENGTH,
+  taskFieldsInputSchema,
+  type TaskFieldsInput,
+} from "@thera/contracts/tasks";
+import { useRef, useState } from "react";
 import { LazyRichTextEditor } from "~/components/widgets/rich-text-editor";
-import { Button, DatePicker, Input, RadioGroup } from "~/components/ui";
-import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
+import { Button, ConditionalContainer, Form } from "~/components/ui";
+import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
-import { useAutosave } from "../../_hooks/use-autosave";
-import { getErrorMessage } from "../../_utils/get-error-message";
-import DeleteTaskDialog from "../delete-task-dialog";
-import SaveStatus from "../save-status";
-import TaskLabelsInput from "../task-labels-input";
+import DeleteTaskDialog from "~/app/dashboard/_components/delete-task-dialog";
+import SaveStatus from "~/app/dashboard/_components/save-status";
+import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
+import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
 import { PRIORITY_ITEMS } from "./constants";
 import type { TaskFormProps, TaskPatch } from "./types";
-import { getTaskTitleError } from "../../_utils/get-task-title-error";
 
 export default function TaskForm({ task, onDeleted }: TaskFormProps) {
   const invalidate = useInvalidate();
-  const titleId = useId();
-  const titleErrorId = useId();
-  const priorityLabelId = useId();
-  const dueValueId = useId();
-  const [title, setTitle] = useState(task.title);
-  const [titleError, setTitleError] = useState<string>();
-  const [priority, setPriority] = useState(task.priority);
-  const [dueDate, setDueDate] = useState(task.dueDate);
-  const [labels, setLabels] = useState(task.labels);
+  const form = useForm({
+    schema: taskFieldsInputSchema,
+    defaultValues: {
+      title: task.title,
+      priority: task.priority,
+      dueDate: task.dueDate,
+      labels: task.labels,
+    },
+  });
+  const titleInvalid = Boolean(form.formState.errors.title);
+  const invalid = Object.keys(form.formState.errors).length > 0;
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string>();
   // The last title that was valid: restored when a blank or too long one is left in the field.
@@ -45,6 +50,7 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
   );
   const updateTask = trpc.task.update.useMutation();
   const { status, schedule, flush } = useAutosave<TaskPatch>({
+    invalid,
     save: async (patch) => {
       await updateTask.mutateAsync({ id: task.id, ...patch });
       await invalidate(trpc.task.list);
@@ -64,32 +70,14 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
     onError: (error) => setDeleteError(getErrorMessage(error.message)),
   });
 
-  function handleTitleChange(value: string) {
-    setTitle(value);
-    const error = getTaskTitleError(value);
-    setTitleError(error);
-    // A blank or too long title isn't saved; the last good one stays.
-    if (!error) {
-      savedTitleRef.current = value.trim();
-      schedule({ title: savedTitleRef.current });
-    }
+  function handleValidChange(values: TaskFieldsInput) {
+    savedTitleRef.current = values.title;
+    schedule(values);
   }
 
   function handleTitleBlur() {
-    if (!titleError) return;
-    setTitle(savedTitleRef.current);
-    setTitleError(undefined);
-  }
-
-  function handlePriorityChange(value: string) {
-    const next = value as TaskPriority;
-    setPriority(next);
-    schedule({ priority: next });
-  }
-
-  function handleLabelsChange(next: string[]) {
-    setLabels(next);
-    schedule({ labels: next });
+    if (titleInvalid)
+      form.resetField("title", { defaultValue: savedTitleRef.current });
   }
 
   async function handleDelete() {
@@ -104,101 +92,66 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
     <div className="ph-no-capture flex flex-col gap-5 pb-2">
       <SaveStatus
         status={status}
-        titleInvalid={titleError !== undefined}
+        invalid={invalid}
         onRetry={() => void flush()}
       />
 
-      <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor={titleId}
-          className="text-sm font-medium text-foreground"
-        >
-          Title
-        </label>
-        <Input
-          id={titleId}
-          value={title}
+      <Form
+        form={form}
+        onSubmit={() => flush()}
+        onValidChange={handleValidChange}
+        getErrorMessage={getErrorMessage}
+        className="flex flex-col gap-5"
+      >
+        <Form.Input
+          name="title"
+          label="Title"
           maxLength={MAX_TASK_TITLE_LENGTH}
           autoComplete="off"
-          aria-invalid={titleError ? true : undefined}
-          aria-describedby={titleError ? titleErrorId : undefined}
-          onChange={(event) => handleTitleChange(event.target.value)}
           onBlur={handleTitleBlur}
         />
-        {titleError && (
-          // Magenta text on white misses AA (see DESIGN.md): the invalid border and dot carry the colour.
-          <p
-            id={titleErrorId}
-            role="alert"
-            className="flex items-center gap-1.5 text-xs text-foreground"
-          >
-            <span
-              aria-hidden
-              className="size-1.5 shrink-0 rounded-full bg-destructive"
-            />
-            {titleError}
-          </p>
-        )}
-      </div>
+
+        <Form.RadioGroup
+          name="priority"
+          label="Priority"
+          orientation="horizontal"
+          items={PRIORITY_ITEMS}
+        />
+        <Form.DatePicker
+          name="dueDate"
+          label="Due date"
+          placeholder="No due date"
+        />
+        <Form.ChipsInput
+          name="labels"
+          label="Labels"
+          description="Press Enter or type a comma to add a label."
+          itemName="label"
+          max={MAX_LABELS}
+          maxLength={MAX_LABEL_LENGTH}
+        />
+      </Form>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-foreground">Description</span>
-        {descriptionError ? (
+        <ConditionalContainer conditional={Boolean(descriptionError)}>
           <p role="alert" className="text-sm text-foreground">
-            {getErrorMessage(descriptionError.message)}
+            {getErrorMessage(descriptionError?.message)}
           </p>
-        ) : full ? (
+        </ConditionalContainer>
+        <ConditionalContainer conditional={Boolean(full)}>
           <LazyRichTextEditor
-            initialContent={full.description ?? []}
+            initialContent={full?.description ?? []}
             onContentChange={(content) => schedule({ description: content })}
             aria-label="Task description"
           />
-        ) : (
+        </ConditionalContainer>
+        <ConditionalContainer conditional={!full && !descriptionError}>
           <div role="status" className="h-40 animate-pulse rounded-lg bg-muted">
             <span className="sr-only">Loading description</span>
           </div>
-        )}
+        </ConditionalContainer>
       </div>
-
-      <div className="flex flex-col gap-2">
-        <span
-          id={priorityLabelId}
-          className="text-sm font-medium text-foreground"
-        >
-          Priority
-        </span>
-        <RadioGroup
-          name="task-priority"
-          orientation="horizontal"
-          items={PRIORITY_ITEMS}
-          value={priority}
-          onValueChange={handlePriorityChange}
-          aria-labelledby={priorityLabelId}
-        />
-      </div>
-
-      <div className="flex flex-col items-start gap-1.5">
-        <span className="text-sm font-medium text-foreground">Due date</span>
-        <DatePicker
-          aria-label="Due date"
-          aria-describedby={dueValueId}
-          defaultValue={task.dueDate ? parseDateOnly(task.dueDate) : undefined}
-          placeholder="No due date"
-          onValueChange={(date) => {
-            const next = date ? formatDate(date, DATE_FORMATS.ISO)! : null;
-            setDueDate(next);
-            schedule({ dueDate: next });
-          }}
-        />
-        {/* The picker's name is just "Due date": this gives its value to assistive tech. */}
-        <span id={dueValueId} className="sr-only">
-          {dueDate
-            ? formatDate(parseDateOnly(dueDate), DATE_FORMATS.LONG)
-            : "No due date"}
-        </span>
-      </div>
-
-      <TaskLabelsInput labels={labels} onChange={handleLabelsChange} />
 
       <div className="border-t border-border pt-4">
         <Button

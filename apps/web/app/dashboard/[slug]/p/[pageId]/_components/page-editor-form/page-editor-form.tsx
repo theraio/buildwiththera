@@ -52,6 +52,7 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
   });
 
   const { status, schedule, flush } = useAutosave<PagePatch>({
+    invalid: titleInvalid,
     save: async (patch) => {
       await updatePage.mutateAsync({ id: page.id, ...patch });
       // The sidebar's tree shows titles.
@@ -116,7 +117,7 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SaveStatus
           status={status}
-          titleInvalid={titleInvalid}
+          invalid={titleInvalid}
           onRetry={() => void flush()}
         />
         <div className="flex flex-wrap items-center gap-3">

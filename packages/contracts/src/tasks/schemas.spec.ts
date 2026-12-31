@@ -3,6 +3,8 @@ import { MAX_LABEL_LENGTH, MAX_LABELS, TASK_ERRORS } from "./constants.ts";
 import {
   createTaskInputSchema,
   moveTaskInputSchema,
+  taskFieldsInputSchema,
+  taskTitleInputSchema,
   updateTaskInputSchema,
 } from "./schemas.ts";
 
@@ -111,5 +113,39 @@ describe("task create and move", () => {
         false,
       );
     }
+  });
+});
+
+describe("task form fields", () => {
+  const fields = {
+    title: " Ship it ",
+    priority: "high",
+    dueDate: null,
+    labels: ["ui", "ui"],
+  };
+
+  it("trims the title and drops repeated labels", () => {
+    expect(taskFieldsInputSchema.parse(fields)).toEqual({
+      ...fields,
+      title: "Ship it",
+      labels: ["ui"],
+    });
+  });
+
+  it("needs every field, with the due date null when there's none", () => {
+    expect(
+      taskFieldsInputSchema.safeParse({ ...fields, dueDate: undefined })
+        .success,
+    ).toBe(false);
+    expect(
+      taskFieldsInputSchema.safeParse({ ...fields, dueDate: "2026-06-10" })
+        .success,
+    ).toBe(true);
+  });
+
+  it("takes the title alone for the add-task form", () => {
+    expect(messages(taskTitleInputSchema.safeParse({ title: "  " }))).toEqual([
+      TASK_ERRORS.titleInvalid,
+    ]);
   });
 });

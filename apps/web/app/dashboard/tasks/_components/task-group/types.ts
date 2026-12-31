@@ -1,4 +1,4 @@
-import type { DueGroup } from "../../_types/due-group";
+import type { DueGroup } from "~/app/dashboard/tasks/_types/due-group";
 
 export interface TaskGroupProps {
   group: DueGroup;

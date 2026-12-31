@@ -1,7 +1,10 @@
 import { DATE_FORMATS, formatDate, getEndOfWeek } from "~/utils/date";
 import type { TaskItem } from "~/app/dashboard/_types/task";
-import { DUE_GROUP_KEYS } from "../_constants/due-groups";
-import type { DueGroup, DueGroupKey } from "../_types/due-group";
+import { DUE_GROUP_KEYS } from "~/app/dashboard/tasks/_constants/due-groups";
+import type {
+  DueGroup,
+  DueGroupKey,
+} from "~/app/dashboard/tasks/_types/due-group";
 
 /**
  * Says how soon a task is due.

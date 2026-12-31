@@ -1,4 +1,4 @@
-import type { DueGroupKey } from "../_types/due-group";
+import type { DueGroupKey } from "~/app/dashboard/tasks/_types/due-group";
 
 /** The groups of the My tasks view, most urgent first. */
 export const DUE_GROUP_KEYS: DueGroupKey[] = [

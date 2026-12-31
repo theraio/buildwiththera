@@ -31,11 +31,11 @@ export const Failed: Story = {
   },
 };
 
-export const TitleNotSaved: Story = {
-  args: { titleInvalid: true },
+export const ChangesNotSaved: Story = {
+  args: { invalid: true },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText("Title not saved"),
+      within(canvasElement).getByText("Changes not saved"),
     ).toBeVisible();
   },
 };

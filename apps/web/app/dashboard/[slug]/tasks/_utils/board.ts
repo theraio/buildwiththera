@@ -1,7 +1,10 @@
 import { TASK_STATUSES, type TaskStatus } from "@thera/contracts/tasks";
 import { arrayMove } from "@dnd-kit/sortable";
 import type { TaskItem } from "~/app/dashboard/_types/task";
-import type { BoardColumns, CardPlace } from "../_types/board";
+import type {
+  BoardColumns,
+  CardPlace,
+} from "~/app/dashboard/[slug]/tasks/_types/board";
 
 /**
  * Sorts tasks into the board's columns.

@@ -26,6 +26,7 @@ function DatePicker({
   contentClassName,
   side,
   align,
+  id,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
@@ -40,7 +41,8 @@ function DatePicker({
   // (e.g. after clearing) must not flip the component back to uncontrolled,
   // or it would fall back to stale internal state instead of staying blank.
   const [isValueControlled] = useState(() => value !== undefined);
-  const selectedDate = isValueControlled ? value : uncontrolledValue;
+  const selectedDate =
+    (isValueControlled ? value : uncontrolledValue) ?? undefined;
 
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const [isOpenControlled] = useState(() => open !== undefined);
@@ -66,6 +68,7 @@ function DatePicker({
         <PopoverCore.Trigger asChild>
           <button
             ref={triggerRef}
+            id={id}
             type="button"
             role="combobox"
             aria-expanded={internalOpen}
@@ -80,11 +83,12 @@ function DatePicker({
             className={cn(datePickerTriggerVariants({ disabled }), className)}
           >
             <CalendarIcon className="size-4 shrink-0" />
-            {selectedDate ? (
-              formatDate(selectedDate, dateFormat)
-            ) : (
+            <ConditionalContainer conditional={Boolean(selectedDate)}>
+              {formatDate(selectedDate, dateFormat)}
+            </ConditionalContainer>
+            <ConditionalContainer conditional={!selectedDate}>
               <span>{placeholder}</span>
-            )}
+            </ConditionalContainer>
           </button>
         </PopoverCore.Trigger>
         <ConditionalContainer conditional={showClear}>

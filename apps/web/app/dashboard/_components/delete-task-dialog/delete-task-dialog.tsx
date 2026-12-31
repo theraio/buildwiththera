@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { Button, Dialog } from "~/components/ui";
+import { Button, ConditionalContainer, Dialog } from "~/components/ui";
 import type { DeleteTaskDialogProps } from "./types";
 
 export default function DeleteTaskDialog({
@@ -27,11 +27,11 @@ export default function DeleteTaskDialog({
       description={`This permanently deletes "${taskTitle}". This can't be undone.`}
     >
       <div className="flex flex-col gap-4">
-        {error && (
+        <ConditionalContainer conditional={Boolean(error)}>
           <p role="alert" className="text-sm text-foreground">
             {error}
           </p>
-        )}
+        </ConditionalContainer>
         <div className="flex justify-end gap-2">
           <Button
             ref={cancelRef}

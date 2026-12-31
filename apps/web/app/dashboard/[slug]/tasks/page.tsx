@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import FocusOnArrival from "../../_components/focus-on-arrival";
-import { getClient } from "../_services/get-client";
+import FocusOnArrival from "~/app/dashboard/_components/focus-on-arrival";
+import { getClient } from "~/app/dashboard/[slug]/_services/get-client";
 import TaskBoard from "./_components/task-board";
 
 export async function generateMetadata({

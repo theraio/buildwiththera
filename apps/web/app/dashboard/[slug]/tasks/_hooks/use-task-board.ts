@@ -11,14 +11,17 @@ import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
 import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
 import type { TaskItem } from "~/app/dashboard/_types/task";
-import type { BoardColumns, CardPlace } from "../_types/board";
+import type {
+  BoardColumns,
+  CardPlace,
+} from "~/app/dashboard/[slug]/tasks/_types/board";
 import {
   findCard,
   groupTasks,
   moveToColumn,
   placeCard,
   reorderColumn,
-} from "../_utils/board";
+} from "~/app/dashboard/[slug]/tasks/_utils/board";
 
 /** What to focus once the board has re-rendered: a card's grip, or its "Move" button. */
 interface FocusTarget {

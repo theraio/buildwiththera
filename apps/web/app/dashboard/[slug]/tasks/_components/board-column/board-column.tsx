@@ -8,8 +8,8 @@ import {
 import { useId } from "react";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
 import { cn } from "~/utils/cn";
-import AddTaskForm from "../add-task-form";
-import SortableTaskCard from "../sortable-task-card";
+import AddTaskForm from "~/app/dashboard/[slug]/tasks/_components/add-task-form";
+import SortableTaskCard from "~/app/dashboard/[slug]/tasks/_components/sortable-task-card";
 import type { BoardColumnProps } from "./types";
 
 export default function BoardColumn({
@@ -23,6 +23,10 @@ export default function BoardColumn({
   const headingId = useId();
   // The column is a drop target of its own, so a card can land in an empty one.
   const { setNodeRef, isOver } = useDroppable({ id: status });
+  const cards = taskIds.flatMap((id, index) => {
+    const task = tasksById.get(id);
+    return task ? [{ task, index }] : [];
+  });
 
   return (
     <section
@@ -49,21 +53,16 @@ export default function BoardColumn({
               "outline-2 outline-dashed outline-offset-2 outline-primary",
           )}
         >
-          {taskIds.map((id, index) => {
-            const task = tasksById.get(id);
-            return (
-              task && (
-                <SortableTaskCard
-                  key={id}
-                  task={task}
-                  index={index}
-                  count={taskIds.length}
-                  onOpen={() => onOpenTask(id)}
-                  onMove={(status, to) => onMoveTask(id, status, to)}
-                />
-              )
-            );
-          })}
+          {cards.map(({ task, index }) => (
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              index={index}
+              count={taskIds.length}
+              onOpen={() => onOpenTask(task.id)}
+              onMove={(status, to) => onMoveTask(task.id, status, to)}
+            />
+          ))}
         </ul>
       </SortableContext>
       <AddTaskForm clientId={clientId} status={status} />

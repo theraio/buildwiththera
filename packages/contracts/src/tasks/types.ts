@@ -4,16 +4,20 @@ import type {
   createTaskInputSchema,
   listTasksInputSchema,
   moveTaskInputSchema,
+  taskFieldsInputSchema,
   taskIdInputSchema,
   taskListItemSchema,
   taskSchema,
   taskSummarySchema,
+  taskTitleInputSchema,
   updateTaskInputSchema,
 } from "./schemas.ts";
 
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 export type ListTasksInput = z.infer<typeof listTasksInputSchema>;
+export type TaskTitleInput = z.infer<typeof taskTitleInputSchema>;
+export type TaskFieldsInput = z.infer<typeof taskFieldsInputSchema>;
 export type TaskIdInput = z.infer<typeof taskIdInputSchema>;
 export type CreateTaskInput = z.input<typeof createTaskInputSchema>;
 export type UpdateTaskInput = z.input<typeof updateTaskInputSchema>;

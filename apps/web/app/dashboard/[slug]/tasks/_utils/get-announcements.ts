@@ -1,10 +1,9 @@
 import type { Announcements } from "@dnd-kit/core";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
-import type { BoardColumns } from "../_types/board";
+import type { BoardColumns } from "~/app/dashboard/[slug]/tasks/_types/board";
 import { findCard, findColumn, reorderColumn } from "./board";
 
 interface AnnouncementsOptions {
-  /** The board as it's on screen right now. */
   columns: BoardColumns;
   /** Each card's title, by id. */
   titles: Record<string, string>;

@@ -13,12 +13,12 @@ import {
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useId, useMemo, useState } from "react";
 import TaskSheet from "~/app/dashboard/_components/task-sheet";
-import { GripVerticalIcon } from "~/components/icons";
+import { ConditionalContainer } from "~/components/ui";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
-import { useTaskBoard } from "../../_hooks/use-task-board";
-import { getAnnouncements } from "../../_utils/get-announcements";
-import BoardColumn from "../board-column";
-import TaskCard from "../task-card";
+import { useTaskBoard } from "~/app/dashboard/[slug]/tasks/_hooks/use-task-board";
+import { getAnnouncements } from "~/app/dashboard/[slug]/tasks/_utils/get-announcements";
+import BoardColumn from "~/app/dashboard/[slug]/tasks/_components/board-column";
+import TaskDragPreview from "~/app/dashboard/[slug]/tasks/_components/task-drag-preview";
 import { DRAG_INSTRUCTIONS } from "./constants";
 import type { TaskBoardViewProps } from "./types";
 
@@ -50,7 +50,7 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
 
   return (
     <>
-      {board.moveError && (
+      <ConditionalContainer conditional={Boolean(board.moveError)}>
         <p
           role="alert"
           className="mb-4 flex items-start gap-2 text-sm text-foreground"
@@ -61,7 +61,7 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
           />
           {board.moveError}
         </p>
-      )}
+      </ConditionalContainer>
       <p role="status" className="sr-only">
         {board.statusMessage}
       </p>
@@ -91,21 +91,8 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
             />
           ))}
         </div>
-        {/* The copy that follows the pointer repeats the card: hidden from assistive tech. */}
         <DragOverlay dropAnimation={reducedMotion ? null : undefined}>
-          {activeTask && (
-            <div aria-hidden>
-              <TaskCard
-                task={activeTask}
-                state="overlay"
-                handle={
-                  <span className="grid w-8 place-items-center text-muted-foreground">
-                    <GripVerticalIcon className="size-4" />
-                  </span>
-                }
-              />
-            </div>
-          )}
+          <TaskDragPreview task={activeTask} />
         </DragOverlay>
       </DndContext>
       <TaskSheet

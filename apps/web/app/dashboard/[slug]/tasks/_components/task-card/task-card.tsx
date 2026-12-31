@@ -1,3 +1,4 @@
+import { ConditionalContainer } from "~/components/ui";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
 import { cn } from "~/utils/cn";
 import { FOCUS_RING } from "~/app/dashboard/_constants/focus-ring";
@@ -12,6 +13,9 @@ export default function TaskCard({
   state = "idle",
 }: TaskCardProps) {
   const isPlaceholder = state === "placeholder";
+  const dueLabel = task.dueDate
+    ? formatDate(parseDateOnly(task.dueDate), DATE_FORMATS.MEDIUM)
+    : undefined;
 
   return (
     // Borders use `input` (3.5:1 on the column), not `border` (1.3:1): the card's edge and the
@@ -49,13 +53,13 @@ export default function TaskCard({
         </button>
         <div className="flex flex-wrap items-center gap-1.5">
           <TaskPriorityBadge priority={task.priority} />
-          {task.dueDate && (
+          <ConditionalContainer conditional={Boolean(dueLabel)}>
             <span className="text-xs text-muted-foreground">
-              Due {formatDate(parseDateOnly(task.dueDate), DATE_FORMATS.MEDIUM)}
+              Due {dueLabel}
             </span>
-          )}
+          </ConditionalContainer>
         </div>
-        {task.labels.length > 0 && (
+        <ConditionalContainer conditional={task.labels.length > 0}>
           <ul aria-label="Labels" className="flex flex-wrap gap-1">
             {task.labels.map((label) => (
               <li
@@ -66,13 +70,13 @@ export default function TaskCard({
               </li>
             ))}
           </ul>
-        )}
+        </ConditionalContainer>
       </div>
-      {menu && (
+      <ConditionalContainer conditional={Boolean(menu)}>
         <div className={cn("shrink-0 p-1", isPlaceholder && "invisible")}>
           {menu}
         </div>
-      )}
+      </ConditionalContainer>
     </div>
   );
 }

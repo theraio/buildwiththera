@@ -158,4 +158,28 @@ describe("DatePicker", () => {
 
     expect(screen.getByRole("combobox")).toHaveFocus();
   });
+
+  it("is named by a label that points at its id", () => {
+    render(
+      <>
+        <label htmlFor="due">Due date</label>
+        <DatePicker id="due" />
+      </>,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Due date" })).toHaveAttribute(
+      "id",
+      "due",
+    );
+  });
+
+  it("stays controlled, and empty, when the value is null", async () => {
+    const user = userEvent.setup();
+    render(<DatePicker value={null} />);
+
+    await user.click(screen.getByRole("combobox"));
+    await user.click(screen.getByRole("button", { name: /15th/ }));
+
+    expect(screen.getByRole("combobox")).toHaveTextContent("Pick a date");
+  });
 });

@@ -2,7 +2,7 @@ import { Badge } from "~/components/ui";
 import {
   TASK_PRIORITY_BADGE_VARIANTS,
   TASK_PRIORITY_LABELS,
-} from "../../_constants/tasks";
+} from "~/app/dashboard/_constants/tasks";
 import type { TaskPriorityBadgeProps } from "./types";
 
 export default function TaskPriorityBadge({

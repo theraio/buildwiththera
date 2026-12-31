@@ -1,4 +1,4 @@
-import type { TaskItem } from "../_types/task";
+import type { TaskItem } from "~/app/dashboard/_types/task";
 
 /**
  * Builds a task as `task.list` returns it, with the given fields changed.
