@@ -8,12 +8,14 @@ import {
   it,
   vi,
 } from "vitest";
+import { COMMON_ERRORS } from "@thera/contracts/common";
 import { FILE_ERRORS, MAX_FILE_BYTES } from "@thera/contracts/files";
 import type { Database } from "../db/client.ts";
 import { client } from "../db/schemas/client.ts";
 import { file } from "../db/schemas/file.ts";
 import { page } from "../db/schemas/page.ts";
 import { createTestDatabase } from "../db/test-database.ts";
+import { MAX_CONCURRENT_UPLOADS } from "./constants.ts";
 import { createUploadHandler } from "./upload.ts";
 import type { Storage } from "./types.ts";
 
@@ -72,6 +74,21 @@ const SIGNATURES: Record<string, string | Uint8Array<ArrayBuffer>> = {
   "image/jpeg": new Uint8Array([0xff, 0xd8, 0xff, 0xe0]),
   "image/gif": "GIF89a",
   "image/webp": "RIFF\u0000\u0000\u0000\u0000WEBPVP8 ",
+  "image/avif": "\u0000\u0000\u0000\u0018ftypavif",
+  "image/heic": "\u0000\u0000\u0000\u0018ftypheic",
+  "image/heif": "\u0000\u0000\u0000\u0018ftypmif1",
+  "image/bmp": new Uint8Array([
+    0x42, 0x4d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 40, 0, 0, 0,
+  ]),
+  "image/tiff": new Uint8Array([0x49, 0x49, 0x2a, 0x00]),
+  "image/x-icon": new Uint8Array([0, 0, 1, 0]),
+  "image/vnd.microsoft.icon": new Uint8Array([0, 0, 1, 0]),
+  "video/mp4": "\u0000\u0000\u0000\u0018ftypisom",
+  "video/quicktime": "\u0000\u0000\u0000\u0014ftypqt  ",
+  "video/webm": new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
+  "video/x-matroska": new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]),
+  "video/ogg": "OggS",
+  "video/mpeg": new Uint8Array([0, 0, 1, 0xba]),
 };
 
 const pdf = () =>
@@ -120,7 +137,19 @@ describe("POST /upload", () => {
     ]);
   });
 
-  it("stores only raster images inline; PDFs, SVGs and fonts are downloads, so opening the link can't run anything", async () => {
+  it("stores raster images and videos inline; PDFs, SVGs and fonts are downloads, so opening the link can't run anything", async () => {
+    const video = await upload({
+      clientId,
+      file: new File([SIGNATURES["video/mp4"]], "intro.mp4", {
+        type: "video/mp4",
+      }),
+    });
+    expect(video.status).toBe(200);
+    expect(storage.put.mock.calls[0][0].contentDisposition).toMatch(
+      /^inline; filename="intro.mp4"/,
+    );
+    storage.put.mockClear();
+
     for (const [type, name] of [
       ["image/svg+xml", "logo.svg"],
       ["font/woff2", "brand.woff2"],
@@ -212,7 +241,7 @@ describe("POST /upload", () => {
     expect(storage.put).not.toHaveBeenCalled();
   });
 
-  it("rejects a file over 25 MB with 413, and accepts one at the cap", async () => {
+  it("rejects a file over the size cap with 413, and accepts one at the cap", async () => {
     const big = (size: number) => {
       const bytes = new Uint8Array(size);
       bytes.set(new TextEncoder().encode("%PDF-1.7"));
@@ -227,6 +256,35 @@ describe("POST /upload", () => {
     expect((await upload({ clientId, file: big(MAX_FILE_BYTES) })).status).toBe(
       200,
     );
+  });
+
+  it("refuses uploads past the concurrency cap with 429, and takes new ones once a slot frees up", async () => {
+    const releases: (() => void)[] = [];
+    storage.put.mockImplementation(
+      () => new Promise<void>((resolve) => releases.push(resolve)),
+    );
+    const app = createTestApp();
+    const running = Array.from({ length: MAX_CONCURRENT_UPLOADS }, () =>
+      upload({ clientId, file: pdf() }, OWNER_HEADERS, app),
+    );
+    await vi.waitFor(() =>
+      expect(releases).toHaveLength(MAX_CONCURRENT_UPLOADS),
+    );
+
+    const refused = await upload({ clientId, file: pdf() }, OWNER_HEADERS, app);
+
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({
+      error: COMMON_ERRORS.tooManyRequests,
+    });
+    releases.forEach((release) => release());
+    expect((await Promise.all(running)).map((res) => res.status)).toEqual(
+      Array(MAX_CONCURRENT_UPLOADS).fill(200),
+    );
+    storage.put.mockResolvedValue(undefined);
+    expect(
+      (await upload({ clientId, file: pdf() }, OWNER_HEADERS, app)).status,
+    ).toBe(200);
   });
 
   it("rejects a request without a file, or with a bad client or page id, with 400", async () => {

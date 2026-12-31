@@ -38,7 +38,6 @@ export function useAutosave<Patch extends object>({
     if (inFlight.current) return inFlight.current;
 
     inFlight.current = (async () => {
-      // Edits made while a request runs are sent right after it, in this same loop.
       while (pending.current) {
         const patch = pending.current;
         pending.current = null;

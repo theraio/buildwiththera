@@ -6,6 +6,7 @@ import type {
   pageIdInputSchema,
   pageSchema,
   pageTreeInputSchema,
+  pageTitleInputSchema,
   pageTreeItemSchema,
   setPageSharedInputSchema,
   updatePageInputSchema,
@@ -15,6 +16,7 @@ export type PageKind = (typeof PAGE_KINDS)[number];
 export type PageTreeInput = z.infer<typeof pageTreeInputSchema>;
 export type PageIdInput = z.infer<typeof pageIdInputSchema>;
 export type CreatePageInput = z.infer<typeof createPageInputSchema>;
+export type PageTitleInput = z.infer<typeof pageTitleInputSchema>;
 export type UpdatePageInput = z.infer<typeof updatePageInputSchema>;
 export type MovePageInput = z.infer<typeof movePageInputSchema>;
 export type SetPageSharedInput = z.infer<typeof setPageSharedInputSchema>;

@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_CONTENT_DEPTH,
   MAX_CONTENT_LENGTH,
+  MAX_TITLE_LENGTH,
   PAGE_ERRORS,
 } from "./constants.ts";
-import { updatePageInputSchema } from "./schemas.ts";
+import { pageTitleInputSchema, updatePageInputSchema } from "./schemas.ts";
 
 const ID = crypto.randomUUID();
 
@@ -79,5 +80,20 @@ describe("page content", () => {
       true,
     );
     expectInvalid(["x".repeat(MAX_CONTENT_LENGTH - 3)]);
+  });
+});
+
+describe("page title", () => {
+  it("trims the title and refuses a blank or too long one", () => {
+    expect(pageTitleInputSchema.parse({ title: "  Plan " })).toEqual({
+      title: "Plan",
+    });
+    for (const title of ["", "   ", "x".repeat(MAX_TITLE_LENGTH + 1)]) {
+      const result = pageTitleInputSchema.safeParse({ title });
+
+      expect(result.error?.issues.map((issue) => issue.message)).toEqual([
+        PAGE_ERRORS.titleInvalid,
+      ]);
+    }
   });
 });

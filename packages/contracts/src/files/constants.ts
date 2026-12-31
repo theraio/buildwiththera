@@ -10,8 +10,11 @@ export const FILE_ERRORS = {
   uploadFailed: "files.uploadFailed",
 } as const;
 
-/** Largest file the owner can upload. */
-export const MAX_FILE_BYTES = 25 * 1024 * 1024;
+/**
+ * Largest file the owner can upload. Sized for videos (a PDF or image is far smaller). The API
+ * holds the file in memory while it stores it, so this is also what one upload can cost it.
+ */
+export const MAX_FILE_BYTES = 100 * 1024 * 1024;
 
 /**
  * Largest `POST /upload` request body: the file plus the multipart framing and the other fields.
@@ -26,14 +29,27 @@ export const FILE_EXTENSIONS = {
   "image/jpeg": ".jpg",
   "image/webp": ".webp",
   "image/gif": ".gif",
+  "image/avif": ".avif",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+  "image/bmp": ".bmp",
+  "image/tiff": ".tiff",
+  "image/x-icon": ".ico",
+  "image/vnd.microsoft.icon": ".ico",
   "image/svg+xml": ".svg",
+  "video/mp4": ".mp4",
+  "video/webm": ".webm",
+  "video/quicktime": ".mov",
+  "video/ogg": ".ogv",
+  "video/x-matroska": ".mkv",
+  "video/mpeg": ".mpeg",
   "font/woff": ".woff",
   "font/woff2": ".woff2",
   "font/ttf": ".ttf",
   "font/otf": ".otf",
 } as const;
 
-/** The mime types `POST /upload` accepts: PDF, images, SVG and fonts. */
+/** The mime types `POST /upload` accepts: PDF, images, videos and fonts. */
 export const ALLOWED_FILE_MIME_TYPES = Object.keys(
   FILE_EXTENSIONS,
 ) as (keyof typeof FILE_EXTENSIONS)[];

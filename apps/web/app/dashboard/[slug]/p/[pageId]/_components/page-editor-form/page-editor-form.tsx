@@ -1,12 +1,18 @@
 "use client";
 
-import { MAX_TITLE_LENGTH, SHAREABLE_PAGE_KINDS } from "@thera/contracts/pages";
-import { useId, useMemo, useRef, useState } from "react";
+import {
+  MAX_TITLE_LENGTH,
+  pageTitleInputSchema,
+  SHAREABLE_PAGE_KINDS,
+  type PageTitleInput,
+} from "@thera/contracts/pages";
+import { useMemo, useRef, useState } from "react";
 import {
   blocksToMarkdown,
   LazyRichTextEditor,
 } from "~/components/widgets/rich-text-editor";
-import { Button, Input } from "~/components/ui";
+import { Button, ConditionalContainer, Form } from "~/components/ui";
+import { useForm } from "~/hooks/use-form";
 import { useToast } from "~/hooks/use-toast";
 import { createTrpcClient, trpc, useInvalidate } from "~/widgets/trpc/client";
 import { getErrorMessage } from "~/app/dashboard/_utils/get-error-message";
@@ -17,7 +23,6 @@ import {
   downloadMarkdown,
   getMarkdownFileName,
 } from "../../_utils/download-markdown";
-import { getTitleError } from "../../_utils/get-title-error";
 import { uploadFile } from "../../_utils/upload-file";
 import SaveStatus from "../save-status";
 import ShareToggle from "../share-toggle";
@@ -26,9 +31,11 @@ import type { PageEditorFormProps, PagePatch } from "./types";
 export default function PageEditorForm({ page }: PageEditorFormProps) {
   const toast = useToast();
   const invalidate = useInvalidate();
-  const [title, setTitle] = useState(page.title);
-  const [titleError, setTitleError] = useState<string>();
-  const titleErrorId = useId();
+  const form = useForm({
+    schema: pageTitleInputSchema,
+    defaultValues: { title: page.title },
+  });
+  const titleInvalid = Boolean(form.formState.errors.title);
   const { setTitle: setPageTitle } = usePageTitle();
   const [shared, setShared] = useState(page.shared);
   // The latest document and title, for the export and for restoring a blanked title.
@@ -77,23 +84,15 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page.clientId, page.id]);
 
-  function handleTitleChange(value: string) {
-    setTitle(value);
-    const error = getTitleError(value);
-    setTitleError(error);
-    // A blank or too long title isn't saved; the last good one stays.
-    if (!error) {
-      const trimmed = value.trim();
-      savedTitleRef.current = trimmed;
-      setPageTitle(trimmed);
-      schedule({ title: trimmed });
-    }
+  function handleValidTitle({ title }: PageTitleInput) {
+    savedTitleRef.current = title;
+    setPageTitle(title);
+    schedule({ title });
   }
 
+  // A blank title is never saved: leaving the field puts the last good one back.
   function handleTitleBlur() {
-    if (!titleError) return;
-    setTitle(savedTitleRef.current);
-    setTitleError(undefined);
+    if (titleInvalid) form.reset({ title: savedTitleRef.current });
   }
 
   async function handleExport() {
@@ -107,17 +106,21 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
     }
   }
 
+  const isShareable = (SHAREABLE_PAGE_KINDS as readonly string[]).includes(
+    page.kind,
+  );
+
   // `ph-no-capture`: PostHog never records or autocaptures the page's title or content.
   return (
     <div className="ph-no-capture mx-auto flex w-full max-w-4xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SaveStatus
           status={status}
-          titleInvalid={titleError !== undefined}
+          titleInvalid={titleInvalid}
           onRetry={() => void flush()}
         />
         <div className="flex flex-wrap items-center gap-3">
-          {(SHAREABLE_PAGE_KINDS as readonly string[]).includes(page.kind) && (
+          <ConditionalContainer conditional={isShareable}>
             <ShareToggle
               shared={shared}
               pending={setPageShared.isPending}
@@ -125,7 +128,7 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
                 setPageShared.mutate({ id: page.id, shared: !shared })
               }
             />
-          )}
+          </ConditionalContainer>
           <Button
             variant="outline"
             size="sm"
@@ -135,32 +138,21 @@ export default function PageEditorForm({ page }: PageEditorFormProps) {
           </Button>
         </div>
       </div>
-      <div className="flex flex-col gap-1.5">
-        <Input
-          aria-label="Page title"
-          aria-invalid={titleError ? true : undefined}
-          aria-describedby={titleError ? titleErrorId : undefined}
+      <Form
+        form={form}
+        onSubmit={() => flush()}
+        onValidChange={handleValidTitle}
+        getErrorMessage={getErrorMessage}
+      >
+        <Form.Input
+          name="title"
+          label="Page title"
+          hideLabel
           maxLength={MAX_TITLE_LENGTH}
-          value={title}
-          onChange={(event) => handleTitleChange(event.target.value)}
           onBlur={handleTitleBlur}
           className="h-auto border-transparent px-0 py-2 text-4xl font-semibold tracking-tight"
         />
-        {titleError && (
-          // Magenta text on white misses AA (see DESIGN.md): the invalid border and dot carry the colour.
-          <p
-            id={titleErrorId}
-            role="alert"
-            className="flex items-center gap-1.5 text-xs text-foreground"
-          >
-            <span
-              aria-hidden
-              className="size-1.5 shrink-0 rounded-full bg-destructive"
-            />
-            {titleError}
-          </p>
-        )}
-      </div>
+      </Form>
       <LazyRichTextEditor
         initialContent={page.content}
         onContentChange={(content) => {

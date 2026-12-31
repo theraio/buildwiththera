@@ -12,7 +12,6 @@ export default function PageTitleProvider({
   const [title, setTitle] = useState(initialTitle);
   const value = useMemo(() => ({ title, setTitle }), [title]);
 
-  // Keeps the browser tab in step with a rename, in the format the page's metadata uses.
   useEffect(() => {
     document.title = `${title} · ${clientName}`;
   }, [title, clientName]);

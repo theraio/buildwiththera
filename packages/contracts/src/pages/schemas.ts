@@ -81,6 +81,9 @@ export const pageTreeInputSchema = z.object({
 
 export const pageIdInputSchema = z.object({ id: idSchema });
 
+/** The title field on its own, for the editor's autosaving title. */
+export const pageTitleInputSchema = z.object({ title: titleSchema });
+
 export const createPageInputSchema = z.object({
   clientId: z.uuid(PAGE_ERRORS.idInvalid),
   parentId: idSchema.optional(),

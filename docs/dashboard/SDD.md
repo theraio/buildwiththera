@@ -60,7 +60,7 @@ tRPC procedures are owner-only unless marked client.
   `task.update`, `task.move({id, status, position})`, `task.delete`.
 - `access.list({clientId})`, `access.add({clientId, email})`, `access.remove({id})` (also deletes
   that email's sessions).
-- `POST /upload` (Hono, multipart, 25 MB limit); `file.url({id})` returns a presigned GET valid 5 min.
+- `POST /upload` (Hono, multipart, 100 MB limit (`MAX_FILE_BYTES`, shared through contracts)); `file.url({id})` returns a presigned GET valid 5 min.
 - `github.installationRepos()`, `github.link({clientId, owner, name})`, `github.unlink({id})`, `github.stats({clientId})`.
 - Client: `portal.pages({slug})`, `portal.page({slug, id})` — only `shared = true` pages of kind
   onboarding, contract or analysis.

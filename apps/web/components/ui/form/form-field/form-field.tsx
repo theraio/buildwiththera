@@ -10,18 +10,21 @@ import type { FormFieldProps } from "./types";
 function FormField({
   name,
   label,
+  hideLabel = false,
   description,
   group = false,
   className,
   children,
 }: FormFieldProps) {
   const { control } = useFormContext();
-  const { getErrorMessage } = useContext(FormContext);
+  const { getErrorMessage, liveErrors } = useContext(FormContext);
   const id = useId();
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
-  const labelClassName = "text-sm font-medium text-foreground";
+  const labelClassName = cn("text-sm font-medium text-foreground", {
+    "sr-only": hideLabel,
+  });
 
   return (
     <Controller
@@ -67,6 +70,7 @@ function FormField({
               {/* Magenta text on white misses AA (see DESIGN.md): the invalid border and dot carry the colour. */}
               <p
                 id={errorId}
+                role={liveErrors ? "alert" : undefined}
                 className="flex items-center gap-1.5 text-xs text-foreground"
               >
                 <span

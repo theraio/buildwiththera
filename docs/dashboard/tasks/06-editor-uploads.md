@@ -9,7 +9,7 @@ The Notion-like wiki: block editing, autosave, sharing toggle, markdown export a
 #### What to implement
 
 - `app/dashboard/[slug]/p/[pageId]/page.tsx`: BlockNote editor (`@blocknote/shadcn`, themed with `DESIGN.md` tokens), editable title, debounced (1 s) autosave via `page.update`, "Saved" indicator, "Shared" toggle (onboarding/contract/analysis only), "Export .md" via `blocksToMarkdownLossy`.
-- API: `POST /upload` (owner only, mime allowlist, 25 MB) → S3 `uploads/<clientId>/<uuid>` + `file` row. `file.url` returns a presigned GET valid 5 min.
+- API: `POST /upload` (owner only, mime allowlist, 100 MB) → S3 `uploads/<clientId>/<uuid>` + `file` row. `file.url` returns a presigned GET valid 5 min.
 - Wire BlockNote `uploadFile` to `/api/upload`; resolve file links through `file.url`.
 - Web proxy `app/api/upload/route.ts`.
 

@@ -2,6 +2,7 @@ import {
   FILE_EXTENSIONS,
   type AllowedFileMimeType,
 } from "@thera/contracts/files";
+import { joinPath } from "@thera/contracts/routes";
 import {
   INLINE_MIME_TYPES,
   MAX_FILE_NAME_LENGTH,
@@ -37,12 +38,16 @@ export function getStorageKey(
   id: string,
   mime: AllowedFileMimeType,
 ): string {
-  return `${UPLOADS_KEY_PREFIX}/${clientId}/${id}${FILE_EXTENSIONS[mime]}`;
+  return joinPath(
+    UPLOADS_KEY_PREFIX,
+    clientId,
+    `${id}${FILE_EXTENSIONS[mime]}`,
+  );
 }
 
 /**
- * Builds the `Content-Disposition` S3 stores with the object: `inline` for raster images,
- * `attachment` for everything else. The name is quoted for old clients and also sent
+ * Builds the `Content-Disposition` S3 stores with the object: `inline` for raster images and
+ * videos, `attachment` for everything else. The name is quoted for old clients and also sent
  * percent-encoded (RFC 5987), so any file name stays a valid header.
  *
  * @param name - The file's name, as uploaded.
@@ -82,10 +87,47 @@ const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) =>
 
 const ascii = (text: string) => [...text].map((char) => char.charCodeAt(0));
 
+/** An ISO base media file (MP4, MOV, HEIC, AVIF) starts with an `ftyp` box naming its brand. */
+const hasFtyp = (head: Uint8Array) => startsWith(head, ascii("ftyp"), 4);
+const getBrand = (head: Uint8Array) =>
+  String.fromCharCode(...head.subarray(8, 12));
+
+const HEIC_BRANDS = ["heic", "heix", "hevc", "hevx", "heim", "heis", "mif1"];
+const HEIF_BRANDS = [...HEIC_BRANDS, "heif", "msf1"];
+const AVIF_BRANDS = ["avif", "avis", "mif1", "msf1"];
+const MP4_BRANDS = [
+  "isom",
+  "iso2",
+  "iso3",
+  "iso4",
+  "iso5",
+  "iso6",
+  "mp41",
+  "mp42",
+  "avc1",
+  "dash",
+  "M4V ",
+];
+// Old QuickTime files can open with a movie or media-data atom instead of `ftyp`. Padding atoms
+// (`free`, `skip`, `wide`) prove nothing on their own.
+const MOV_ATOMS = ["moov", "mdat"];
+// Sizes of the DIB header that follows a BMP's 14-byte file header.
+const BMP_HEADER_SIZES = [12, 40, 52, 56, 108, 124];
+
+const isBmp = (head: Uint8Array) =>
+  startsWith(head, ascii("BM")) &&
+  head.length >= 18 &&
+  BMP_HEADER_SIZES.includes(
+    new DataView(head.buffer, head.byteOffset, head.byteLength).getUint32(
+      14,
+      true,
+    ),
+  );
+
 /**
  * Checks a file's first bytes against the type it claims, so a renamed script can't pass as an
- * image or PDF. Only the types with a fixed signature are checked (PDF, PNG, JPEG, GIF, WebP);
- * SVG and fonts have none worth trusting and are always stored as downloads.
+ * image, video or PDF. SVG and fonts have no signature worth trusting and are always stored as
+ * downloads, so they pass. Any other type fails, so a new allowed type needs its own case here.
  *
  * @param mime - The allowed mime type the client declared.
  * @param head - The file's first bytes (at least 1024 are used for a PDF).
@@ -113,7 +155,48 @@ export function matchesFileSignature(
       return (
         startsWith(head, ascii("RIFF")) && startsWith(head, ascii("WEBP"), 8)
       );
-    default:
+    case "image/avif":
+      return hasFtyp(head) && AVIF_BRANDS.includes(getBrand(head));
+    case "image/heic":
+      return hasFtyp(head) && HEIC_BRANDS.includes(getBrand(head));
+    case "image/heif":
+      return hasFtyp(head) && HEIF_BRANDS.includes(getBrand(head));
+    case "image/bmp":
+      return isBmp(head);
+    case "image/tiff":
+      return (
+        startsWith(head, [0x49, 0x49, 0x2a, 0x00]) ||
+        startsWith(head, [0x4d, 0x4d, 0x00, 0x2a])
+      );
+    case "image/x-icon":
+    case "image/vnd.microsoft.icon":
+      return startsWith(head, [0x00, 0x00, 0x01, 0x00]);
+    case "video/mp4":
+      return hasFtyp(head) && MP4_BRANDS.includes(getBrand(head));
+    case "video/quicktime":
+      return (
+        (hasFtyp(head) && getBrand(head) === "qt  ") ||
+        MOV_ATOMS.some((atom) => startsWith(head, ascii(atom), 4))
+      );
+    case "video/webm":
+    case "video/x-matroska":
+      // EBML header, shared by both: the DocType that tells them apart isn't worth parsing.
+      return startsWith(head, [0x1a, 0x45, 0xdf, 0xa3]);
+    case "video/ogg":
+      return startsWith(head, ascii("OggS"));
+    case "video/mpeg":
+      // Program stream pack header or sequence header.
+      return (
+        startsWith(head, [0x00, 0x00, 0x01, 0xba]) ||
+        startsWith(head, [0x00, 0x00, 0x01, 0xb3])
+      );
+    case "image/svg+xml":
+    case "font/woff":
+    case "font/woff2":
+    case "font/ttf":
+    case "font/otf":
       return true;
+    default:
+      return false;
   }
 }

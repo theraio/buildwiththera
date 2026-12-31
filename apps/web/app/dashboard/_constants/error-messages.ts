@@ -29,7 +29,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [FILE_ERRORS.notFound]: "That file doesn't exist.",
   [FILE_ERRORS.fileMissing]: "Pick a file to upload.",
   [FILE_ERRORS.typeNotAllowed]:
-    "That file type isn't allowed. Use a PDF, image, SVG or font.",
+    "That file type isn't allowed. Use a PDF, image, video or font.",
   [FILE_ERRORS.tooLarge]: `Files can be up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`,
   [FILE_ERRORS.uploadsDisabled]: "File uploads aren't set up on this server.",
   [FILE_ERRORS.uploadFailed]: "The file couldn't be uploaded. Try again.",

@@ -167,6 +167,23 @@ describe("PageEditor", () => {
     expect(trpcMocks.invalidate).toHaveBeenCalled();
   });
 
+  it("saves the title at once on Enter, without waiting for the delay", async () => {
+    const user = userEvent.setup();
+    renderEditor();
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Page title" }),
+      "!{Enter}",
+    );
+
+    await waitFor(() =>
+      expect(trpcMocks.pageUpdate).toHaveBeenCalledWith({
+        id: PAGE_ID,
+        title: "Kickoff Notes!",
+      }),
+    );
+  });
+
   it("explains a blank title, never saves it, and restores the last good one when the field loses focus", async () => {
     const user = userEvent.setup();
     renderEditor();
@@ -176,8 +193,8 @@ describe("PageEditor", () => {
     await user.clear(title);
 
     expect(title).toHaveAttribute("aria-invalid", "true");
-    expect(title).toHaveAccessibleDescription("Title can't be empty");
-    expect(screen.getByRole("alert")).toHaveTextContent("Title can't be empty");
+    expect(title).toHaveAccessibleDescription("Enter a page title.");
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a page title.");
     // Not "Saved" while the title can't be saved.
     expect(screen.getByText("Title not saved")).toBeVisible();
     expect(screen.getByRole("status")).toBeEmptyDOMElement();

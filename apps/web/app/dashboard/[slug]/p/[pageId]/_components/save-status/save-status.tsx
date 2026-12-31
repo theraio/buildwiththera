@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { FOCUS_RING } from "~/app/dashboard/_constants/focus-ring";
 import { CheckIcon } from "~/components/icons";
-import { Button } from "~/components/ui";
+import { Button, ConditionalContainer } from "~/components/ui";
 import { cn } from "~/utils/cn";
 import type { SaveStatusProps } from "./types";
 
@@ -13,7 +13,9 @@ export default function SaveStatus({
   onRetry,
 }: SaveStatusProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const hasFailed = status === "error";
   const isSaved = status === "saved" && !titleInvalid;
+  const isSaving = status === "saving" && !titleInvalid;
 
   function handleRetry() {
     // The error (and this button) disappears once the retry starts: keep focus here, not on <body>.
@@ -37,14 +39,12 @@ export default function SaveStatus({
         aria-live="polite"
         className="flex items-center gap-1.5"
       >
-        {isSaved && (
-          <>
-            <CheckIcon size={14} />
-            Saved
-          </>
-        )}
+        <ConditionalContainer conditional={isSaved}>
+          <CheckIcon size={14} />
+          Saved
+        </ConditionalContainer>
       </span>
-      {status === "error" ? (
+      <ConditionalContainer conditional={hasFailed}>
         <span role="alert" className="flex items-center gap-1.5">
           <span
             aria-hidden
@@ -60,11 +60,13 @@ export default function SaveStatus({
             Retry
           </Button>
         </span>
-      ) : titleInvalid ? (
+      </ConditionalContainer>
+      <ConditionalContainer conditional={!hasFailed && titleInvalid}>
         <span>Title not saved</span>
-      ) : (
-        status === "saving" && <span>Saving…</span>
-      )}
+      </ConditionalContainer>
+      <ConditionalContainer conditional={isSaving}>
+        <span>Saving…</span>
+      </ConditionalContainer>
     </div>
   );
 }

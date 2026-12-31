@@ -28,11 +28,13 @@ describe("file contracts", () => {
     );
   });
 
-  it("allows exactly the PDF, image, SVG and font types", () => {
+  it("allows exactly the PDF, image, video and font types", () => {
     expect([...ALLOWED_FILE_MIME_TYPES].sort()).toEqual(
       Object.keys(FILE_EXTENSIONS).sort(),
     );
     expect(ALLOWED_FILE_MIME_TYPES).toContain("application/pdf");
+    expect(ALLOWED_FILE_MIME_TYPES).toContain("image/avif");
+    expect(ALLOWED_FILE_MIME_TYPES).toContain("video/mp4");
     expect(ALLOWED_FILE_MIME_TYPES).not.toContain("text/html");
   });
 

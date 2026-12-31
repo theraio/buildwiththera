@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { Button } from "~/components/ui";
+import { Button, ConditionalContainer } from "~/components/ui";
 import type { ShareToggleProps } from "./types";
 
 export default function ShareToggle({
@@ -29,9 +29,12 @@ export default function ShareToggle({
         Shared
       </Button>
       <span id={hintId} className="text-xs text-muted-foreground">
-        {shared
-          ? "The client will see this page in their portal."
-          : "Not visible to the client. Turn on to share it in their portal."}
+        <ConditionalContainer conditional={shared}>
+          The client will see this page in their portal.
+        </ConditionalContainer>
+        <ConditionalContainer conditional={!shared}>
+          Not visible to the client. Turn on to share it in their portal.
+        </ConditionalContainer>
       </span>
     </div>
   );
