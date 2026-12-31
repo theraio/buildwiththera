@@ -124,4 +124,38 @@ describe("DatePicker", () => {
 
     expect(screen.getByRole("combobox")).toHaveTextContent("Pick a date");
   });
+
+  it("is named by aria-label and described by the element giving the date", () => {
+    render(
+      <>
+        <span id="due-value">June 15th, 2026</span>
+        <DatePicker
+          aria-label="Due date"
+          aria-describedby="due-value"
+          defaultValue={JUNE_15_2026}
+        />
+      </>,
+    );
+
+    expect(
+      screen.getByRole("combobox", { name: "Due date" }),
+    ).toHaveAccessibleDescription("June 15th, 2026");
+  });
+
+  it("puts a 24px clear button beside the trigger and moves focus to the trigger after clearing", async () => {
+    const user = userEvent.setup();
+    render(<DatePicker defaultValue={JUNE_15_2026} />);
+    const clear = screen.getByRole("button", { name: /clear date/i });
+
+    expect(clear).toHaveClass("size-6");
+    expect(clear.parentElement).toBe(
+      screen.getByRole("combobox").parentElement,
+    );
+    // A sibling, not drawn over the trigger.
+    expect(screen.getByRole("combobox")).not.toContainElement(clear);
+
+    await user.click(clear);
+
+    expect(screen.getByRole("combobox")).toHaveFocus();
+  });
 });

@@ -21,3 +21,13 @@ export function getWorkspacePath(slug: string): string {
 export function getPagePath(slug: string, pageId: string): string {
   return joinPath(getWorkspacePath(slug), "p", pageId);
 }
+
+/**
+ * Gets the URL of a client's kanban board.
+ *
+ * @param slug - The client's slug.
+ * @returns The board path, e.g. `/dashboard/acme/tasks`.
+ */
+export function getTasksPath(slug: string): string {
+  return `${getWorkspacePath(slug)}/tasks`;
+}

@@ -154,4 +154,31 @@ describe("Sheet", () => {
     expect(panel.className).toContain("translate-x-full");
     await waitFor(() => expect(panel.className).toContain("translate-x-0"));
   });
+
+  it("lets the caller take over where focus goes once it has closed", async () => {
+    const onCloseAutoFocus = vi.fn((event: Event) => event.preventDefault());
+    const { rerender } = render(
+      <Sheet
+        open
+        onOpenChange={() => {}}
+        title="Order details"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        Sheet content
+      </Sheet>,
+    );
+
+    rerender(
+      <Sheet
+        open={false}
+        onOpenChange={() => {}}
+        title="Order details"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        Sheet content
+      </Sheet>,
+    );
+
+    await waitFor(() => expect(onCloseAutoFocus).toHaveBeenCalledTimes(1));
+  });
 });

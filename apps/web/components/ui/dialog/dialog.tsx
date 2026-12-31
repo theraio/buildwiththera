@@ -22,6 +22,7 @@ function Dialog({
   description,
   children,
   className,
+  onOpenAutoFocus,
   "data-testid": dataTestId,
 }: DialogProps) {
   return (
@@ -29,7 +30,7 @@ function Dialog({
       <DialogCore.Content
         className={className}
         data-testid={dataTestId}
-        onOpenAutoFocus={focusFirstField}
+        onOpenAutoFocus={onOpenAutoFocus ?? focusFirstField}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">

@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import Dialog from "./dialog";
@@ -92,5 +93,28 @@ describe("Dialog", () => {
     );
 
     expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+  });
+
+  it("lets the caller choose what gets focus when it opens", () => {
+    function Choice() {
+      const ref = useRef<HTMLButtonElement>(null);
+      return (
+        <Dialog
+          open
+          onOpenChange={() => {}}
+          title="Delete"
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            ref.current?.focus();
+          }}
+        >
+          <button>Delete</button>
+          <button ref={ref}>Cancel</button>
+        </Dialog>
+      );
+    }
+    render(<Choice />);
+
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
   });
 });

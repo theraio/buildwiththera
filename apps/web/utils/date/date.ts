@@ -1,4 +1,4 @@
-import { format, formatDistanceToNow } from "date-fns";
+import { endOfWeek, format, formatDistanceToNow, parseISO } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { DEFAULT_DATE_FORMAT, DEFAULT_DATE_RANGE_FORMAT } from "./constants";
 
@@ -44,4 +44,25 @@ export function formatDateRange(
  */
 export function formatRelativeTime(date: Date | string): string {
   return formatDistanceToNow(date, { addSuffix: true });
+}
+
+/**
+ * Reads a calendar day (`YYYY-MM-DD`, as the API stores due dates) as that day in the local time
+ * zone, so it never shifts a day the way `new Date("2026-06-10")` (UTC) can.
+ *
+ * @param value - The day as `YYYY-MM-DD`.
+ * @returns Local midnight of that day.
+ */
+export function parseDateOnly(value: string): Date {
+  return parseISO(value);
+}
+
+/**
+ * Gets the last day of a date's week, which starts on Monday.
+ *
+ * @param date - Any moment of the week.
+ * @returns The week's Sunday, at the end of the day.
+ */
+export function getEndOfWeek(date: Date): Date {
+  return endOfWeek(date, { weekStartsOn: 1 });
 }

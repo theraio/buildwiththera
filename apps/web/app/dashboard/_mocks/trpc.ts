@@ -57,6 +57,12 @@ export const trpcMocks = {
   pageUpdate: vi.fn(),
   pageSetShared: vi.fn(),
   fileUrl: vi.fn(),
+  taskList: vi.fn(),
+  taskGet: vi.fn(),
+  taskCreate: vi.fn(),
+  taskUpdate: vi.fn(),
+  taskMove: vi.fn(),
+  taskDelete: vi.fn(),
 };
 
 /** Clears every mock and gives each procedure a resolved default. */
@@ -67,6 +73,8 @@ export function resetTrpcMocks() {
   trpcMocks.clientGet.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.pageTree.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.pageGet.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.taskList.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.taskGet.mockReturnValue({ data: undefined, isPending: true });
 }
 
 /** The module `vi.mock("~/widgets/trpc/client")` swaps in. */
@@ -108,6 +116,22 @@ export const trpcModuleMock = {
         useMutation: createUseMutation((input) =>
           trpcMocks.pageSetShared(input),
         ),
+      },
+    },
+    task: {
+      list: { useQuery: (...args: unknown[]) => trpcMocks.taskList(...args) },
+      get: { useQuery: (...args: unknown[]) => trpcMocks.taskGet(...args) },
+      create: {
+        useMutation: createUseMutation((input) => trpcMocks.taskCreate(input)),
+      },
+      update: {
+        useMutation: createUseMutation((input) => trpcMocks.taskUpdate(input)),
+      },
+      move: {
+        useMutation: createUseMutation((input) => trpcMocks.taskMove(input)),
+      },
+      delete: {
+        useMutation: createUseMutation((input) => trpcMocks.taskDelete(input)),
       },
     },
   },

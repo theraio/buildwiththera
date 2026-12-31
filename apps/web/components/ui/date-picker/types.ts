@@ -16,6 +16,10 @@ export interface DatePickerProps {
   contentClassName?: string;
   side?: PopoverProps["side"];
   align?: PopoverProps["align"];
+  /** Names the trigger. It replaces the trigger's text as its name, so give the date another way (see `aria-describedby`). */
+  "aria-label"?: string;
+  /** Id of an element saying the selected date, read after the name. */
+  "aria-describedby"?: string;
   "aria-invalid"?: boolean;
   "data-testid"?: string;
 }

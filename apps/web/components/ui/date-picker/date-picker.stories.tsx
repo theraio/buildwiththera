@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, screen, userEvent, within } from "storybook/test";
+import { Sheet } from "~/components/ui/sheet";
 import { DATE_FORMATS } from "~/utils/date";
 import DatePicker from "./date-picker";
 
@@ -49,6 +50,27 @@ export const Default: Story = {
 
 export const WithDefaultValue: Story = {
   args: { defaultValue: new Date(2026, 5, 15) },
+};
+
+export const WithLabel: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-1.5">
+      <span className="text-sm font-medium text-foreground">Due date</span>
+      <DatePicker
+        aria-label="Due date"
+        aria-describedby="due-value"
+        defaultValue={new Date(2026, 5, 15)}
+      />
+      <span id="due-value" className="sr-only">
+        June 15th, 2026
+      </span>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole("combobox", { name: "Due date" }),
+    ).toHaveAccessibleDescription("June 15th, 2026");
+  },
 };
 
 export const Disabled: Story = {
@@ -109,5 +131,22 @@ export const ClearingTheSelection: Story = {
     await userEvent.click(canvas.getByRole("button", { name: /clear date/i }));
 
     await expect(canvas.getByRole("combobox")).toHaveTextContent("Pick a date");
+  },
+};
+
+/** Interaction test: the calendar stays clickable when the picker sits in a modal sheet. */
+export const InsideASheet: Story = {
+  render: () => (
+    <Sheet open onOpenChange={() => {}} title="Task details">
+      <DatePickerDemo />
+    </Sheet>
+  ),
+  play: async () => {
+    const trigger = screen.getByRole("combobox");
+
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole("button", { name: /15th/ }));
+
+    await expect(trigger).not.toHaveTextContent("Pick a date");
   },
 };
