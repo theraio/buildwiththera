@@ -10,11 +10,10 @@ import { file } from "../db/schemas/file.ts";
 import { ownerProcedure, router } from "../trpc/trpc.ts";
 
 export const fileRouter = router({
-  // The only way to read an upload: the bucket is private, so every link is presigned for a few
+  // The owner's way to read an upload: the bucket is private, so every link is presigned for a few
   // minutes. The row check is what ties a link to a file this API stored.
-  // TODO(task 8, client portal): this is owner-only and serves any file by id. Before the portal's
-  // `clientProcedure` resolves files, scope it to files of a shared page the caller may see
-  // (join the file's `page_id` to a `shared` page of their client); never reuse it as is.
+  // Owner only, and any file by id. The client portal never calls it: it uses `portal.fileUrl`,
+  // which only presigns files of a shared page that the page references.
   url: ownerProcedure
     .input(fileIdInputSchema)
     .output(fileUrlSchema)
