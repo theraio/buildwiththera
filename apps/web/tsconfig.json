@@ -13,6 +13,10 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,
+    // `AppRouter` (from @thera/api) is type-checked from its source, which imports with `.ts`
+    // extensions; the `development` condition resolves @thera/contracts to its source too.
+    "allowImportingTsExtensions": true,
+    "customConditions": ["development"],
     "plugins": [
       {
         "name": "next"

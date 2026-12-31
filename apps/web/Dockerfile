@@ -7,9 +7,15 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
+COPY apps/api/package.json apps/api/
+COPY packages/contracts/package.json packages/contracts/
+# `--filter @thera/web...` includes the workspace package the web depends on: @thera/api, whose
+# source `next build` type-checks for `AppRouter` (and, through it, @thera/contracts).
 RUN pnpm install --frozen-lockfile --filter @thera/web...
 
 FROM deps AS build
+COPY packages/contracts packages/contracts
+COPY apps/api apps/api
 COPY apps/web apps/web
 # NEXT_PUBLIC_* values are inlined into the client bundle at build time.
 ARG NEXT_PUBLIC_APP_URL

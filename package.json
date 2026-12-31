@@ -4,6 +4,8 @@
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "dev:web": "pnpm --filter @thera/web dev",
+    "dev:api": "pnpm --filter @thera/api dev",
+    "db:migrate": "pnpm --filter @thera/api db:migrate",
     "build": "pnpm -r build",
     "check:lint": "pnpm -r check:lint",
     "check:types": "pnpm -r check:types",

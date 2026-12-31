@@ -50,3 +50,6 @@ storybook-static
 
 # Sentry Config File
 .env.sentry-build-plugin
+
+# build output
+dist

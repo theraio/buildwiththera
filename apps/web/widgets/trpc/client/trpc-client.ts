@@ -2,15 +2,16 @@
 
 import { createTRPCReact } from "@trpc/react-query";
 import { httpBatchLink } from "@trpc/client";
-import superjson from "superjson";
-import type { AppRouter } from "~/widgets/trpc/server/root";
+import type { AppRouter } from "@thera/api/trpc";
+import { TRPC_PROXY_PATH } from "~/widgets/trpc/constants";
 
 export const trpc = createTRPCReact<AppRouter>();
 
 /**
- * Builds the browser-side tRPC client. `credentials: "include"` ensures
- * the auth cookie rides along automatically — no manual header handling
- * needed client-side.
+ * Builds the browser-side tRPC client. It calls this app's same-origin
+ * `/api/trpc` proxy, which forwards to the API. `credentials: "include"`
+ * ensures the httpOnly session cookie rides along automatically — no manual
+ * header handling needed client-side.
  *
  * @returns A tRPC client bound to `/api/trpc`.
  */
@@ -18,8 +19,7 @@ export function createTrpcClient() {
   return trpc.createClient({
     links: [
       httpBatchLink({
-        url: "/api/trpc",
-        transformer: superjson,
+        url: TRPC_PROXY_PATH,
         fetch: (input, init) =>
           fetch(input, { ...init, credentials: "include" }),
       }),

@@ -1,0 +1,33 @@
+# @thera/api
+
+Node.js backend service for Thera: a tRPC router served by Hono on Node ≥ 24, Postgres via Drizzle ORM. The web app imports only its `AppRouter` type (`@thera/api/trpc`); validation schemas both apps share live in [`@thera/contracts`](../../packages/contracts/AGENTS.md).
+
+## Conventions
+
+- Node runs the TypeScript sources directly: erasable TypeScript only (no `enum`, `namespace`, parameter properties) and relative imports with the `.ts` extension.
+- One folder per module under `src/<module>/` with `<module>.ts` (exports `<module>Router`, registered in `src/trpc/root-router.ts`), `schemas.ts`, `types.ts`, `constants.ts`; files are kebab-case with no type segment; non-entry files use named exports.
+- Read functions are `get*`; the Hono context parameter is `ctx`.
+- Plain JSON over tRPC (no transformer), dot-style procedure paths (`/trpc/health.ping`). Errors carry i18n keys from `@thera/contracts`, never stack traces or SQL (see `src/trpc/trpc.ts`).
+- Database access goes through Drizzle only; the connection is built once in `createApp()` and read as `ctx.get("db")`. One Postgres schema per domain under `src/db/schemas/`, re-exported from `src/db/schema.ts`.
+- Specs sit next to the file they cover and `vi.mock("../db/client.ts")` to skip the real connection.
+- Workspace packages load from source in dev, tests and type-checks (`development` condition); `pnpm build` uses their `dist/`.
+
+## Scripts
+
+| Script             | What it does                              |
+| ------------------ | ----------------------------------------- |
+| `pnpm dev`         | Run `src/main.ts` with `--watch`          |
+| `pnpm build`       | Compile to `dist/`                        |
+| `pnpm start`       | Run the compiled `dist/main.js`           |
+| `pnpm test`        | Run Vitest once                           |
+| `pnpm check:types` | Type-check (incl. specs) without emitting |
+| `pnpm check:lint`  | ESLint                                    |
+| `pnpm db:generate` | Generate SQL migrations from the schema   |
+| `pnpm db:migrate`  | Apply pending migrations                  |
+| `pnpm db:push`     | Push the schema directly (local dev only) |
+
+`PORT` (default `3001`) sets the listening port; `DATABASE_URL` is required (see the root `.env.example`). `dev` and the `db:*` scripts load `apps/api/.env` if present.
+
+## Auth
+
+Owner-only: Google sign-in through Better Auth (`src/auth/`, served at `/api/auth/*`, proxied by the web), allowed only for `OWNER_EMAIL` (`databaseHooks.user.create.before`; compared lowercased, and the email must be verified). Procedures use `ownerProcedure` (`UNAUTHORIZED` without a session, `FORBIDDEN` for any other user); `publicProcedure` is only for what must work signed out. Every tRPC request is rate limited per client IP by a Hono middleware ahead of the handler, so before the session lookup (`src/rate-limit/`). `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `OWNER_EMAIL`, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are required in production (startup fails otherwise); in dev missing ones fall back to defaults and nobody can sign in.

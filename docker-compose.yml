@@ -1,3 +1,7 @@
+# The API's Postgres connection, built from the POSTGRES_* values. A host-style DATABASE_URL in the
+# root env file (meant for `pnpm dev:api`) is deliberately not used inside the containers.
+x-database-url: &database-url postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-thera}
+
 services:
   web:
     build:
@@ -12,18 +16,138 @@ services:
         SENTRY_PROJECT: ${SENTRY_PROJECT:-}
       secrets:
         - SENTRY_AUTH_TOKEN
-    env_file: .env
+    # Listed one by one instead of `env_file`, so the web never sees the database credentials the
+    # root env file also holds.
+    environment:
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-}
+      NEXT_PUBLIC_SENTRY_DSN: ${NEXT_PUBLIC_SENTRY_DSN:-}
+      NEXT_PUBLIC_POSTHOG_KEY: ${NEXT_PUBLIC_POSTHOG_KEY:-}
+      NEXT_PUBLIC_POSTHOG_HOST: ${NEXT_PUBLIC_POSTHOG_HOST:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CONTACT_EMAIL_TO: ${CONTACT_EMAIL_TO:-}
+      CONTACT_EMAIL_FROM: ${CONTACT_EMAIL_FROM:-}
+      # The /api/trpc, /api/auth and /api/health proxies call the API over the project's default
+      # network. The `thera-api` alias avoids clashing with alfred's `api` on the shared `live`
+      # network. Fixed here so a host-style API_URL in the env file can't override it.
+      API_URL: http://thera-api:3001
     # No published port: alfred's Caddy (same VPS) terminates TLS for buildwiththera.com and
     # reaches this container as `thera-web:3000` over its `live` network (see alfred/deploy/Caddyfile).
+    # Only web joins `live`; it also joins the default network (shared with the API only) to reach
+    # the API. It isn't on `data`, so it can't resolve or reach the database.
     networks:
+      default:
       live:
         aliases: [thera-web]
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
+  # No published port and not on `live`: only the web reaches it, over the default network. It is
+  # also on `data`, the network only it, `migrate`, `backup` and `db` share.
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: *database-url
+      DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+      # Auth secrets reach the API only, never the web. In production the API refuses to start
+      # without them (see apps/api/src/auth/utils/config.ts).
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      OWNER_EMAIL: ${OWNER_EMAIL:-}
+    networks:
+      default:
+        aliases: [thera-api]
+      data:
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Applies apps/api/drizzle/ migrations, then exits; the API only starts once it succeeds. Runs
+  # from the API image's build stage, since the production stage doesn't ship drizzle-kit.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: build
+    environment:
+      DATABASE_URL: *database-url
+    command: ["pnpm", "--filter", "@thera/api", "db:migrate"]
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # The API's Postgres. Published on the host's loopback only (Docker's port rules bypass host
+  # firewalls like ufw, so a bare port would be reachable from the internet).
+  db:
+    image: postgres:18
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-thera}
+    networks:
+      - data
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      retries: 15
+    restart: unless-stopped
+
+  # Daily pg_dump of the database to S3 (deploy/backup.sh). On `data` only: it reaches the db and
+  # the internet, nothing else. Gets the backup-only S3 credentials; no other service does. Without S3_BUCKET it
+  # logs and exits 0 (restart: on-failure keeps it stopped), so local `compose up` needs no S3.
+  backup:
+    build:
+      context: deploy
+      dockerfile: backup.Dockerfile
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-thera}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_AWS_SECRET_ACCESS_KEY:-}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    # PID 1 init, so SIGTERM reaches the sleep loop and `compose stop` is prompt.
+    init: true
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
 networks:
+  # api, migrate, db and backup only. Not `internal`, since that would stop `db` publishing its loopback port.
+  data:
   live:
     external: true
     name: ${LIVE_NETWORK:-alfred-assistant_live}
+
+# Created once by hand (`docker volume create thera_db-data`), so `docker compose down -v` can
+# never delete the data.
+volumes:
+  db-data:
+    external: true
+    name: thera_db-data
 
 secrets:
   SENTRY_AUTH_TOKEN:

@@ -55,13 +55,16 @@ Everything is optional while working locally — [`.env.example`](./.env.example
 - 🐞 `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_*` — error tracking.
 - 📊 `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` — analytics.
 - 🌐 `NEXT_PUBLIC_APP_URL` — the site’s public address.
+- 🗄️ `DATABASE_URL`, `API_URL` — for running the API on your machine (`pnpm dev:api`, against `docker compose up -d db`). Inside Compose both are set by `docker-compose.yml`.
+- 🐘 `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` — the Postgres container's credentials. `POSTGRES_PASSWORD` is required by Compose (no default); `POSTGRES_USER` and `POSTGRES_DB` default to `postgres` and `thera`.
 - 🖼️ `CHROMATIC_PROJECT_TOKEN` — visual reviews of Storybook.
 
 ### 🧪 Handy scripts
 
 Run these from the repo root; they fan out to every workspace package (`pnpm -r`).
 
-- `pnpm dev` (or `pnpm dev:web`) — run it locally
+- `pnpm dev` (or `pnpm dev:web`, `pnpm dev:api`) — run it locally (the API listens on `3001`)
+- `pnpm db:migrate` — apply the API's database migrations
 - `pnpm build` — build for production (`pnpm --filter @thera/web start` serves it)
 - `pnpm test` — the test suite
 - `pnpm check:types`, `pnpm check:lint`, `pnpm check:format` — keep things tidy (`fix:lint` and `format` fix them for you)
@@ -72,24 +75,30 @@ Storybook, Chromatic and watch-mode tests live in the web app: `pnpm --filter @t
 
 ```bash
 cp .env.example .env         # fill in the production values
-docker compose up -d --build # alfred's Caddy on the same VPS serves it at https://buildwiththera.com
+docker volume create thera_db-data   # once: the database lives in this external volume, so `down -v` can't delete it
+docker compose up -d --build # db → migrate → api (healthy) → web; alfred's Caddy serves it at https://buildwiththera.com
 ```
 
-The Dockerfile lives at `apps/web/Dockerfile`; the build context is the repo root (Compose handles it). `NEXT_PUBLIC_*` values are baked in at build time, so rebuild after changing them. The rest (`RESEND_*`, `CONTACT_EMAIL_*`) are read from `.env` when the container starts. The container publishes no port: it joins alfred's `live` Docker network as `thera-web`, and alfred's Caddy proxies `buildwiththera.com` to it (`deploy/Caddyfile` in the alfred repo).
+The Dockerfiles live at `apps/web/Dockerfile` and `apps/api/Dockerfile`; the build context is the repo root (Compose handles it). `NEXT_PUBLIC_*` values are baked in at build time, so rebuild after changing them. The rest (`RESEND_*`, `CONTACT_EMAIL_*`) are read from `.env` when the container starts; the web gets only the variables listed under its `environment` in `docker-compose.yml`, never the database credentials. The web container publishes no port: it joins alfred's `live` Docker network as `thera-web`, and alfred's Caddy proxies `buildwiththera.com` to it (`deploy/Caddyfile` in the alfred repo). The API (`thera-api:3001`) and Postgres are not on `live`: the web reaches the API over the project's default network, and the database only publishes `127.0.0.1:5432` on the host (for local tools).
 
 #### Deploy
 
-On the VPS: `git pull && docker compose up -d --build web`. The flow is unchanged; only the Dockerfile moved to `apps/web/Dockerfile`, and `.env` stays at the repo root.
+On the VPS: `git pull && docker compose up -d --build`. The full guide (every env var, first-time setup, restore procedure) is in [`docs/DEPLOY.md`](./docs/DEPLOY.md).
+
+#### Backups
+
+The `backup` service dumps the database to `s3://$S3_BUCKET/backups/thera-<UTC timestamp>.sql.gz` once at start and then every `BACKUP_INTERVAL_SECONDS` (default 24h). With `S3_BUCKET` unset it logs that backups are disabled and exits, so local `docker compose up` needs no S3. The bucket needs versioning on and a lifecycle rule expiring `backups/` after 30 days; setup and restore steps are in [`docs/DEPLOY.md`](./docs/DEPLOY.md).
 
 ## 📁 Where things live
 
-This is a pnpm workspace: the site is `apps/web` (`@thera/web`). Compose, `.env` and the docs stay at the root.
+This is a pnpm workspace: the site is `apps/web` (`@thera/web`), the backend is `apps/api` (`@thera/api`: Hono + tRPC + Postgres via Drizzle) and the schemas they share are `packages/contracts` (`@thera/contracts`). Compose, `.env` and the docs stay at the root.
 
 - `apps/web/app/` — routes (`/` and `/es`), the layout, global styles and fonts
 - `apps/web/components/landing/` — the landing page, one folder per section; the project form and its Resend action are in `closing/contact-form/`
 - `apps/web/components/widgets/` — the growing roots and the cursor sparks
 - `apps/web/components/ui/` — design-system pieces like Button, Dialog and Input
-- `apps/web/utils/` and `apps/web/widgets/` — shared helpers, plus the tRPC, telemetry and analytics wiring
+- `apps/web/utils/` and `apps/web/widgets/` — shared helpers, plus the tRPC, auth, telemetry and analytics wiring (`/api/trpc`, `/api/auth` and `/api/health` forward to the API)
+- `apps/api/src/` — one folder per module (`health/`, `me/`), the tRPC plumbing in `trpc/`, the database in `db/`
 - `apps/web/public/` — brand assets, icons and the portrait
 
 ✍️ Want to change the words? All copy, in both languages, lives in `apps/web/components/landing/constants.ts`.
