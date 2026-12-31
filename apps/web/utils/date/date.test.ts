@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DATE_FORMATS } from "./constants";
-import { formatDate, formatDateRange } from "./date";
+import { formatDate, formatDateRange, formatRelativeTime } from "./date";
 
 const JUNE_10_2026 = new Date(2026, 5, 10);
 const JUNE_20_2026 = new Date(2026, 5, 20);
@@ -43,5 +43,19 @@ describe("formatDateRange", () => {
 
   it("returns undefined when nothing is selected", () => {
     expect(formatDateRange(undefined)).toBeUndefined();
+  });
+});
+
+describe("formatRelativeTime", () => {
+  it("describes a past date with a suffix", () => {
+    expect(formatRelativeTime(new Date(Date.now() - 3 * 60 * 60 * 1000))).toBe(
+      "about 3 hours ago",
+    );
+  });
+
+  it("accepts an ISO string", () => {
+    expect(
+      formatRelativeTime(new Date(Date.now() - 2 * 86_400_000).toISOString()),
+    ).toBe("2 days ago");
   });
 });

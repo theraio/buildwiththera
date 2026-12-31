@@ -11,6 +11,8 @@ export interface PopoverProps {
   className?: string;
   contentClassName?: string;
   contentId?: string;
+  /** Accessible name of the popover panel (a `dialog`). */
+  contentLabel?: string;
   side?: PopoverCoreContentProps["side"];
   align?: PopoverCoreContentProps["align"];
   sideOffset?: number;

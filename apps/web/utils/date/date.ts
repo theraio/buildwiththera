@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import type { DateRange } from "react-day-picker";
 import { DEFAULT_DATE_FORMAT, DEFAULT_DATE_RANGE_FORMAT } from "./constants";
 
@@ -34,4 +34,14 @@ export function formatDateRange(
   if (!range.to) return formatDate(range.from, pattern);
 
   return `${formatDate(range.from, pattern)} - ${formatDate(range.to, pattern)}`;
+}
+
+/**
+ * Formats how long ago (or from now) a date is, e.g. `"3 hours ago"`.
+ *
+ * @param date - A date, or an ISO string such as a JSON API returns.
+ * @returns The relative time with its suffix.
+ */
+export function formatRelativeTime(date: Date | string): string {
+  return formatDistanceToNow(date, { addSuffix: true });
 }

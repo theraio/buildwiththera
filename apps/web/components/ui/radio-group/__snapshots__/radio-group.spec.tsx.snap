@@ -24,7 +24,7 @@ exports[`RadioGroup > matches its snapshot 1`] = `
         data-radix-collection-item=""
         data-slot="radio-group-item"
         data-state="unchecked"
-        id="radio-group-free"
+        id="_r_4_-free"
         role="radio"
         tabindex="-1"
         type="button"
@@ -35,7 +35,7 @@ exports[`RadioGroup > matches its snapshot 1`] = `
       >
         <label
           class="text-sm font-medium text-foreground cursor-pointer"
-          for="radio-group-free"
+          for="_r_4_-free"
         >
           Free
         </label>
@@ -52,7 +52,7 @@ exports[`RadioGroup > matches its snapshot 1`] = `
         data-radix-collection-item=""
         data-slot="radio-group-item"
         data-state="unchecked"
-        id="radio-group-pro"
+        id="_r_4_-pro"
         role="radio"
         tabindex="-1"
         type="button"
@@ -63,7 +63,7 @@ exports[`RadioGroup > matches its snapshot 1`] = `
       >
         <label
           class="text-sm font-medium text-foreground cursor-pointer"
-          for="radio-group-pro"
+          for="_r_4_-pro"
         >
           Pro
         </label>
@@ -82,7 +82,7 @@ exports[`RadioGroup > matches its snapshot 1`] = `
         data-slot="radio-group-item"
         data-state="unchecked"
         disabled=""
-        id="radio-group-enterprise"
+        id="_r_4_-enterprise"
         role="radio"
         tabindex="-1"
         type="button"
@@ -93,7 +93,7 @@ exports[`RadioGroup > matches its snapshot 1`] = `
       >
         <label
           class="text-sm font-medium text-foreground cursor-not-allowed opacity-50"
-          for="radio-group-enterprise"
+          for="_r_4_-enterprise"
         >
           Enterprise
         </label>

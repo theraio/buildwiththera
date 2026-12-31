@@ -4,6 +4,7 @@ export {
   MAX_EMAIL_LENGTH,
   MAX_NAME_LENGTH,
   MAX_SLUG_LENGTH,
+  RESERVED_SLUGS,
 } from "./constants.ts";
 export {
   clientIdInputSchema,

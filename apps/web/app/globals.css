@@ -159,10 +159,12 @@
   --color-muted-foreground: var(--color-text-secondary);
   --color-accent: var(--color-gray-200);
   --color-accent-foreground: var(--color-text-primary);
-  --color-destructive: var(--color-error-500);
+  /* error-600 holds white text at 5.4:1 (error-500 only 3.8:1) and itself reads on white at 5.4:1. */
+  --color-destructive: var(--color-error-600);
   --color-destructive-foreground: var(--color-text-white);
   --color-border: var(--color-borders-primary);
-  --color-input: var(--color-borders-primary);
+  /* Control outlines (inputs, radios) need 3:1 against the surface (WCAG 1.4.11); gray-500 gives 3.5:1 on white. */
+  --color-input: var(--color-gray-500);
   --color-ring: var(--color-base-black);
 
   /* Typography — Chillax is the only brand typeface (loaded in app/layout.tsx) */
@@ -222,7 +224,11 @@
   --color-muted-foreground: var(--color-text-secondary);
   --color-accent-foreground: var(--color-text-primary);
   --color-border: var(--color-borders-primary);
-  --color-input: var(--color-borders-primary);
+  /* gray-500 is 4.8:1 on ink and 4.4:1 on card. */
+  --color-input: var(--color-gray-500);
+  /* error-300 with ink text: 7.1:1; as text it reads at 7.1:1 on ink and 6.4:1 on card. */
+  --color-destructive: var(--color-error-300);
+  --color-destructive-foreground: var(--color-gray-900);
 }
 
 /* The landing is always dark; keep overscroll from flashing the light page. */

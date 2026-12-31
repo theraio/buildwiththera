@@ -52,4 +52,17 @@ describe("Popover", () => {
 
     expect(screen.getByText("Popover content")).toBeInTheDocument();
   });
+
+  it("names its panel with contentLabel", async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover trigger={<button>Open</button>} contentLabel="Account">
+        Popover content
+      </Popover>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open" }));
+
+    expect(screen.getByRole("dialog", { name: "Account" })).toBeInTheDocument();
+  });
 });

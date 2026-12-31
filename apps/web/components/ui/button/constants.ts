@@ -20,7 +20,7 @@ export const buttonVariants = cva(
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/86",
         destructive:
-          "bg-destructive/90 text-destructive-foreground hover:bg-destructive",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline:
           "border border-foreground/30 bg-transparent text-foreground hover:border-primary hover:bg-primary/10 hover:text-primary",
         secondary:

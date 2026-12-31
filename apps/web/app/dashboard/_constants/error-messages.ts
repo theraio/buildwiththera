@@ -1,0 +1,27 @@
+import { AUTH_ERRORS } from "@thera/contracts/auth";
+import { CLIENT_ERRORS, MAX_NAME_LENGTH } from "@thera/contracts/clients";
+import { COMMON_ERRORS } from "@thera/contracts/common";
+import { PAGE_ERRORS } from "@thera/contracts/pages";
+
+/** Readable text for each error key the API (or a contract schema) returns. */
+export const ERROR_MESSAGES: Record<string, string> = {
+  [COMMON_ERRORS.invalidInput]: "Some of the values are not valid.",
+  [COMMON_ERRORS.tooManyRequests]:
+    "Too many requests. Wait a moment and try again.",
+  [COMMON_ERRORS.internal]: "Something went wrong. Try again.",
+  [AUTH_ERRORS.unauthorized]: "Your session expired. Sign in again.",
+  [AUTH_ERRORS.forbidden]: "This account can't access the dashboard.",
+  [CLIENT_ERRORS.idInvalid]: "That client doesn't exist.",
+  [CLIENT_ERRORS.nameInvalid]: `Enter a name of up to ${MAX_NAME_LENGTH} characters.`,
+  [CLIENT_ERRORS.slugInvalid]:
+    "Use lowercase letters and numbers, joined by single hyphens.",
+  [CLIENT_ERRORS.contactEmailInvalid]: "Enter a valid email address.",
+  [CLIENT_ERRORS.statusInvalid]: "Pick a status.",
+  [CLIENT_ERRORS.slugTaken]: "That URL is already used by another client.",
+  [CLIENT_ERRORS.slugReserved]: "That URL is reserved. Pick another one.",
+  [CLIENT_ERRORS.notFound]: "That client doesn't exist.",
+  [PAGE_ERRORS.idInvalid]: "That page doesn't exist.",
+  [PAGE_ERRORS.titleInvalid]: "Enter a page title.",
+  [PAGE_ERRORS.notFound]: "That page doesn't exist.",
+  [PAGE_ERRORS.parentNotFound]: "The parent page doesn't exist.",
+};

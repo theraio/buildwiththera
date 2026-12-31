@@ -124,19 +124,20 @@ Raw scales (50→900, 500 = brand hex): `gray` (neutral, ink at 900), `error` (m
 
 Grays between ink and white are not defined in the brandbook — they are this codebase's extension, kept strictly neutral (no warm or cool tint) to match the grayscale logo treatment.
 
-| Token                            | Light     | Dark      | Use                                    |
-| -------------------------------- | --------- | --------- | -------------------------------------- |
-| `background`                     | `#FFFFFF` | `#1E1E1E` | Page floor                             |
-| `card`                           | `#FFFFFF` | `#262626` | Cards, popovers                        |
-| `secondary` / `muted`            | `#F4F4F4` | `#2E2E2E` | Secondary buttons, muted panels        |
-| `accent`                         | `#EBEBEB` | `#383838` | Hover/highlight states                 |
-| `border` / `input`               | `#DEDEDE` | `#3D3D3D` | Every structural line and input border |
-| `foreground` / `card-foreground` | `#1E1E1E` | `#FFFFFF` | Headings and body                      |
-| `muted-foreground`               | `#6E6E6E` | `#B3B3B3` | Secondary copy, captions (7:1 in dark) |
-| `primary` / `ring`               | `#1E1E1E` | `#FFFFFF` | Primary action, active state, focus    |
-| `primary-foreground`             | `#FFFFFF` | `#1E1E1E` | Text on primary                        |
-| `destructive`                    | `#FF0055` | `#FF0055` | Destructive actions/states             |
-| `destructive-foreground`         | `#FFFFFF` | `#FFFFFF` | Text on destructive                    |
+| Token                            | Light     | Dark      | Use                                                       |
+| -------------------------------- | --------- | --------- | --------------------------------------------------------- |
+| `background`                     | `#FFFFFF` | `#1E1E1E` | Page floor                                                |
+| `card`                           | `#FFFFFF` | `#262626` | Cards, popovers                                           |
+| `secondary` / `muted`            | `#F4F4F4` | `#2E2E2E` | Secondary buttons, muted panels                           |
+| `accent`                         | `#EBEBEB` | `#383838` | Hover/highlight states                                    |
+| `border`                         | `#DEDEDE` | `#3D3D3D` | Every structural line                                     |
+| `input`                          | `#8A8A8A` | `#8A8A8A` | Control outlines (3.5:1 on white, 4.4:1+ on ink and card) |
+| `foreground` / `card-foreground` | `#1E1E1E` | `#FFFFFF` | Headings and body                                         |
+| `muted-foreground`               | `#6E6E6E` | `#B3B3B3` | Secondary copy, captions (7:1 in dark)                    |
+| `primary` / `ring`               | `#1E1E1E` | `#FFFFFF` | Primary action, active state, focus                       |
+| `primary-foreground`             | `#FFFFFF` | `#1E1E1E` | Text on primary                                           |
+| `destructive`                    | `#D2064A` | `#FF80AA` | Destructive actions/states                                |
+| `destructive-foreground`         | `#FFFFFF` | `#1E1E1E` | Text on destructive (5.4:1 / 7.1:1)                       |
 
 ### Brand
 
@@ -160,7 +161,7 @@ Contrast (WCAG ratio on white / on ink `#1E1E1E`): magenta 3.9 / 4.3, orange 2.9
 
 ### Semantic
 
-- **Destructive** (`{colors.destructive}`): Brand magenta. The brandbook forbids colors outside the Thera palette, so destructive reuses `#FF0055` instead of a separate red. Always pair it with an icon or explicit copy so it isn't confused with the Software Development accent. It's 3.9:1 against white in both directions (magenta text on white, white text on a magenta fill), below AA for small text — prefer a magenta border or icon next to `foreground` copy.
+- **Destructive** (`{colors.destructive}`): the brand magenta family, so no red outside the palette. Brand magenta `#FF0055` itself is only 3.8:1 with white text, so the token uses the deeper `error-600` `#D2064A` in light mode (5.4:1 white text on it, and as text/borders on white) and the lighter `error-300` `#FF80AA` in dark mode with ink text (`destructive-foreground`, 7.1:1). The destructive `Button` and `Badge` fill with the token as is and hover at 90% opacity (5.0:1 in light). Always pair it with an icon or explicit copy so it isn't confused with the Software Development accent.
 - **Ring** (`{colors.ring}`): Focus ring, aliased to `primary`.
 - No warning/success/info colors are defined by the brand. This codebase maps them onto the palette — warning → orange, success → lime, info → electric blue — as its own extension.
 
@@ -281,7 +282,7 @@ Shadows are this codebase's extension. The brand's only "depth" effect is the **
 
 ### Inputs & Forms
 
-- `rounded-md border border-input bg-transparent text-foreground` — no filled input background. Sizes track `Button`'s (`sm` `h-9 px-3 text-xs`, default `h-10 px-4 text-sm`, `lg` `h-12 px-4 text-base`).
+- `rounded-md border border-input bg-transparent text-foreground` — no filled input background. `{colors.input}` is `#8A8A8A` in both themes so control outlines hold 3:1 (WCAG 1.4.11); the lighter `border` token is for decorative structure only. Sizes track `Button`'s (`sm` `h-9 px-3 text-xs`, default `h-10 px-4 text-sm`, `lg` `h-12 px-4 text-base`).
 - Hover and focus `border-primary`; invalid (`aria-invalid`) `border-destructive` with a destructive focus outline; disabled `opacity-50`.
 
 ### Badges

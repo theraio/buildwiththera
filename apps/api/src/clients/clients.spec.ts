@@ -97,6 +97,14 @@ describe("client.create", () => {
     expect(accented.slug).toBe("acme-corp-4");
   });
 
+  it("never gives a client a reserved slug: a client named Tasks becomes tasks-2", async () => {
+    const tasks = await owner().client.create({ ...input, name: "Tasks" });
+    const added = await owner().client.create({ ...input, name: "New" });
+
+    expect(tasks.slug).toBe("tasks-2");
+    expect(added.slug).toBe("new-2");
+  });
+
   it("rejects an invalid email with a contract key", async () => {
     await expect(
       owner().client.create({ ...input, contactEmail: "nope" }),
@@ -166,6 +174,19 @@ describe("client.list, get, update", () => {
     expect(
       await owner().client.update({ id: second.id, slug: "beta" }),
     ).toMatchObject({ slug: "beta" });
+  });
+
+  it("rejects an explicit reserved slug with BAD_REQUEST clients.slugReserved", async () => {
+    const created = await owner().client.create(input);
+
+    for (const slug of ["tasks", "new"]) {
+      await expect(
+        owner().client.update({ id: created.id, slug }),
+      ).rejects.toMatchObject({
+        code: "BAD_REQUEST",
+        cause: { issues: [{ message: "clients.slugReserved" }] },
+      });
+    }
   });
 
   it("answers NOT_FOUND when updating or deleting an unknown id", async () => {
