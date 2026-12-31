@@ -21,6 +21,8 @@ export interface FormFieldProps {
   /** The form value this field edits. */
   name: string;
   label: string;
+  /** Keeps the label for assistive tech but doesn't show it, for a field that is its own cue. */
+  hideLabel?: boolean;
   /** Help text shown under the control and read with it. */
   description?: string;
   /** The label names a group of controls (radios) rather than one input. */

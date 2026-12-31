@@ -1,6 +1,7 @@
 import { AUTH_ERRORS } from "@thera/contracts/auth";
 import { CLIENT_ERRORS, MAX_NAME_LENGTH } from "@thera/contracts/clients";
 import { COMMON_ERRORS } from "@thera/contracts/common";
+import { FILE_ERRORS, MAX_FILE_BYTES } from "@thera/contracts/files";
 import { PAGE_ERRORS } from "@thera/contracts/pages";
 
 /** Readable text for each error key the API (or a contract schema) returns. */
@@ -24,4 +25,12 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [PAGE_ERRORS.titleInvalid]: "Enter a page title.",
   [PAGE_ERRORS.notFound]: "That page doesn't exist.",
   [PAGE_ERRORS.parentNotFound]: "The parent page doesn't exist.",
+  [PAGE_ERRORS.notShareable]: "This kind of page can't be shared.",
+  [FILE_ERRORS.notFound]: "That file doesn't exist.",
+  [FILE_ERRORS.fileMissing]: "Pick a file to upload.",
+  [FILE_ERRORS.typeNotAllowed]:
+    "That file type isn't allowed. Use a PDF, image, video or font.",
+  [FILE_ERRORS.tooLarge]: `Files can be up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`,
+  [FILE_ERRORS.uploadsDisabled]: "File uploads aren't set up on this server.",
+  [FILE_ERRORS.uploadFailed]: "The file couldn't be uploaded. Try again.",
 };

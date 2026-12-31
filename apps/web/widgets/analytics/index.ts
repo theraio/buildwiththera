@@ -4,5 +4,6 @@ export {
   captureEvent,
   identifyUser,
   initAnalytics,
+  isPrivatePath,
   resetAnalytics,
 } from "./analytics";

@@ -4,4 +4,6 @@ export const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 export const RATE_LIMITS = {
   /** Any procedure, per client IP. */
   requestsPerIp: 60,
+  /** `POST /upload`, per client IP. */
+  uploadsPerIp: 20,
 } as const;

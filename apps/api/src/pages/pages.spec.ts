@@ -22,6 +22,7 @@ function callerFor(user: Context["user"]) {
     db,
     user,
     ownerEmail: OWNER.email,
+    storage: null,
     resHeaders: new Headers(),
   });
 }

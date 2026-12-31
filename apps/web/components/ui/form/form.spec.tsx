@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { ProfileForm, RequiredPlanForm } from "./mocks";
+import { AutosaveForm, ProfileForm, RequiredPlanForm } from "./mocks";
 
 /**
  * Records what a screen reader would find on a field the moment it takes focus.
@@ -136,6 +136,16 @@ describe("Form", () => {
     );
   });
 
+  it("leaves a submit-validated field's error to the focus move, not a live region", async () => {
+    const user = userEvent.setup();
+    render(<ProfileForm />);
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await screen.findByText("Enter a name.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("clears an error once the field is valid again", async () => {
     const user = userEvent.setup();
     render(<ProfileForm />);
@@ -146,5 +156,70 @@ describe("Form", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Name")).not.toHaveAttribute("aria-invalid"),
     );
+  });
+
+  describe("saving as you type", () => {
+    it("hands over the schema's output after each valid edit", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<AutosaveForm onValidChange={onValidChange} />);
+
+      await user.type(screen.getByLabelText("Title"), " ");
+      await waitFor(() =>
+        expect(onValidChange).toHaveBeenLastCalledWith({ title: "Plan" }),
+      );
+      await user.type(screen.getByLabelText("Title"), "B");
+
+      await waitFor(() =>
+        expect(onValidChange).toHaveBeenLastCalledWith({ title: "Plan B" }),
+      );
+    });
+
+    it("flags an invalid edit as it happens, without calling back or moving focus", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<AutosaveForm onValidChange={onValidChange} />);
+      const title = screen.getByLabelText("Title");
+
+      await user.clear(title);
+
+      await waitFor(() =>
+        expect(title).toHaveAttribute("aria-invalid", "true"),
+      );
+      expect(title).toHaveAccessibleDescription("Enter a title.");
+      expect(title).toHaveFocus();
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Enter a title.",
+      );
+      expect(onValidChange).not.toHaveBeenCalled();
+
+      await user.type(title, "A");
+
+      await waitFor(() => expect(title).not.toHaveAttribute("aria-invalid"));
+      expect(onValidChange).toHaveBeenLastCalledWith({ title: "A" });
+    });
+
+    it("ignores values set from code", async () => {
+      const onValidChange = vi.fn();
+      const user = userEvent.setup();
+      render(<AutosaveForm onValidChange={onValidChange} />);
+
+      await user.click(screen.getByRole("button", { name: "Set" }));
+
+      expect(screen.getByLabelText("Title")).toHaveValue("From code");
+      expect(onValidChange).not.toHaveBeenCalled();
+    });
+  });
+
+  it("keeps a hidden label for assistive tech, and passes blur on to the caller", async () => {
+    const onBlur = vi.fn();
+    const user = userEvent.setup();
+    render(<AutosaveForm onValidChange={vi.fn()} onBlur={onBlur} />);
+
+    expect(screen.getByText("Title")).toHaveClass("sr-only");
+    await user.click(screen.getByLabelText("Title"));
+    await user.tab();
+
+    expect(onBlur).toHaveBeenCalledOnce();
   });
 });

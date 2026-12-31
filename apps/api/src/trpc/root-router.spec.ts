@@ -25,6 +25,7 @@ function createContext(overrides: Partial<Context> = {}): Context {
     db: {} as Database,
     user: null,
     ownerEmail: OWNER.email,
+    storage: null,
     resHeaders: new Headers(),
     ...overrides,
   };

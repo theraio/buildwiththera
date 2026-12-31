@@ -80,3 +80,30 @@ export function RequiredPlanForm() {
     </Form>
   );
 }
+
+interface AutosaveFormProps {
+  onValidChange: (values: { title: string }) => void;
+  onBlur?: () => void;
+}
+
+/** A form that saves as you type: one title, with its label hidden. */
+export function AutosaveForm({ onValidChange, onBlur }: AutosaveFormProps) {
+  const form = useForm({
+    schema: z.object({ title: z.string().trim().min(1, "title.required") }),
+    defaultValues: { title: "Plan" },
+  });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={() => undefined}
+      onValidChange={onValidChange}
+      getErrorMessage={(key) => ERROR_TEXTS[key] ?? "Enter a title."}
+    >
+      <Form.Input name="title" label="Title" hideLabel onBlur={onBlur} />
+      <button type="button" onClick={() => form.setValue("title", "From code")}>
+        Set
+      </button>
+    </Form>
+  );
+}

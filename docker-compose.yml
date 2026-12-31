@@ -59,6 +59,13 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       OWNER_EMAIL: ${OWNER_EMAIL:-}
+      # Uploads: the uploads-only IAM user (PutObject/GetObject on uploads/*), never the backup
+      # one. Required in production (see apps/api/src/files/config.ts). No AWS_ENDPOINT_URL here:
+      # the API ignores it in production, which is what this container always runs.
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      UPLOADS_AWS_ACCESS_KEY_ID: ${UPLOADS_AWS_ACCESS_KEY_ID:-}
+      UPLOADS_AWS_SECRET_ACCESS_KEY: ${UPLOADS_AWS_SECRET_ACCESS_KEY:-}
     networks:
       default:
         aliases: [thera-api]
@@ -111,8 +118,8 @@ services:
     restart: unless-stopped
 
   # Daily pg_dump of the database to S3 (deploy/backup.sh). On `data` only: it reaches the db and
-  # the internet, nothing else. Gets the backup-only S3 credentials; no other service does. Without S3_BUCKET it
-  # logs and exits 0 (restart: on-failure keeps it stopped), so local `compose up` needs no S3.
+  # the internet, nothing else. Gets the backup-only S3 credentials; the API has its own (uploads). Without S3_BUCKET it
+  # logs and exits 0 (restart: on-failure keeps it stopped), so backups alone need no S3.
   backup:
     build:
       context: deploy

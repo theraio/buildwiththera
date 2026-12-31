@@ -24,7 +24,22 @@ function createUseMutation(handler: (input: unknown) => Promise<unknown>) {
         .finally(() => setIsPending(false));
     }
 
-    return { mutate, isPending };
+    // Like React Query's: resolves with the data, rejects with the error (after `onError`).
+    async function mutateAsync(input: unknown) {
+      setIsPending(true);
+      try {
+        const data = await handler(input);
+        await options.onSuccess?.(data, input);
+        return data;
+      } catch (error) {
+        await options.onError?.(error, input);
+        throw error;
+      } finally {
+        setIsPending(false);
+      }
+    }
+
+    return { mutate, mutateAsync, isPending };
   };
 }
 
@@ -38,6 +53,10 @@ export const trpcMocks = {
   clientUpdate: vi.fn(),
   clientDelete: vi.fn(),
   pageCreate: vi.fn(),
+  pageGet: vi.fn(),
+  pageUpdate: vi.fn(),
+  pageSetShared: vi.fn(),
+  fileUrl: vi.fn(),
 };
 
 /** Clears every mock and gives each procedure a resolved default. */
@@ -47,11 +66,15 @@ export function resetTrpcMocks() {
   trpcMocks.clientList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.clientGet.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.pageTree.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.pageGet.mockReturnValue({ data: undefined, isPending: true });
 }
 
 /** The module `vi.mock("~/widgets/trpc/client")` swaps in. */
 export const trpcModuleMock = {
   useInvalidate: () => trpcMocks.invalidate,
+  createTrpcClient: () => ({
+    file: { url: { query: (input: unknown) => trpcMocks.fileUrl(input) } },
+  }),
   trpc: {
     client: {
       list: { useQuery: (...args: unknown[]) => trpcMocks.clientList(...args) },
@@ -74,8 +97,17 @@ export const trpcModuleMock = {
     },
     page: {
       tree: { useQuery: (...args: unknown[]) => trpcMocks.pageTree(...args) },
+      get: { useQuery: (...args: unknown[]) => trpcMocks.pageGet(...args) },
       create: {
         useMutation: createUseMutation((input) => trpcMocks.pageCreate(input)),
+      },
+      update: {
+        useMutation: createUseMutation((input) => trpcMocks.pageUpdate(input)),
+      },
+      setShared: {
+        useMutation: createUseMutation((input) =>
+          trpcMocks.pageSetShared(input),
+        ),
       },
     },
   },

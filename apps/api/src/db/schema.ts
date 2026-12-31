@@ -2,4 +2,5 @@
 // re-exported here. drizzle-kit reads this file to generate migrations.
 export * from "./schemas/auth.ts";
 export * from "./schemas/client.ts";
+export * from "./schemas/file.ts";
 export * from "./schemas/page.ts";

@@ -4,6 +4,7 @@ import {
   captureEvent,
   identifyUser,
   initAnalytics,
+  isPrivatePath,
   resetAnalytics,
 } from "./analytics";
 
@@ -53,6 +54,34 @@ describe("initAnalytics", () => {
     );
   });
 
+  it("never initializes PostHog on the dashboard or the client portal", () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test_key";
+
+    for (const path of ["/dashboard", "/dashboard/acme/p/1", "/c/acme"]) {
+      window.history.pushState({}, "", path);
+      initAnalytics();
+    }
+
+    expect(posthog.init).not.toHaveBeenCalled();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("drops events fired while the browser is on a private path", () => {
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = "phc_test_key";
+    initAnalytics();
+    const { before_send } = vi.mocked(posthog.init).mock.calls[0][1]!;
+    const beforeSend = before_send as (event: unknown) => unknown;
+    const event = { event: "$pageview" };
+
+    window.history.pushState({}, "", "/es");
+    expect(beforeSend(event)).toBe(event);
+    window.history.pushState({}, "", "/dashboard/acme/p/1");
+    expect(beforeSend(event)).toBeNull();
+    window.history.pushState({}, "", "/c/acme");
+    expect(beforeSend(event)).toBeNull();
+    window.history.pushState({}, "", "/");
+  });
+
   it("does not initialize PostHog when no key is configured", () => {
     delete process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
@@ -99,5 +128,17 @@ describe("resetAnalytics", () => {
     resetAnalytics();
 
     expect(posthog.reset).toHaveBeenCalled();
+  });
+});
+
+describe("isPrivatePath", () => {
+  it("covers the dashboard and portal by path segment", () => {
+    expect(isPrivatePath("/dashboard")).toBe(true);
+    expect(isPrivatePath("/dashboard/acme")).toBe(true);
+    expect(isPrivatePath("/c/acme")).toBe(true);
+    expect(isPrivatePath("/")).toBe(false);
+    expect(isPrivatePath("/es")).toBe(false);
+    expect(isPrivatePath("/dashboards")).toBe(false);
+    expect(isPrivatePath("/contact")).toBe(false);
   });
 });

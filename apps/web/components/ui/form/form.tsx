@@ -15,6 +15,7 @@ import { getFocusTarget } from "./utils";
 function Form<TInput extends FieldValues, TOutput extends FieldValues>({
   form,
   onSubmit,
+  onValidChange,
   getErrorMessage = DEFAULT_GET_ERROR_MESSAGE,
   className,
   children,
@@ -22,7 +23,30 @@ function Form<TInput extends FieldValues, TOutput extends FieldValues>({
   const formRef = useRef<HTMLFormElement>(null);
   const flaggedFields = useRef(new Set<HTMLElement>());
   const handledSubmitCount = useRef(0);
+  const onValidChangeRef = useRef(onValidChange);
   const { errors, submitCount } = form.formState;
+
+  useEffect(() => {
+    onValidChangeRef.current = onValidChange;
+  });
+
+  // `trigger` shows the errors of an edit as it happens; `handleSubmit` then gives the schema's
+  // output (trimmed, transformed) only when every field is valid. That `handleSubmit` bumps
+  // `submitCount` on every valid keystroke, which the focus effect below reads as a new submit;
+  // it stays inert because every field is valid by then, so there is no invalid field to focus.
+  useEffect(() => {
+    const { unsubscribe } = form.watch((_values, { type }) => {
+      if (type !== "change" || !onValidChangeRef.current) return;
+
+      void form.trigger().then((isValid) => {
+        const handleValid = onValidChangeRef.current;
+        if (isValid && handleValid)
+          void form.handleSubmit((values) => handleValid(values))();
+      });
+    });
+
+    return unsubscribe;
+  }, [form]);
 
   // Moves focus to an invalid field after a failed submit or a `setError` (e.g. the server
   // refused a value). It runs once React has rendered `aria-invalid` and the error text, so a
@@ -48,7 +72,9 @@ function Form<TInput extends FieldValues, TOutput extends FieldValues>({
 
   return (
     <FormProvider {...form}>
-      <FormContext.Provider value={{ getErrorMessage }}>
+      <FormContext.Provider
+        value={{ getErrorMessage, liveErrors: Boolean(onValidChange) }}
+      >
         <form
           ref={formRef}
           noValidate

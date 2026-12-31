@@ -1,5 +1,6 @@
 import type { PublicUser } from "../auth/types.ts";
 import type { Database } from "../db/client.ts";
+import type { Storage } from "../files/types.ts";
 
 export type Context = {
   db: Database;
@@ -7,6 +8,8 @@ export type Context = {
   user: PublicUser | null;
   /** The only email `ownerProcedure` accepts, lowercased, or `null` when none is configured. */
   ownerEmail: string | null;
+  /** The S3 uploads, or `null` when they're disabled (no S3 settings outside production). */
+  storage: Storage | null;
   /** Headers added to the HTTP response, e.g. `Set-Cookie`. */
   resHeaders: Headers;
 };
