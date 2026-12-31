@@ -1,8 +1,9 @@
+import { API_PATHS } from "@thera/contracts/routes";
 import type { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Database } from "../db/client.ts";
 import { createApp } from "../server.ts";
-import { AUTH_BASE_PATH, AUTH_COOKIE_PREFIX } from "./constants.ts";
+import { AUTH_COOKIE_PREFIX } from "./constants.ts";
 
 // Better Auth's tables, in memory.
 const store = vi.hoisted(
@@ -103,6 +104,7 @@ describe("auth routes", () => {
   beforeEach(async () => {
     // Google configured means a real secret is required, whatever NODE_ENV is.
     vi.stubEnv("BETTER_AUTH_SECRET", CONFIG.secret);
+    vi.stubEnv("BETTER_AUTH_URL", CONFIG.baseUrl);
     vi.stubEnv("GOOGLE_CLIENT_ID", "id");
     vi.stubEnv("GOOGLE_CLIENT_SECRET", "secret");
     app = await createApp();
@@ -113,14 +115,14 @@ describe("auth routes", () => {
   });
 
   it("answers Better Auth's health check", async () => {
-    const res = await app.request(`${AUTH_BASE_PATH}/ok`);
+    const res = await app.request(`${API_PATHS.auth}/ok`);
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
   });
 
   it("has no email and password sign-in", async () => {
-    const res = await app.request(`${AUTH_BASE_PATH}/sign-in/email`, {
+    const res = await app.request(`${API_PATHS.auth}/sign-in/email`, {
       method: "POST",
       headers: {
         origin: CONFIG.baseUrl,
@@ -135,13 +137,13 @@ describe("auth routes", () => {
   });
 
   it("reports no session without a cookie", async () => {
-    const res = await app.request(`${AUTH_BASE_PATH}/get-session`);
+    const res = await app.request(`${API_PATHS.auth}/get-session`);
 
     expect(await res.json()).toBeNull();
   });
 
   it("starts the Google sign-in with HttpOnly, SameSite=Lax cookies, not Secure outside production", async () => {
-    const res = await app.request(`${AUTH_BASE_PATH}/sign-in/social`, {
+    const res = await app.request(`${API_PATHS.auth}/sign-in/social`, {
       method: "POST",
       headers: {
         origin: CONFIG.baseUrl,
@@ -166,7 +168,7 @@ describe("auth routes", () => {
 
   it("rate limits the auth routes per client IP", async () => {
     const call = () =>
-      app.request(`${AUTH_BASE_PATH}/ok`, {
+      app.request(`${API_PATHS.auth}/ok`, {
         headers: { "x-forwarded-for": "198.51.100.7" },
       });
 

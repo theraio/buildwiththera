@@ -5,6 +5,7 @@ import { DEFAULT_DATE_FORMAT, formatDate } from "~/utils/date";
 import { useId, useState } from "react";
 
 import { Calendar } from "~/components/ui/calendar";
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import { DatePickerProps } from "./types";
 import { PopoverCore } from "~/components/ui/popover";
 import { cn } from "~/utils/cn";
@@ -82,7 +83,7 @@ function DatePicker({
             )}
           </button>
         </PopoverCore.Trigger>
-        {showClear ? (
+        <ConditionalContainer conditional={showClear}>
           <button
             type="button"
             aria-label="Clear date"
@@ -91,7 +92,7 @@ function DatePicker({
           >
             <XIcon className="size-4" />
           </button>
-        ) : null}
+        </ConditionalContainer>
       </div>
       <PopoverCore.Content
         id={contentId}

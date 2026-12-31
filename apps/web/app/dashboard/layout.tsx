@@ -13,7 +13,8 @@ export default async function DashboardLayout({
   children: ReactNode;
 }) {
   // Every `/dashboard/*` page renders inside this layout, so one check guards them all.
-  if (!(await getSessionUser())) redirect(ROUTES.LOGIN);
+  const userSession = await getSessionUser();
+  if (!userSession) redirect(ROUTES.LOGIN);
 
   return <>{children}</>;
 }

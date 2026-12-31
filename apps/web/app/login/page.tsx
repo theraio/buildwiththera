@@ -15,13 +15,15 @@ export default async function LoginPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   // Already signed in as the owner: skip the form.
-  if (await getSessionUser()) redirect(ROUTES.DASHBOARD);
+  const userSession = await getSessionUser();
+  if (userSession) redirect(ROUTES.DASHBOARD);
 
   const { error } = await searchParams;
+  const hasError = error !== undefined;
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background p-6">
-      <LoginCard hasError={error !== undefined} />
+      <LoginCard hasError={hasError} />
     </main>
   );
 }

@@ -1,8 +1,8 @@
+import { API_PATHS } from "@thera/contracts/routes";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "@thera/api/trpc";
 import { cookies, headers } from "next/headers";
 import { getApiUrl, getClientIp } from "~/utils/api-proxy";
-import { API_TRPC_PATH } from "../constants";
 
 /**
  * Builds a tRPC client for Server Components and Server Actions. It calls the API directly over
@@ -18,7 +18,7 @@ export async function createServerClient() {
   return createTRPCClient<AppRouter>({
     links: [
       httpBatchLink({
-        url: getApiUrl(API_TRPC_PATH),
+        url: getApiUrl(API_PATHS.trpc),
         headers: () => ({
           ...(cookieHeader ? { cookie: cookieHeader } : {}),
           ...(clientIp ? { "x-forwarded-for": clientIp } : {}),

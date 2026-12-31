@@ -12,6 +12,8 @@ export type {
   ComboboxOptionGroup,
   ComboboxProps,
 } from "./combobox";
+export { ConditionalContainer } from "./conditional-container";
+export type { ConditionalContainerProps } from "./conditional-container";
 export { DatePicker } from "./date-picker";
 export type { DatePickerProps } from "./date-picker";
 export { DateRangePicker } from "./date-range-picker";

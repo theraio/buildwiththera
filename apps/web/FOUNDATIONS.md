@@ -186,6 +186,16 @@ components/sidebar/
 
 - **Always `export default`.** One component per file; the default export is that component.
 - Non-component files (utils, constants, types, services, etc.) use **named exports** — a default export doesn't make sense when a file can legitimately hold more than one util/type/constant.
+- **Conditional rendering goes through `ConditionalContainer`** (`~/components/ui`) — never inline `cond && <X />`, and never a ternary that returns JSX. Pass the condition as `conditional` and put the elements inside; for an either/or, use two containers (the condition and its negation):
+
+  ```tsx
+  <ConditionalContainer conditional={hasError}>
+    <p role="alert">{copy.error}</p>
+  </ConditionalContainer>
+  ```
+
+  Ternaries that pick a value (a string, a `className`, a prop) are fine. Its children are always evaluated, only not rendered, so don't use it to guard a child that would throw (`value.foo` while `value` can be `undefined`) — narrow first, or pass a value that is safe either way.
+
 - Props types are named `<ComponentName>Props` and always live in the component's `types.ts` — never inline in the component file.
 - **Explain complex code, not the component.** Add a short comment above any non-obvious logic (tricky state transitions, workarounds, non-trivial calculations) describing what it does and why. **Do not** add a comment block at the top of the file describing what the component is or does — the name, props type, and story cover that.
 

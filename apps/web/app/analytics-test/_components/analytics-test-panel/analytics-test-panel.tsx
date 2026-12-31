@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "~/components/ui";
+import { Button, ConditionalContainer } from "~/components/ui";
 import {
   captureEvent,
   identifyUser,
@@ -40,11 +40,11 @@ function AnalyticsTestPanel() {
           Reset analytics identity
         </Button>
       </div>
-      {lastAction && (
+      <ConditionalContainer conditional={Boolean(lastAction)}>
         <p className="text-sm text-muted-foreground">
           Last action: <span className="font-mono">{lastAction}</span>
         </p>
-      )}
+      </ConditionalContainer>
     </div>
   );
 }

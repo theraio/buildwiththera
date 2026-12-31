@@ -1,3 +1,5 @@
+import { joinPath } from "@thera/contracts/routes";
+
 /**
  * Gets the URL of one of the API's paths from `API_URL`. Server-only: the browser goes through
  * the same-origin proxies (`/api/trpc`, `/api/auth`) instead, so `API_URL` is never exposed to it.
@@ -13,5 +15,5 @@ export function getApiUrl(path: string): string {
     throw new Error("API_URL is not set — see .env.example");
   }
 
-  return `${apiUrl.replace(/\/$/, "")}${path}`;
+  return joinPath(apiUrl, path);
 }

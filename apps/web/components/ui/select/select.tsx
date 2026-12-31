@@ -2,6 +2,7 @@
 
 import { SelectOption, SelectOptionGroup, SelectProps } from "./types";
 
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import SelectCore from "./select-core";
 import { cn } from "~/utils/cn";
 import { selectTriggerVariants } from "./constants";
@@ -72,11 +73,15 @@ function Select({
       <SelectCore.Content className={contentClassName}>
         {groups.map((group, index) => (
           <div key={group.label || "default"}>
-            {index > 0 && group.label ? <SelectCore.Separator /> : null}
+            <ConditionalContainer
+              conditional={index > 0 && Boolean(group.label)}
+            >
+              <SelectCore.Separator />
+            </ConditionalContainer>
             <SelectCore.Group>
-              {group.label ? (
+              <ConditionalContainer conditional={Boolean(group.label)}>
                 <SelectCore.Label>{group.label}</SelectCore.Label>
-              ) : null}
+              </ConditionalContainer>
               {group.options.map((option) => (
                 <SelectCore.Item
                   key={option.value}

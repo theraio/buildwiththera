@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "~/components/ui";
+import { Button, ConditionalContainer } from "~/components/ui";
 import { ROUTES } from "~/app/_constants/routes";
 import { authClient } from "~/widgets/auth/client";
 import { LOGIN_COPY } from "./constants";
@@ -28,11 +28,11 @@ export default function LoginCard({ hasError = false }: LoginCardProps) {
         <h1 className="text-lg font-semibold">{LOGIN_COPY.title}</h1>
         <p className="text-sm text-muted-foreground">{LOGIN_COPY.subtitle}</p>
       </div>
-      {hasError && (
+      <ConditionalContainer conditional={hasError}>
         <p role="alert" className="text-sm text-foreground">
           {LOGIN_COPY.error}
         </p>
-      )}
+      </ConditionalContainer>
       <Button type="button" disabled={isPending} onClick={handleGoogle}>
         {LOGIN_COPY.google}
       </Button>

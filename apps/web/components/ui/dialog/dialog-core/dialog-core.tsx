@@ -10,6 +10,7 @@ import {
   DialogCoreTitleProps,
 } from "./types";
 
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import { cn } from "~/utils/cn";
 import { createNamespaceComponent } from "~/utils/create-namespace-component";
 
@@ -29,12 +30,12 @@ function DialogCoreContent({
 }: DialogCoreContentProps) {
   return (
     <DialogPrimitive.Portal>
-      {overlay && (
+      <ConditionalContainer conditional={overlay}>
         <DialogPrimitive.Overlay
           data-slot="dialog-overlay"
           className="fixed inset-0 z-50 bg-black/40 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
         />
-      )}
+      </ConditionalContainer>
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(

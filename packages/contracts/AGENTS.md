@@ -4,7 +4,7 @@ Zod schemas, and the types inferred from them, for everything that crosses the A
 
 ## Layout
 
-One folder per domain under `src/`, each exported as its own entry point (`@thera/contracts/common`):
+One folder per domain under `src/`, each exported as its own entry point (`@thera/contracts/common`, `@thera/contracts/routes`):
 
 ```
 src/<domain>/

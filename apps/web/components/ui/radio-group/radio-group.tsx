@@ -1,5 +1,6 @@
 "use client";
 
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import RadioGroupCore from "./radio-group-core";
 import { RadioGroupProps } from "./types";
 import { cn } from "~/utils/cn";
@@ -63,14 +64,14 @@ function RadioGroup({
               >
                 {item.label}
               </label>
-              {item.description ? (
+              <ConditionalContainer conditional={Boolean(item.description)}>
                 <p
                   id={descriptionId}
                   className="text-xs font-normal text-foreground"
                 >
                   {item.description}
                 </p>
-              ) : null}
+              </ConditionalContainer>
             </div>
           </div>
         );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "~/components/ui";
+import { Button, ConditionalContainer } from "~/components/ui";
 import { captureException, captureMessage } from "~/widgets/telemetry";
 import { triggerServerError } from "~/app/telemetry-test/_actions/trigger-server-error";
 
@@ -54,11 +54,11 @@ function TelemetryTestPanel() {
           Throw unhandled client error
         </Button>
       </div>
-      {lastEventId && (
+      <ConditionalContainer conditional={Boolean(lastEventId)}>
         <p className="text-sm text-muted-foreground">
           Last Sentry event id: <span className="font-mono">{lastEventId}</span>
         </p>
-      )}
+      </ConditionalContainer>
     </div>
   );
 }

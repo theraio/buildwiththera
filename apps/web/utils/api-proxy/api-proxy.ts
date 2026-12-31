@@ -1,8 +1,6 @@
-import {
-  CLIENT_FORWARDING_HEADERS,
-  MAX_PROXY_BODY_BYTES,
-  UNFORWARDED_HEADERS,
-} from "./constants";
+import { COMMON_ERRORS } from "@thera/contracts/common";
+import { joinPath } from "@thera/contracts/routes";
+import { API_PROXY } from "./constants";
 import { getApiUrl } from "./utils";
 
 /**
@@ -10,7 +8,7 @@ import { getApiUrl } from "./utils";
  * `Set-Cookie` is copied one by one, since joining several into one header would corrupt them.
  *
  * @param source - The headers to copy.
- * @param skipped - Extra header names to drop on top of `UNFORWARDED_HEADERS`.
+ * @param skipped - Extra header names to drop on top of `API_PROXY.unforwardedHeaders`.
  * @returns The forwarded headers.
  */
 function getForwardedHeaders(
@@ -21,7 +19,8 @@ function getForwardedHeaders(
 
   source.forEach((value, name) => {
     if (name === "set-cookie") return;
-    if ((UNFORWARDED_HEADERS as readonly string[]).includes(name)) return;
+    if ((API_PROXY.unforwardedHeaders as readonly string[]).includes(name))
+      return;
     if (skipped.includes(name)) return;
     headers.set(name, value);
   });
@@ -46,7 +45,7 @@ export function getClientIp(headers: Headers): string | null {
 }
 
 /**
- * Wraps a request body so it errors once it carries more than `MAX_PROXY_BODY_BYTES`, for bodies
+ * Wraps a request body so it errors once it carries more than `API_PROXY.maxBodyBytes`, for bodies
  * without a `Content-Length` (chunked), without ever holding more than one chunk in memory.
  *
  * @param body - The incoming request's body stream.
@@ -63,9 +62,9 @@ function limitBody(
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         received += chunk.byteLength;
-        if (received > MAX_PROXY_BODY_BYTES) {
+        if (received > API_PROXY.maxBodyBytes) {
           onExceeded();
-          controller.error(new Error("Payload too large"));
+          controller.error(new Error(COMMON_ERRORS.payloadTooLarge));
           return;
         }
         controller.enqueue(chunk);
@@ -96,20 +95,23 @@ export function createApiProxy(
     // Reject early, before reading anything, when the client declares too big a body.
     if (
       hasBody &&
-      Number(request.headers.get("content-length")) > MAX_PROXY_BODY_BYTES
+      Number(request.headers.get("content-length")) > API_PROXY.maxBodyBytes
     ) {
-      return Response.json({ error: "Payload too large" }, { status: 413 });
+      return Response.json(
+        { error: COMMON_ERRORS.payloadTooLarge },
+        { status: 413 },
+      );
     }
 
     const headers = getForwardedHeaders(
       request.headers,
-      CLIENT_FORWARDING_HEADERS,
+      API_PROXY.clientForwardingHeaders,
     );
     const clientIp = getClientIp(request.headers);
     if (clientIp) headers.set("x-forwarded-for", clientIp);
 
     // Outside the try: a missing `API_URL` is a misconfiguration, so it fails loudly.
-    const url = `${getApiUrl(apiPath)}${pathname.slice(proxyPath.length)}${search}`;
+    const url = `${joinPath(getApiUrl(apiPath), pathname.slice(proxyPath.length))}${search}`;
     let exceeded = false;
     // `duplex` is what Node's fetch requires to send a stream; the DOM types don't know it yet.
     const init: RequestInit & { duplex: "half" } = {
@@ -134,10 +136,16 @@ export function createApiProxy(
       });
     } catch (error) {
       if (exceeded) {
-        return Response.json({ error: "Payload too large" }, { status: 413 });
+        return Response.json(
+          { error: COMMON_ERRORS.payloadTooLarge },
+          { status: 413 },
+        );
       }
       console.error("API proxy failed:", error);
-      return Response.json({ error: "Bad gateway" }, { status: 502 });
+      return Response.json(
+        { error: COMMON_ERRORS.badGateway },
+        { status: 502 },
+      );
     }
   };
 }

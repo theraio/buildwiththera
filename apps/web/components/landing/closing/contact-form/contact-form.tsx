@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input } from "~/components/ui";
+import { Button, ConditionalContainer, Input } from "~/components/ui";
 import { ContactFormProps, Need } from "./types";
 import { EASE_OUT, gsap, prefersReducedMotion } from "~/utils/gsap";
 import {
@@ -150,7 +150,7 @@ function ContactForm({ copy, services, locale }: ContactFormProps) {
         >
           {/* Back where it can go back, close always: one toolbar row. */}
           <div className="flex items-center justify-between gap-4">
-            {step > 0 && !sent ? (
+            <ConditionalContainer conditional={step > 0 && !sent}>
               <button
                 type="button"
                 onClick={() => setStep(step - 1)}
@@ -158,9 +158,10 @@ function ContactForm({ copy, services, locale }: ContactFormProps) {
               >
                 <span aria-hidden="true">←</span> {copy.back}
               </button>
-            ) : (
+            </ConditionalContainer>
+            <ConditionalContainer conditional={step === 0 || sent}>
               <span />
-            )}
+            </ConditionalContainer>
             <DialogCore.Close className={toolButton}>
               {copy.close} <span aria-hidden="true">×</span>
             </DialogCore.Close>
@@ -173,175 +174,172 @@ function ContactForm({ copy, services, locale }: ContactFormProps) {
                 : "mt-10 lg:mt-16 lg:pr-18"
             }
           >
-            {sent ? (
-              <>
-                <svg
-                  data-sent-mark
-                  aria-hidden="true"
-                  viewBox="0 0 96 96"
-                  className="size-24 text-success-500 drop-shadow-[0_0_24px_var(--color-success-500)]"
-                >
-                  <circle
-                    data-sent-ring
-                    cx="48"
-                    cy="48"
-                    r="44"
-                    pathLength={1}
-                    strokeDasharray="1"
-                    className="fill-none stroke-current"
-                    strokeWidth="3"
+            <ConditionalContainer conditional={sent}>
+              <svg
+                data-sent-mark
+                aria-hidden="true"
+                viewBox="0 0 96 96"
+                className="size-24 text-success-500 drop-shadow-[0_0_24px_var(--color-success-500)]"
+              >
+                <circle
+                  data-sent-ring
+                  cx="48"
+                  cy="48"
+                  r="44"
+                  pathLength={1}
+                  strokeDasharray="1"
+                  className="fill-none stroke-current"
+                  strokeWidth="3"
+                />
+                <path
+                  data-sent-check
+                  d="M30 49 L43 62 L67 36"
+                  pathLength={1}
+                  strokeDasharray="1"
+                  className="fill-none stroke-current"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                data-sent-copy
+                className={cn(heading, "mt-10")}
+              >
+                {copy.sent.title}
+              </h2>
+              <p
+                data-sent-copy
+                className="mt-4 max-w-120 text-lg leading-relaxed text-muted-foreground"
+              >
+                {copy.sent.body}
+              </p>
+              <div data-sent-copy className="mt-10">
+                <DialogCore.Close asChild>
+                  <Button size="lg" className={cn("px-10", LIME_BUTTON)}>
+                    {copy.sent.close}
+                  </Button>
+                </DialogCore.Close>
+              </div>
+            </ConditionalContainer>
+            <ConditionalContainer conditional={!sent && step === 0}>
+              <h2 ref={headingRef} tabIndex={-1} className={heading}>
+                {copy.need.title}
+              </h2>
+              <ul className="mt-8 border-t border-border">
+                {needs.map((option, index) => (
+                  <Option
+                    key={option.key}
+                    marker={pad(index + 1)}
+                    label={option.label}
+                    selected={need === option.key}
+                    onSelect={() => {
+                      setNeed(option.key);
+                      setStep(1);
+                    }}
                   />
-                  <path
-                    data-sent-check
-                    d="M30 49 L43 62 L67 36"
-                    pathLength={1}
-                    strokeDasharray="1"
-                    className="fill-none stroke-current"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                ))}
+              </ul>
+            </ConditionalContainer>
+            <ConditionalContainer conditional={!sent && step === 1}>
+              <h2 ref={headingRef} tabIndex={-1} className={heading}>
+                {copy.budget.title}
+              </h2>
+              <p className="mt-4 text-lg text-muted-foreground">
+                {copy.budget.hint}
+              </p>
+              <ul className="mt-8 border-t border-border">
+                {copy.budget.options.map((option, index) => (
+                  <Option
+                    key={option}
+                    marker={String.fromCharCode(65 + index)}
+                    label={option}
+                    selected={budget === index}
+                    onSelect={() => {
+                      setBudget(index);
+                      setStep(2);
+                    }}
                   />
-                </svg>
-                <h2
-                  ref={headingRef}
+                ))}
+              </ul>
+            </ConditionalContainer>
+            <ConditionalContainer conditional={!sent && step > 1}>
+              <h2 ref={headingRef} tabIndex={-1} className={heading}>
+                {copy.details.title}
+              </h2>
+              <form action={submit} className="mt-8 flex flex-col gap-6">
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="need" value={need ?? ""} />
+                <input type="hidden" name="budget" value={budget ?? ""} />
+                {/* Honeypot for bots; people never see or reach it. */}
+                <input
+                  type="text"
+                  name="website"
                   tabIndex={-1}
-                  data-sent-copy
-                  className={cn(heading, "mt-10")}
-                >
-                  {copy.sent.title}
-                </h2>
-                <p
-                  data-sent-copy
-                  className="mt-4 max-w-120 text-lg leading-relaxed text-muted-foreground"
-                >
-                  {copy.sent.body}
-                </p>
-                <div data-sent-copy className="mt-10">
-                  <DialogCore.Close asChild>
-                    <Button size="lg" className={cn("px-10", LIME_BUTTON)}>
-                      {copy.sent.close}
-                    </Button>
-                  </DialogCore.Close>
-                </div>
-              </>
-            ) : step === 0 ? (
-              <>
-                <h2 ref={headingRef} tabIndex={-1} className={heading}>
-                  {copy.need.title}
-                </h2>
-                <ul className="mt-8 border-t border-border">
-                  {needs.map((option, index) => (
-                    <Option
-                      key={option.key}
-                      marker={pad(index + 1)}
-                      label={option.label}
-                      selected={need === option.key}
-                      onSelect={() => {
-                        setNeed(option.key);
-                        setStep(1);
-                      }}
-                    />
-                  ))}
-                </ul>
-              </>
-            ) : step === 1 ? (
-              <>
-                <h2 ref={headingRef} tabIndex={-1} className={heading}>
-                  {copy.budget.title}
-                </h2>
-                <p className="mt-4 text-lg text-muted-foreground">
-                  {copy.budget.hint}
-                </p>
-                <ul className="mt-8 border-t border-border">
-                  {copy.budget.options.map((option, index) => (
-                    <Option
-                      key={option}
-                      marker={String.fromCharCode(65 + index)}
-                      label={option}
-                      selected={budget === index}
-                      onSelect={() => {
-                        setBudget(index);
-                        setStep(2);
-                      }}
-                    />
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <>
-                <h2 ref={headingRef} tabIndex={-1} className={heading}>
-                  {copy.details.title}
-                </h2>
-                <form action={submit} className="mt-8 flex flex-col gap-6">
-                  <input type="hidden" name="locale" value={locale} />
-                  <input type="hidden" name="need" value={need ?? ""} />
-                  <input type="hidden" name="budget" value={budget ?? ""} />
-                  {/* Honeypot for bots; people never see or reach it. */}
-                  <input
-                    type="text"
-                    name="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    aria-hidden="true"
-                    className="hidden"
-                  />
-                  <div className="grid gap-6 sm:grid-cols-2">
-                    <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-                      {copy.details.name}
-                      <Input
-                        name="name"
-                        size="lg"
-                        required
-                        maxLength={120}
-                        autoComplete="name"
-                        placeholder={copy.details.placeholders.name}
-                        className={PLACEHOLDER}
-                      />
-                    </label>
-                    <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-                      {copy.details.email}
-                      <Input
-                        name="email"
-                        type="email"
-                        size="lg"
-                        required
-                        maxLength={200}
-                        autoComplete="email"
-                        placeholder={copy.details.placeholders.email}
-                        className={PLACEHOLDER}
-                      />
-                    </label>
-                  </div>
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
+                <div className="grid gap-6 sm:grid-cols-2">
                   <label className="flex flex-col gap-2 text-sm text-muted-foreground">
-                    {copy.details.message}
-                    <textarea
-                      name="message"
+                    {copy.details.name}
+                    <Input
+                      name="name"
+                      size="lg"
                       required
-                      rows={4}
-                      maxLength={4000}
-                      placeholder={copy.details.placeholders.message}
-                      className={cn(
-                        inputVariants({ size: "lg" }),
-                        "h-auto resize-y py-3 outline-none placeholder:text-muted-foreground/70",
-                      )}
+                      maxLength={120}
+                      autoComplete="name"
+                      placeholder={copy.details.placeholders.name}
+                      className={PLACEHOLDER}
                     />
                   </label>
-                  {(state === "invalid" || state === "error") && (
-                    <p role="alert" className="text-sm text-destructive">
-                      {state === "invalid" ? copy.invalid : copy.error}
-                    </p>
-                  )}
-                  <Button
-                    type="submit"
-                    size="lg"
-                    disabled={pending}
-                    className={cn("self-end px-10", LIME_BUTTON)}
-                  >
-                    {pending ? copy.details.sending : copy.details.submit}
-                  </Button>
-                </form>
-              </>
-            )}
+                  <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+                    {copy.details.email}
+                    <Input
+                      name="email"
+                      type="email"
+                      size="lg"
+                      required
+                      maxLength={200}
+                      autoComplete="email"
+                      placeholder={copy.details.placeholders.email}
+                      className={PLACEHOLDER}
+                    />
+                  </label>
+                </div>
+                <label className="flex flex-col gap-2 text-sm text-muted-foreground">
+                  {copy.details.message}
+                  <textarea
+                    name="message"
+                    required
+                    rows={4}
+                    maxLength={4000}
+                    placeholder={copy.details.placeholders.message}
+                    className={cn(
+                      inputVariants({ size: "lg" }),
+                      "h-auto resize-y py-3 outline-none placeholder:text-muted-foreground/70",
+                    )}
+                  />
+                </label>
+                <ConditionalContainer
+                  conditional={state === "invalid" || state === "error"}
+                >
+                  <p role="alert" className="text-sm text-destructive">
+                    {state === "invalid" ? copy.invalid : copy.error}
+                  </p>
+                </ConditionalContainer>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={pending}
+                  className={cn("self-end px-10", LIME_BUTTON)}
+                >
+                  {pending ? copy.details.sending : copy.details.submit}
+                </Button>
+              </form>
+            </ConditionalContainer>
           </div>
         </div>
       </DialogCore.Content>

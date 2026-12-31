@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 
 import { Button } from "~/components/ui/button";
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import { THEME_OPTIONS } from "./constants";
 import { cn } from "~/utils/cn";
 import gsap from "gsap";
@@ -70,14 +71,14 @@ function ThemeToggle() {
       aria-label="Theme"
       className="relative inline-flex items-center gap-1 rounded-full border border-border bg-card p-1"
     >
-      {mounted && (
+      <ConditionalContainer conditional={mounted}>
         <span
           ref={indicatorRef}
           aria-hidden
           data-testid="theme-toggle-indicator"
           className="absolute z-0 rounded-full bg-primary"
         />
-      )}
+      </ConditionalContainer>
 
       {THEME_OPTIONS.map(({ value, label, Icon }, index) => {
         const active = mounted && theme === value;

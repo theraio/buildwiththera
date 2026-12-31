@@ -12,10 +12,13 @@ export type GoogleCredentials = {
 };
 
 export type AuthConfig = {
-  /** Signs session cookies (`BETTER_AUTH_SECRET`). */
-  secret: string;
-  /** The origin browsers reach auth at: the web's, which proxies `/api/auth` (`BETTER_AUTH_URL`). */
-  baseUrl: string;
+  /** Signs session cookies (`BETTER_AUTH_SECRET`), or `undefined` when unset (dev). */
+  secret: string | undefined;
+  /**
+   * The origin browsers reach auth at: the web's, which proxies `/api/auth` (`BETTER_AUTH_URL`), or
+   * `undefined` when unset (dev).
+   */
+  baseUrl: string | undefined;
   /** Whether cookies are sent with `Secure` (production only). */
   secureCookies: boolean;
   /** The only email allowed to sign in, lowercased (`OWNER_EMAIL`), or `null` when unset (dev). */

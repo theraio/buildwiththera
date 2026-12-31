@@ -1,4 +1,5 @@
 import AvatarCore from "./avatar-core";
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import { AvatarProps } from "./types";
 import { avatarVariants } from "./constants";
 import { cn } from "~/utils/cn";
@@ -14,7 +15,9 @@ function Avatar({
 }: AvatarProps) {
   return (
     <AvatarCore className={cn(avatarVariants({ size, className }))} {...props}>
-      {src && <AvatarCore.Image src={src} alt={alt} />}
+      <ConditionalContainer conditional={Boolean(src)}>
+        <AvatarCore.Image src={src} alt={alt} />
+      </ConditionalContainer>
       <AvatarCore.Fallback className={fallbackClassName}>
         {fallback}
       </AvatarCore.Fallback>

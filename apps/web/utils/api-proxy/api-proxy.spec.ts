@@ -1,8 +1,10 @@
+import { COMMON_ERRORS } from "@thera/contracts/common";
+import { API_PATHS, PROXY_PATHS } from "@thera/contracts/routes";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiProxy } from "./api-proxy";
-import { MAX_PROXY_BODY_BYTES } from "./constants";
+import { API_PROXY } from "./constants";
 
-const GET = createApiProxy("/api/trpc", "/trpc");
+const GET = createApiProxy(PROXY_PATHS.trpc, API_PATHS.trpc);
 const POST = GET;
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -108,7 +110,7 @@ describe("API proxy route", () => {
         headers: { location: "http://web.test/reset-password?token=t" },
       }),
     );
-    const auth = createApiProxy("/api/auth", "/api/auth");
+    const auth = createApiProxy(PROXY_PATHS.auth, API_PATHS.auth);
 
     const res = await auth(
       new Request("http://web.test/api/auth/reset-password/t?callbackURL=%2F"),
@@ -128,12 +130,13 @@ describe("API proxy route", () => {
     const res = await POST(
       new Request("http://web.test/api/trpc/health.ping", {
         method: "POST",
-        headers: { "content-length": String(MAX_PROXY_BODY_BYTES + 1) },
+        headers: { "content-length": String(API_PROXY.maxBodyBytes + 1) },
         body: "{}",
       }),
     );
 
     expect(res.status).toBe(413);
+    expect(await res.json()).toEqual({ error: COMMON_ERRORS.payloadTooLarge });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -142,7 +145,7 @@ describe("API proxy route", () => {
       await new Response(init!.body).arrayBuffer();
       return new Response("{}");
     });
-    const chunk = new Uint8Array(MAX_PROXY_BODY_BYTES / 2 + 1);
+    const chunk = new Uint8Array(API_PROXY.maxBodyBytes / 2 + 1);
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
         controller.enqueue(chunk);
@@ -214,7 +217,7 @@ describe("API proxy route", () => {
     const res = await GET(new Request("http://web.test/api/trpc/health.ping"));
 
     expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ error: "Bad gateway" });
+    expect(await res.json()).toEqual({ error: COMMON_ERRORS.badGateway });
   });
 
   it("fails loudly when API_URL is missing", async () => {

@@ -3,6 +3,7 @@
 import { ComboboxOption, ComboboxOptionGroup, ComboboxProps } from "./types";
 
 import { ChevronDownIcon } from "~/components/icons";
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import ComboboxCore from "./combobox-core";
 import { cn } from "~/utils/cn";
 import { comboboxTriggerVariants } from "./constants";
@@ -96,11 +97,15 @@ function Combobox(props: ComboboxProps) {
             <ComboboxCore.Empty>{emptyMessage}</ComboboxCore.Empty>
             {groups.map((group, index) => (
               <div key={group.label || "default"}>
-                {index > 0 && group.label ? <ComboboxCore.Separator /> : null}
+                <ConditionalContainer
+                  conditional={index > 0 && Boolean(group.label)}
+                >
+                  <ComboboxCore.Separator />
+                </ConditionalContainer>
                 <ComboboxCore.Group value={group.label || "default"}>
-                  {group.label ? (
+                  <ConditionalContainer conditional={Boolean(group.label)}>
                     <ComboboxCore.Label>{group.label}</ComboboxCore.Label>
-                  ) : null}
+                  </ConditionalContainer>
                   {group.options.map((option) => {
                     const isSelected = selectedValues.includes(option.value);
 

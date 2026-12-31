@@ -1,18 +1,22 @@
+import { COMMON_ERRORS } from "@thera/contracts/common";
+import { API_PATHS, joinPath } from "@thera/contracts/routes";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
-import { AUTH_BASE_PATH } from "./auth/constants.ts";
 import { createAuth } from "./auth/utils/better-auth.ts";
 import { getAuthConfig } from "./auth/utils/config.ts";
 import { createDatabase } from "./db/client.ts";
 import { RATE_LIMITS } from "./rate-limit/constants.ts";
 import { createRateLimitMiddleware } from "./rate-limit/middleware.ts";
 import { createRateLimiter } from "./rate-limit/rate-limit.ts";
-import { MAX_BODY_BYTES, TRPC_ENDPOINT } from "./trpc/constants.ts";
+import { MAX_BODY_BYTES } from "./trpc/constants.ts";
 import { createContextFactory } from "./trpc/context.ts";
 import { appRouter } from "./trpc/root-router.ts";
 import { getLoggableError } from "./trpc/utils.ts";
+
+const TRPC_ROUTES = joinPath(API_PATHS.trpc, "*");
+const AUTH_ROUTES = joinPath(API_PATHS.auth, "*");
 
 export async function createApp(): Promise<Hono> {
   const app = new Hono();
@@ -32,34 +36,33 @@ export async function createApp(): Promise<Hono> {
   });
 
   // Plain REST, so container probes don't need to speak tRPC.
-  app.get("/health", (ctx) => ctx.json({ status: "ok" }));
+  app.get(API_PATHS.health, (ctx) => ctx.json({ status: "ok" }));
   // Reject oversized bodies before they're read, so they can't tie up memory.
-  for (const path of [`${TRPC_ENDPOINT}/*`, `${AUTH_BASE_PATH}/*`]) {
+  for (const path of [TRPC_ROUTES, AUTH_ROUTES]) {
     app.use(
       path,
       bodyLimit({
         maxSize: MAX_BODY_BYTES,
-        onError: (ctx) => ctx.json({ error: "Payload too large" }, 413),
+        onError: (ctx) =>
+          ctx.json({ error: COMMON_ERRORS.payloadTooLarge }, 413),
       }),
     );
   }
   // Better Auth's routes (Google sign-in and its callback, session, sign-out).
-  app.on(["GET", "POST"], `${AUTH_BASE_PATH}/*`, (ctx) =>
-    auth.handler(ctx.req.raw),
-  );
+  app.on(["GET", "POST"], AUTH_ROUTES, (ctx) => auth.handler(ctx.req.raw));
   // Per-IP limit on every tRPC request, ahead of the handler: `createContext` looks the session up
   // (a database query), which a flood must not reach.
   app.use(
-    `${TRPC_ENDPOINT}/*`,
+    TRPC_ROUTES,
     createRateLimitMiddleware(
       createRateLimiter(),
       "requests",
       RATE_LIMITS.requestsPerIp,
     ),
   );
-  app.all(`${TRPC_ENDPOINT}/*`, (ctx) =>
+  app.all(TRPC_ROUTES, (ctx) =>
     fetchRequestHandler({
-      endpoint: TRPC_ENDPOINT,
+      endpoint: API_PATHS.trpc,
       req: ctx.req.raw,
       router: appRouter,
       createContext: (opts) => createContext(opts, ctx),
@@ -75,7 +78,7 @@ export async function createApp(): Promise<Hono> {
     }),
   );
 
-  app.notFound((ctx) => ctx.json({ error: "Not found" }, 404));
+  app.notFound((ctx) => ctx.json({ error: COMMON_ERRORS.notFound }, 404));
 
   return app;
 }

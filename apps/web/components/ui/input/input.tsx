@@ -1,3 +1,4 @@
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import { InputProps } from "./types";
 import { cn } from "~/utils/cn";
 import { inputVariants } from "./constants";
@@ -15,11 +16,11 @@ function Input({
       data-slot="input-wrapper"
       className={cn(inputVariants({ size, className }))}
     >
-      {leftIcon && (
+      <ConditionalContainer conditional={Boolean(leftIcon)}>
         <span className="flex shrink-0 items-center text-foreground [&>svg:not([class*='size-'])]:size-4">
           {leftIcon}
         </span>
-      )}
+      </ConditionalContainer>
       <input
         type={type}
         data-slot="input"
@@ -31,11 +32,11 @@ function Input({
         )}
         {...props}
       />
-      {rightIcon && (
+      <ConditionalContainer conditional={Boolean(rightIcon)}>
         <span className="flex shrink-0 items-center text-foreground [&>svg:not([class*='size-'])]:size-4">
           {rightIcon}
         </span>
-      )}
+      </ConditionalContainer>
     </div>
   );
 }

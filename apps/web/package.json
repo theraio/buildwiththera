@@ -28,6 +28,7 @@
     "@radix-ui/react-tabs": "^1.1.21",
     "@radix-ui/react-tooltip": "^1.2.16",
     "@sentry/nextjs": "^11.4.0",
+    "@thera/contracts": "workspace:*",
     "@tanstack/react-query": "^5.104.1",
     "@trpc/client": "catalog:",
     "@trpc/react-query": "catalog:",

@@ -5,6 +5,7 @@ import { DEFAULT_DATE_RANGE_FORMAT, formatDateRange } from "~/utils/date";
 import { useId, useState } from "react";
 
 import { Calendar } from "~/components/ui/calendar";
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import type { DateRange } from "react-day-picker";
 import { DateRangePickerProps } from "./types";
 import { PopoverCore } from "~/components/ui/popover";
@@ -84,7 +85,7 @@ function DateRangePicker({
             {label ?? <span>{placeholder}</span>}
           </button>
         </PopoverCore.Trigger>
-        {showClear ? (
+        <ConditionalContainer conditional={showClear}>
           <button
             type="button"
             aria-label="Clear date range"
@@ -93,7 +94,7 @@ function DateRangePicker({
           >
             <XIcon className="size-4" />
           </button>
-        ) : null}
+        </ConditionalContainer>
       </div>
       <PopoverCore.Content
         id={contentId}

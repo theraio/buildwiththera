@@ -2,8 +2,8 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import type { Database } from "../../db/client.ts";
 import { account, session, user, verification } from "../../db/schemas/auth.ts";
+import { API_PATHS } from "@thera/contracts/routes";
 import {
-  AUTH_BASE_PATH,
   AUTH_COOKIE_PREFIX,
   AUTH_RATE_LIMIT_WINDOW_SECONDS,
   AUTH_RATE_LIMITS,
@@ -17,15 +17,15 @@ import type { AuthConfig } from "../types.ts";
  *
  * @param db - The Drizzle instance.
  * @param config - Secrets, URLs, owner email and Google's credentials, read once at startup.
- * @returns The instance; `createApp()` serves `auth.handler` at `AUTH_BASE_PATH`.
+ * @returns The instance; `createApp()` serves `auth.handler` at `API_PATHS.auth`.
  */
 export function createAuth(db: Database, config: AuthConfig) {
   return betterAuth({
     secret: config.secret,
     baseURL: config.baseUrl,
-    basePath: AUTH_BASE_PATH,
+    basePath: API_PATHS.auth,
     // Better Auth rejects cross-origin state-changing requests from any other origin.
-    trustedOrigins: [new URL(config.baseUrl).origin],
+    trustedOrigins: config.baseUrl ? [new URL(config.baseUrl).origin] : [],
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: { user, session, account, verification },
