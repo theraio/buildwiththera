@@ -1,9 +1,15 @@
 import { COMMON_ERRORS } from "@thera/contracts/common";
-import { API_PATHS, joinPath } from "@thera/contracts/routes";
+import {
+  API_PATHS,
+  joinPath,
+  MAX_BATCH_SIZE,
+  MAX_TRPC_BODY_BYTES,
+} from "@thera/contracts/routes";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
+import { hasSessionCookie } from "./auth/utils/session-cookie.ts";
 import { createAuth } from "./auth/utils/better-auth.ts";
 import { getAuthConfig } from "./auth/utils/config.ts";
 import { createDatabase } from "./db/client.ts";
@@ -38,16 +44,23 @@ export async function createApp(): Promise<Hono> {
   // Plain REST, so container probes don't need to speak tRPC.
   app.get(API_PATHS.health, (ctx) => ctx.json({ status: "ok" }));
   // Reject oversized bodies before they're read, so they can't tie up memory.
-  for (const path of [TRPC_ROUTES, AUTH_ROUTES]) {
-    app.use(
-      path,
-      bodyLimit({
-        maxSize: MAX_BODY_BYTES,
-        onError: (ctx) =>
-          ctx.json({ error: COMMON_ERRORS.payloadTooLarge }, 413),
-      }),
-    );
-  }
+  const limitBody = (maxSize: number) =>
+    bodyLimit({
+      maxSize,
+      onError: (ctx) => ctx.json({ error: COMMON_ERRORS.payloadTooLarge }, 413),
+    });
+  const smallBodyLimit = limitBody(MAX_BODY_BYTES);
+  const largeBodyLimit = limitBody(MAX_TRPC_BODY_BYTES);
+  app.use(AUTH_ROUTES, smallBodyLimit);
+  // Page content needs the big limit, but this runs before auth, so only requests that carry a
+  // session cookie get it. The cookie isn't verified here: it just keeps bodies of that size away
+  // from callers who never signed in.
+  app.use(TRPC_ROUTES, (ctx, next) =>
+    (hasSessionCookie(ctx.req.raw.headers) ? largeBodyLimit : smallBodyLimit)(
+      ctx,
+      next,
+    ),
+  );
   // Better Auth's routes (Google sign-in and its callback, session, sign-out).
   app.on(["GET", "POST"], AUTH_ROUTES, (ctx) => auth.handler(ctx.req.raw));
   // Per-IP limit on every tRPC request, ahead of the handler: `createContext` looks the session up
@@ -65,6 +78,7 @@ export async function createApp(): Promise<Hono> {
       endpoint: API_PATHS.trpc,
       req: ctx.req.raw,
       router: appRouter,
+      maxBatchSize: MAX_BATCH_SIZE,
       createContext: (opts) => createContext(opts, ctx),
       // Clients only get a generic key for unexpected errors (see trpc.ts), so log the real one.
       onError: ({ error, path }) => {

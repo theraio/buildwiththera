@@ -9,10 +9,20 @@
       "types": "./dist/auth/index.d.ts",
       "default": "./dist/auth/index.js"
     },
+    "./clients": {
+      "development": "./src/clients/index.ts",
+      "types": "./dist/clients/index.d.ts",
+      "default": "./dist/clients/index.js"
+    },
     "./common": {
       "development": "./src/common/index.ts",
       "types": "./dist/common/index.d.ts",
       "default": "./dist/common/index.js"
+    },
+    "./pages": {
+      "development": "./src/pages/index.ts",
+      "types": "./dist/pages/index.d.ts",
+      "default": "./dist/pages/index.js"
     },
     "./routes": {
       "development": "./src/routes/index.ts",

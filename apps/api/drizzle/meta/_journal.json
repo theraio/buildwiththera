@@ -8,6 +8,13 @@
       "when": 1798676407026,
       "tag": "0000_create_auth_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798677551424,
+      "tag": "0001_create_client_and_page_tables",
+      "breakpoints": true
     }
   ]
 }

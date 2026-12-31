@@ -3,7 +3,7 @@
 import { createTRPCReact } from "@trpc/react-query";
 import { httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "@thera/api/trpc";
-import { PROXY_PATHS } from "@thera/contracts/routes";
+import { MAX_BATCH_SIZE, PROXY_PATHS } from "@thera/contracts/routes";
 
 export const trpc = createTRPCReact<AppRouter>();
 
@@ -20,6 +20,7 @@ export function createTrpcClient() {
     links: [
       httpBatchLink({
         url: PROXY_PATHS.trpc,
+        maxItems: MAX_BATCH_SIZE,
         fetch: (input, init) =>
           fetch(input, { ...init, credentials: "include" }),
       }),

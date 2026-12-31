@@ -45,15 +45,17 @@ export function getClientIp(headers: Headers): string | null {
 }
 
 /**
- * Wraps a request body so it errors once it carries more than `API_PROXY.maxBodyBytes`, for bodies
- * without a `Content-Length` (chunked), without ever holding more than one chunk in memory.
+ * Wraps a request body so it errors once it carries more than `maxBytes`, for bodies without a
+ * `Content-Length` (chunked), without ever holding more than one chunk in memory.
  *
  * @param body - The incoming request's body stream.
+ * @param maxBytes - The most bytes the body may carry.
  * @param onExceeded - Called when the limit is hit, before the stream errors.
  * @returns The limited stream.
  */
 function limitBody(
   body: ReadableStream<Uint8Array>,
+  maxBytes: number,
   onExceeded: () => void,
 ): ReadableStream<Uint8Array> {
   let received = 0;
@@ -62,7 +64,7 @@ function limitBody(
     new TransformStream<Uint8Array, Uint8Array>({
       transform(chunk, controller) {
         received += chunk.byteLength;
-        if (received > API_PROXY.maxBodyBytes) {
+        if (received > maxBytes) {
           onExceeded();
           controller.error(new Error(COMMON_ERRORS.payloadTooLarge));
           return;
@@ -81,11 +83,14 @@ function limitBody(
  *
  * @param proxyPath - Where this app serves the proxy, e.g. `/api/trpc`.
  * @param apiPath - Where the API serves the same routes, e.g. `/trpc`.
+ * @param maxBodyBytes - Largest request body forwarded; a route that takes big inputs (page
+ * content) raises it, in step with the API's own limit for that path.
  * @returns The handler, for both `GET` and `POST`.
  */
 export function createApiProxy(
   proxyPath: string,
   apiPath: string,
+  maxBodyBytes: number = API_PROXY.maxBodyBytes,
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     const { pathname, search } = new URL(request.url);
@@ -95,7 +100,7 @@ export function createApiProxy(
     // Reject early, before reading anything, when the client declares too big a body.
     if (
       hasBody &&
-      Number(request.headers.get("content-length")) > API_PROXY.maxBodyBytes
+      Number(request.headers.get("content-length")) > maxBodyBytes
     ) {
       return Response.json(
         { error: COMMON_ERRORS.payloadTooLarge },
@@ -119,7 +124,7 @@ export function createApiProxy(
       headers,
       // Streamed, never buffered: the public web container can't be made to hold a huge body.
       body: hasBody
-        ? limitBody(request.body!, () => (exceeded = true))
+        ? limitBody(request.body!, maxBodyBytes, () => (exceeded = true))
         : undefined,
       duplex: "half",
       cache: "no-store",

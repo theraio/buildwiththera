@@ -1,0 +1,19 @@
+{
+  "title": "Onboarding",
+  "content": [
+    {
+      "type": "heading",
+      "props": {
+        "level": 1
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "Onboarding",
+          "styles": {}
+        }
+      ],
+      "children": []
+    }
+  ]
+}

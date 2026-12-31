@@ -1,4 +1,4 @@
-import { API_PATHS } from "@thera/contracts/routes";
+import { API_PATHS, MAX_BATCH_SIZE } from "@thera/contracts/routes";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "@thera/api/trpc";
 import { cookies, headers } from "next/headers";
@@ -19,6 +19,7 @@ export async function createServerClient() {
     links: [
       httpBatchLink({
         url: getApiUrl(API_PATHS.trpc),
+        maxItems: MAX_BATCH_SIZE,
         headers: () => ({
           ...(cookieHeader ? { cookie: cookieHeader } : {}),
           ...(clientIp ? { "x-forwarded-for": clientIp } : {}),
