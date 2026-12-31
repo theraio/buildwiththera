@@ -78,11 +78,13 @@ tRPC procedures are owner-only unless marked client.
 
 **New env vars:** `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `OWNER_EMAIL`, `SMTP_URL` (Resend: `smtps://resend:<RESEND_API_KEY>@smtp.resend.com:465`),
-`EMAIL_FROM`, `S3_BUCKET`, `S3_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
-`GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `API_URL`.
+`EMAIL_FROM`, `S3_BUCKET`, `S3_REGION`, `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY`
+(backup service only), `UPLOADS_AWS_ACCESS_KEY_ID`, `UPLOADS_AWS_SECRET_ACCESS_KEY` (API only),
+`BACKUP_INTERVAL_SECONDS`, `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `API_URL`.
 
-**Owner setup pending:** S3 bucket name and region, plus an IAM user scoped to
-`PutObject`/`GetObject` on `uploads/*` and `PutObject` on `backups/*`.
+**Owner setup pending:** S3 bucket name and region, plus two IAM users, each scoped to one prefix:
+backup (`BACKUP_AWS_*`, `PutObject` on `backups/*`) and uploads (`UPLOADS_AWS_*`,
+`PutObject`/`GetObject` on `uploads/*`).
 
 ### Security & Validation
 

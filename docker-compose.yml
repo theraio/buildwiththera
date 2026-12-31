@@ -44,7 +44,7 @@ services:
     restart: unless-stopped
 
   # No published port and not on `live`: only the web reaches it, over the default network. It is
-  # also on `data`, the network only it, `migrate` and `db` share.
+  # also on `data`, the network only it, `migrate`, `backup` and `db` share.
   api:
     build:
       context: .
@@ -110,8 +110,33 @@ services:
       retries: 15
     restart: unless-stopped
 
+  # Daily pg_dump of the database to S3 (deploy/backup.sh). On `data` only: it reaches the db and
+  # the internet, nothing else. Gets the backup-only S3 credentials; no other service does. Without S3_BUCKET it
+  # logs and exits 0 (restart: on-failure keeps it stopped), so local `compose up` needs no S3.
+  backup:
+    build:
+      context: deploy
+      dockerfile: backup.Dockerfile
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-thera}
+      S3_BUCKET: ${S3_BUCKET:-}
+      S3_REGION: ${S3_REGION:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_AWS_SECRET_ACCESS_KEY:-}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    # PID 1 init, so SIGTERM reaches the sleep loop and `compose stop` is prompt.
+    init: true
+    networks:
+      - data
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: on-failure
+
 networks:
-  # api, migrate and db only. Not `internal`, since that would stop `db` publishing its loopback port.
+  # api, migrate, db and backup only. Not `internal`, since that would stop `db` publishing its loopback port.
   data:
   live:
     external: true

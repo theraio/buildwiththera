@@ -83,7 +83,11 @@ The Dockerfiles live at `apps/web/Dockerfile` and `apps/api/Dockerfile`; the bui
 
 #### Deploy
 
-On the VPS: `git pull && docker compose up -d --build web`. The flow is unchanged; only the Dockerfile moved to `apps/web/Dockerfile`, and `.env` stays at the repo root.
+On the VPS: `git pull && docker compose up -d --build`. The full guide (every env var, first-time setup, restore procedure) is in [`docs/DEPLOY.md`](./docs/DEPLOY.md).
+
+#### Backups
+
+The `backup` service dumps the database to `s3://$S3_BUCKET/backups/thera-<UTC timestamp>.sql.gz` once at start and then every `BACKUP_INTERVAL_SECONDS` (default 24h). With `S3_BUCKET` unset it logs that backups are disabled and exits, so local `docker compose up` needs no S3. The bucket needs versioning on and a lifecycle rule expiring `backups/` after 30 days; setup and restore steps are in [`docs/DEPLOY.md`](./docs/DEPLOY.md).
 
 ## 📁 Where things live
 
