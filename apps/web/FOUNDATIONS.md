@@ -196,8 +196,14 @@ components/sidebar/
 
   Ternaries that pick a value (a string, a `className`, a prop) are fine. Its children are always evaluated, only not rendered, so don't use it to guard a child that would throw (`value.foo` while `value` can be `undefined`) — narrow first, or pass a value that is safe either way.
 
+  An early `return` that switches between whole views (loading, error, empty, the real content) is allowed: it isn't a JSX conditional inside markup, and narrowing a value before the markup often needs it.
+
+- **No inline functions in JSX.** Never write `onClick={() => ...}`, `onSubmit={(values) => ...}` or `render={() => <X />}` in markup: declare a named handler in the component (`handleSubmit`, `handleRemove`) and pass it. When the handler needs a value from a loop, give the row its own component so the handler closes over its props.
+- **JSX-returning helpers and `switch` cases are components.** A function that returns markup (`renderRow(row)`) and every `case` that returns markup become their own component, in their own folder, instead of living inside the parent as a helper. A component may still `switch` to pick which component to render, as long as each branch is a single component element.
+- **Images are `next/image`**, never a raw `<img>`. For a URL that changes or whose size is unknown (a presigned link), pass `unoptimized` (it skips the optimizer, so no `images.remotePatterns` entry is needed), `width={0}`, `height={0}` and `sizes="100vw"`, and size it with classes (`h-auto w-auto max-w-full`).
+- **No restating or justification comments.** Don't write a comment that repeats what the code says, or that argues for a choice the code already makes (a `// X, because ...` above a plain statement). A comment is for what the code cannot show: a non-obvious constraint or a workaround, in one line.
 - Props types are named `<ComponentName>Props` and always live in the component's `types.ts` — never inline in the component file.
-- **Explain complex code, not the component.** Add a short comment above any non-obvious logic (tricky state transitions, workarounds, non-trivial calculations) describing what it does and why. **Do not** add a comment block at the top of the file describing what the component is or does — the name, props type, and story cover that.
+- **Explain complex code, not the component.** Add a short comment above any non-obvious logic (tricky state transitions, workarounds, non-trivial calculations) describing what it does only when that isn't obvious, and stating a constraint rather than arguing for a choice. **Do not** add a comment block at the top of the file describing what the component is or does — the name, props type, and story cover that.
 
 ### UI library components (`components/ui/`)
 

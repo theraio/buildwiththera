@@ -1,7 +1,8 @@
-import type { PortalPage } from "@thera/contracts/portal";
+import type { RouterOutputs } from "~/widgets/trpc/client";
+
+export type PortalPageData = RouterOutputs["portal"]["page"];
 
 export interface PortalPageViewProps {
   slug: string;
-  /** As it arrives over JSON: `updatedAt` is an ISO string. */
-  page: Omit<PortalPage, "updatedAt"> & { updatedAt: string | Date };
+  page: PortalPageData;
 }

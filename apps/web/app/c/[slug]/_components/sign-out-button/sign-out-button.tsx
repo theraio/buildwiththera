@@ -8,12 +8,15 @@ import type { SignOutButtonProps } from "./types";
 export default function SignOutButton({ onSignedOut }: SignOutButtonProps) {
   const [isPending, setIsPending] = useState(false);
 
-  async function handleClick() {
+  async function signOut() {
     setIsPending(true);
-    // Ends the session on the server (the cookie alone isn't what makes someone signed in).
     await authClient.signOut();
     setIsPending(false);
     await onSignedOut();
+  }
+
+  function handleClick() {
+    void signOut();
   }
 
   return (
@@ -22,7 +25,7 @@ export default function SignOutButton({ onSignedOut }: SignOutButtonProps) {
       variant="outline"
       size="sm"
       disabled={isPending}
-      onClick={() => void handleClick()}
+      onClick={handleClick}
     >
       Sign out
     </Button>

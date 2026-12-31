@@ -1,5 +1,16 @@
-import { SAFE_LINK_PROTOCOLS, SAFE_MEDIA_PROTOCOLS } from "./constants";
-import type { Block, ListKind } from "./types";
+import {
+  INLINE_STYLE_TAGS,
+  LIST_KINDS,
+  SAFE_LINK_PROTOCOLS,
+  SAFE_MEDIA_PROTOCOLS,
+} from "./constants";
+import type {
+  Block,
+  BlockGroupData,
+  BlockTableData,
+  InlineRunData,
+  InlineStyle,
+} from "./types";
 
 /**
  * Returns a link target only when its scheme is on the allowlist.
@@ -43,11 +54,15 @@ export function isBlock(value: unknown): value is Block {
   );
 }
 
-const LIST_KINDS: Record<string, ListKind> = {
-  bulletListItem: "bullet",
-  numberedListItem: "numbered",
-  checkListItem: "check",
-};
+/**
+ * Reads a stored value as text.
+ *
+ * @param value - A block's prop (untrusted).
+ * @returns The value when it is a string, else `""`.
+ */
+export function getString(value: unknown): string {
+  return typeof value === "string" ? value : "";
+}
 
 /**
  * Splits blocks into runs: each consecutive stretch of the same list type becomes one group (so it
@@ -56,19 +71,29 @@ const LIST_KINDS: Record<string, ListKind> = {
  * @param blocks - The stored blocks.
  * @returns The groups, in order.
  */
-export function groupBlocks(
-  blocks: unknown[],
-): { list: ListKind | null; blocks: Block[] }[] {
-  const groups: { list: ListKind | null; blocks: Block[] }[] = [];
+export function groupBlocks(blocks: unknown[]): BlockGroupData[] {
+  const groups: BlockGroupData[] = [];
 
   for (const block of blocks) {
     if (!isBlock(block)) continue;
-    const list = LIST_KINDS[block.type] ?? null;
+    const list = Object.hasOwn(LIST_KINDS, block.type)
+      ? LIST_KINDS[block.type]
+      : null;
     const last = groups.at(-1);
     if (list && last?.list === list) last.blocks.push(block);
     else groups.push({ list, blocks: [block] });
   }
   return groups;
+}
+
+/**
+ * Tells whether a block has blocks nested under it (nested lists, indented text).
+ *
+ * @param block - The stored block.
+ * @returns Whether `children` is a non-empty list.
+ */
+export function hasChildren(block: Block): boolean {
+  return Array.isArray(block.children) && block.children.length > 0;
 }
 
 /**
@@ -89,9 +114,82 @@ export function getPlainText(content: unknown): string {
     cells?: unknown;
   };
   if (typeof node.text === "string") return node.text;
-  // Table content and cells, or a link's runs.
   return [node.content, node.rows, node.cells]
     .map(getPlainText)
     .join(" ")
     .trim();
+}
+
+/**
+ * Reads a table block's content, which is untrusted.
+ *
+ * @param content - A table block's `content`.
+ * @returns The number of header rows and each row's cells; a cell is its inline content, whether
+ *   stored bare or as `{ type: "tableCell", content }`.
+ */
+export function getTable(content: unknown): BlockTableData {
+  const table = (
+    typeof content === "object" && content !== null ? content : {}
+  ) as { headerRows?: unknown; rows?: unknown };
+  const rows: unknown[] = Array.isArray(table.rows) ? table.rows : [];
+
+  return {
+    headerRows: typeof table.headerRows === "number" ? table.headerRows : 0,
+    rows: rows.map((row) => {
+      const cells = (row as { cells?: unknown } | null)?.cells;
+      return (Array.isArray(cells) ? cells : []).map(
+        (cell) => (cell as { content?: unknown } | null)?.content ?? cell,
+      );
+    }),
+  };
+}
+
+/**
+ * Reads a heading's level, clamped to the 1 to 3 BlockNote has.
+ *
+ * @param level - The heading's `level` prop (untrusted).
+ * @returns 1, 2 or 3.
+ */
+export function getHeadingLevel(level: unknown): 1 | 2 | 3 {
+  return Math.min(Math.max(Number(level) || 1, 1), 3) as 1 | 2 | 3;
+}
+
+/**
+ * Lists the styles a text run carries, in the order they wrap the text.
+ *
+ * @param styles - The run's `styles` (untrusted).
+ * @returns The styles that are on, outermost first.
+ */
+export function getActiveStyles(styles: unknown): InlineStyle[] {
+  if (typeof styles !== "object" || styles === null) return [];
+  const flags = styles as Record<string, unknown>;
+
+  return (Object.keys(INLINE_STYLE_TAGS) as InlineStyle[]).filter(
+    (style) => flags[style],
+  );
+}
+
+/**
+ * Reads one run of inline content, which is untrusted.
+ *
+ * @param run - An entry of a block's inline `content`.
+ * @returns What kind of run it is and what it carries; `kind` is `"none"` for anything unknown.
+ */
+export function getInlineRun(run: unknown): InlineRunData {
+  const item = (typeof run === "object" && run !== null ? run : {}) as Record<
+    string,
+    unknown
+  >;
+  const text = getString(item.text);
+  let kind: InlineRunData["kind"] = "none";
+  if (item.type === "link") kind = "link";
+  else if (typeof item.text === "string") kind = "text";
+
+  return {
+    kind,
+    text,
+    href: getSafeHref(item.href),
+    content: item.content,
+    styles: getActiveStyles(item.styles),
+  };
 }

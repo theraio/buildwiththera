@@ -2,31 +2,32 @@
 
 import { TRPCClientError } from "@trpc/client";
 import { useState } from "react";
-import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { getErrorMessage } from "~/utils/error-message";
-import PortalPageList from "../portal-page-list";
-import PortalSignIn from "../portal-sign-in";
-import type { PortalGateProps } from "./types";
-
-// What the portal answers when there's no client session for this slug: none at all, the owner's
-// session, a client of someone else, or a slug nobody has. All look the same to the visitor.
-const SIGNED_OUT_CODES = [
-  "UNAUTHORIZED",
-  "FORBIDDEN",
-  "NOT_FOUND",
-  "BAD_REQUEST",
-];
+import { trpc, useInvalidate } from "~/widgets/trpc/client";
+import PortalPageList from "~/app/c/[slug]/_components/portal-page-list";
+import PortalSignIn from "~/app/c/[slug]/_components/portal-sign-in";
+import { SIGNED_OUT_CODES } from "./constants";
+import type { PortalArrival, PortalGateProps } from "./types";
 
 export default function PortalGate({ slug, focusSignIn }: PortalGateProps) {
   const invalidate = useInvalidate();
-  // Which view just replaced the other, so the new one takes focus (never on the first load).
-  const [arrived, setArrived] = useState<"signed-in" | "signed-out" | null>(
+  const [arrived, setArrived] = useState<PortalArrival | null>(
     focusSignIn ? "signed-out" : null,
   );
   const { data: pages, error } = trpc.portal.pages.useQuery(
     { slug },
     { retry: false, refetchOnWindowFocus: false },
   );
+
+  async function handleSignedIn() {
+    setArrived("signed-in");
+    await invalidate(trpc.portal.pages, { slug });
+  }
+
+  async function handleSignedOut() {
+    setArrived("signed-out");
+    await invalidate(trpc.portal.pages, { slug });
+  }
 
   if (error) {
     const code =
@@ -42,10 +43,7 @@ export default function PortalGate({ slug, focusSignIn }: PortalGateProps) {
     return (
       <PortalSignIn
         focusHeading={arrived === "signed-out"}
-        onSignedIn={async () => {
-          setArrived("signed-in");
-          await invalidate(trpc.portal.pages, { slug });
-        }}
+        onSignedIn={handleSignedIn}
       />
     );
   }
@@ -66,10 +64,7 @@ export default function PortalGate({ slug, focusSignIn }: PortalGateProps) {
       slug={slug}
       pages={pages}
       focusHeading={arrived === "signed-in"}
-      onSignedOut={async () => {
-        setArrived("signed-out");
-        await invalidate(trpc.portal.pages, { slug });
-      }}
+      onSignedOut={handleSignedOut}
     />
   );
 }

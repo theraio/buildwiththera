@@ -1,0 +1,6 @@
+export const SIGNED_OUT_CODES = [
+  "UNAUTHORIZED",
+  "FORBIDDEN",
+  "NOT_FOUND",
+  "BAD_REQUEST",
+];

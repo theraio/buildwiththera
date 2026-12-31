@@ -6,3 +6,6 @@ export interface PortalSignInProps {
 }
 
 export type SignInStep = "email" | "code";
+
+/** What Better Auth's client returns when a call fails. */
+export type AuthError = { status?: number; code?: string } | null | undefined;

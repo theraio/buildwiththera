@@ -1,3 +1,4 @@
+import { OTP_INVALID_CODE } from "@thera/contracts/auth";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -104,7 +105,7 @@ describe("PortalSignIn", () => {
 
   it("shows a wrong code as an error linked to the field, and keeps focus there", async () => {
     auth.signInEmailOtp.mockResolvedValue({
-      error: { status: 400, code: "INVALID_OTP" },
+      error: { status: 400, code: OTP_INVALID_CODE },
     });
     const user = userEvent.setup();
     render(<PortalSignIn focusHeading={false} onSignedIn={onSignedIn} />);
@@ -127,7 +128,7 @@ describe("PortalSignIn", () => {
 
   it("sends a new code on request after a wrong one", async () => {
     auth.signInEmailOtp.mockResolvedValue({
-      error: { status: 400, code: "INVALID_OTP" },
+      error: { status: 400, code: OTP_INVALID_CODE },
     });
     const user = userEvent.setup();
     render(<PortalSignIn focusHeading={false} onSignedIn={onSignedIn} />);
@@ -149,6 +150,24 @@ describe("PortalSignIn", () => {
       "If ana@acme.com has access, we sent a new code.",
     );
     expect(screen.getByLabelText("6-digit code")).toHaveValue("");
+  });
+
+  it("shows the rate limit on the code field when a new code is requested too often", async () => {
+    const user = userEvent.setup();
+    render(<PortalSignIn focusHeading={false} onSignedIn={onSignedIn} />);
+    await requestCode(user);
+    await screen.findByLabelText("6-digit code");
+    auth.sendVerificationOtp.mockResolvedValue({ error: { status: 429 } });
+
+    await user.click(screen.getByRole("button", { name: "Send a new code" }));
+
+    const field = await screen.findByLabelText("6-digit code");
+    await waitFor(() =>
+      expect(field).toHaveAccessibleDescription(
+        expect.stringContaining("Too many tries. Wait a minute and try again."),
+      ),
+    );
+    expect(field).toHaveFocus();
   });
 
   it("accepts a code typed with spaces, and has no length cap on the field", async () => {

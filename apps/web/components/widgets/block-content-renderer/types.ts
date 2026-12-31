@@ -6,6 +6,7 @@ export interface BlockContentRendererProps {
   /** Names the content for assistive tech. */
   "aria-label": string;
 }
+
 /** A stored block, as far as the renderer reads it. */
 export interface Block {
   type: string;
@@ -15,3 +16,27 @@ export interface Block {
 }
 
 export type ListKind = "bullet" | "numbered" | "check";
+
+/** A run of blocks: one list when `list` is set, else a single block. */
+export interface BlockGroupData {
+  list: ListKind | null;
+  blocks: Block[];
+}
+
+export interface BlockTableData {
+  headerRows: number;
+  rows: unknown[][];
+}
+
+export type InlineStyle = "bold" | "italic" | "underline" | "strike" | "code";
+
+/** A run of inline content, as far as the renderer reads it. */
+export interface InlineRunData {
+  kind: "link" | "text" | "none";
+  text: string;
+  /** The link's target when it is safe to follow, else `null`. */
+  href: string | null;
+  content: unknown;
+  /** The styles on a text run, outermost first. */
+  styles: InlineStyle[];
+}

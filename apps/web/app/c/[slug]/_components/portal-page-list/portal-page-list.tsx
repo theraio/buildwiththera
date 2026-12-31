@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { FOCUS_RING_INSET } from "~/utils/focus-ring";
 import { getPortalPagePath } from "~/app/_utils/get-portal-path";
+import { ConditionalContainer } from "~/components/ui";
 import { formatDate } from "~/utils/date";
-import SignOutButton from "../sign-out-button";
+import { FOCUS_RING_INSET } from "~/utils/focus-ring";
+import SignOutButton from "~/app/c/[slug]/_components/sign-out-button";
 import { KIND_LABELS } from "./constants";
 import type { PortalPageListProps } from "./types";
 
@@ -33,11 +34,12 @@ export default function PortalPageList({
         </h1>
         <SignOutButton onSignedOut={onSignedOut} />
       </div>
-      {pages.length === 0 ? (
+      <ConditionalContainer conditional={pages.length === 0}>
         <p className="rounded-2xl border border-dashed border-border px-6 py-12 text-center text-sm text-muted-foreground">
           Nothing has been shared with you yet. Check back soon.
         </p>
-      ) : (
+      </ConditionalContainer>
+      <ConditionalContainer conditional={pages.length > 0}>
         <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {pages.map((page) => (
             <li key={page.id}>
@@ -63,7 +65,7 @@ export default function PortalPageList({
             </li>
           ))}
         </ul>
-      )}
+      </ConditionalContainer>
     </>
   );
 }

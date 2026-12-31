@@ -1,8 +1,8 @@
 "use client";
 
-import { FILE_URL_SCHEME } from "@thera/contracts/files";
-import { useEffect, useState } from "react";
-import { getSafeMediaUrl } from "../utils";
+import Image from "next/image";
+import { ConditionalContainer } from "~/components/ui";
+import { useMediaUrl } from "~/components/widgets/block-content-renderer/use-media-url";
 import type { BlockImageProps } from "./types";
 
 export default function BlockImage({
@@ -11,39 +11,26 @@ export default function BlockImage({
   name,
   resolveFileUrl,
 }: BlockImageProps) {
-  const [resolved, setResolved] = useState<string | null>(null);
-  const isUpload = url.startsWith(FILE_URL_SCHEME);
-
-  useEffect(() => {
-    if (!isUpload || !resolveFileUrl) return;
-    let cancelled = false;
-    resolveFileUrl(url).then(
-      (next) => !cancelled && setResolved(next),
-      () => undefined,
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [isUpload, resolveFileUrl, url]);
-
-  const src = isUpload ? getSafeMediaUrl(resolved) : getSafeMediaUrl(url);
-  if (!src) return null;
+  const src = useMediaUrl(url, resolveFileUrl);
 
   return (
-    <figure className="flex flex-col gap-2">
-      {/* Alt is the caption, else the file name, else empty (decorative). */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- presigned S3 links change every few minutes */}
-      <img
-        src={src}
-        alt={caption || name}
-        className="h-auto max-w-full rounded-lg"
-      />
-      {/* aria-hidden: the caption is already the image's alt text. */}
-      {caption && (
-        <figcaption aria-hidden className="text-xs text-muted-foreground">
-          {caption}
-        </figcaption>
-      )}
-    </figure>
+    <ConditionalContainer conditional={src !== null}>
+      <figure className="flex flex-col gap-2">
+        <Image
+          src={src ?? ""}
+          alt={caption || name}
+          width={0}
+          height={0}
+          sizes="100vw"
+          unoptimized
+          className="h-auto w-auto max-w-full rounded-lg"
+        />
+        <ConditionalContainer conditional={Boolean(caption)}>
+          <figcaption aria-hidden className="text-xs text-muted-foreground">
+            {caption}
+          </figcaption>
+        </ConditionalContainer>
+      </figure>
+    </ConditionalContainer>
   );
 }

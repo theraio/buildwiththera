@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Button, Dialog } from "~/components/ui";
+import { useRef } from "react";
+import { Button, Dialog, Form } from "~/components/ui";
+import { useForm } from "~/hooks/use-form";
 import { useToast } from "~/hooks/use-toast";
-import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { getErrorMessage } from "~/utils/error-message";
+import { trpc, useInvalidate } from "~/widgets/trpc/client";
+import { REMOVE_ACCESS_SCHEMA } from "./constants";
 import type { RemoveAccessDialogProps } from "./types";
 
 export default function RemoveAccessDialog({
@@ -15,8 +17,8 @@ export default function RemoveAccessDialog({
 }: RemoveAccessDialogProps) {
   const invalidate = useInvalidate();
   const toast = useToast();
-  const [formError, setFormError] = useState<string>();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const form = useForm({ schema: REMOVE_ACCESS_SCHEMA, defaultValues: {} });
 
   const removeAccess = trpc.access.remove.useMutation({
     onSuccess: async () => {
@@ -25,24 +27,38 @@ export default function RemoveAccessDialog({
       onClose();
       onRemoved();
     },
-    onError: (error) => setFormError(getErrorMessage(error.message)),
+    onError: (error) => {
+      form.setError("root", { message: error.message });
+      cancelRef.current?.focus();
+    },
   });
 
   function handleOpenChange(next: boolean) {
     if (next) return;
-    setFormError(undefined);
+    form.reset();
     onClose();
+  }
+
+  function handleCancel() {
+    handleOpenChange(false);
+  }
+
+  function handleOpenAutoFocus(event: Event) {
+    event.preventDefault();
+    cancelRef.current?.focus();
+  }
+
+  function handleSubmit() {
+    if (access && !removeAccess.isPending) {
+      removeAccess.mutate({ id: access.id });
+    }
   }
 
   return (
     <Dialog
       open={access !== null}
       onOpenChange={handleOpenChange}
-      // Cancel first: the safe choice, not the destructive one, takes focus.
-      onOpenAutoFocus={(event) => {
-        event.preventDefault();
-        cancelRef.current?.focus();
-      }}
+      onOpenAutoFocus={handleOpenAutoFocus}
       title="Remove access"
       description={
         access
@@ -50,29 +66,32 @@ export default function RemoveAccessDialog({
           : undefined
       }
     >
-      {formError && (
-        <p role="alert" className="text-sm text-foreground">
-          {formError}
-        </p>
-      )}
-      <div className="flex justify-end gap-2">
-        <Button
-          ref={cancelRef}
-          type="button"
-          variant="outline"
-          onClick={() => handleOpenChange(false)}
-        >
-          Cancel
-        </Button>
-        <Button
-          type="button"
-          variant="destructive"
-          disabled={removeAccess.isPending}
-          onClick={() => access && removeAccess.mutate({ id: access.id })}
-        >
-          Remove access
-        </Button>
-      </div>
+      <Form
+        form={form}
+        onSubmit={handleSubmit}
+        getErrorMessage={getErrorMessage}
+        className="flex flex-col gap-4"
+      >
+        <Form.Error />
+        <div className="flex justify-end gap-2">
+          <Button
+            ref={cancelRef}
+            type="button"
+            variant="outline"
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="destructive"
+            aria-disabled={removeAccess.isPending}
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+          >
+            Remove access
+          </Button>
+        </div>
+      </Form>
     </Dialog>
   );
 }

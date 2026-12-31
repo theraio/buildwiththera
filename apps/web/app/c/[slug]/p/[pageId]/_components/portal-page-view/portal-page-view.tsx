@@ -4,18 +4,17 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { getPortalPath } from "~/app/_utils/get-portal-path";
-import { SIGNED_OUT_PARAM } from "~/app/c/[slug]/_constants/signed-out";
 import SignOutButton from "~/app/c/[slug]/_components/sign-out-button";
-import { FOCUS_RING } from "~/utils/focus-ring";
+import { SIGNED_OUT_PARAM } from "~/app/c/[slug]/_constants/signed-out";
 import { BlockContentRenderer } from "~/components/widgets/block-content-renderer";
 import { createFileUrlResolver } from "~/utils/file-url";
+import { FOCUS_RING } from "~/utils/focus-ring";
 import { createTrpcClient } from "~/widgets/trpc/client";
 import type { PortalPageViewProps } from "./types";
 
 export default function PortalPageView({ slug, page }: PortalPageViewProps) {
   const router = useRouter();
 
-  // One resolver per page, so a file shown twice reuses its link instead of asking again.
   const resolveFileUrl = useMemo(() => {
     const client = createTrpcClient();
     return createFileUrlResolver(
@@ -24,6 +23,10 @@ export default function PortalPageView({ slug, page }: PortalPageViewProps) {
           .url,
     );
   }, [slug, page.id]);
+
+  function handleSignedOut() {
+    router.replace(`${getPortalPath(slug)}?${SIGNED_OUT_PARAM}=1`);
+  }
 
   return (
     <>
@@ -34,15 +37,12 @@ export default function PortalPageView({ slug, page }: PortalPageViewProps) {
         >
           Back to shared pages
         </Link>
-        <SignOutButton
-          // The param makes the sign-in view take focus (the page you left is gone).
-          onSignedOut={() =>
-            router.replace(`${getPortalPath(slug)}?${SIGNED_OUT_PARAM}=1`)
-          }
-        />
+        <SignOutButton onSignedOut={handleSignedOut} />
       </div>
       <article className="flex flex-col gap-6">
-        <h1 className="text-4xl font-semibold tracking-tight">{page.title}</h1>
+        <h1 className="text-4xl font-semibold tracking-tight break-words">
+          {page.title}
+        </h1>
         <BlockContentRenderer
           blocks={page.content}
           resolveFileUrl={resolveFileUrl}

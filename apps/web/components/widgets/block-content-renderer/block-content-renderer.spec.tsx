@@ -207,6 +207,45 @@ describe("BlockContentRenderer", () => {
     expect(container.querySelector("img")).toBeNull();
   });
 
+  it("drops the previous file's link while the next one resolves", async () => {
+    const resolve = vi
+      .fn()
+      .mockResolvedValueOnce("https://s3.test/a.png")
+      .mockReturnValueOnce(new Promise(() => undefined));
+    const imageBlock = (url: string) => [
+      block("image", undefined, { url, name: "pic" }),
+    ];
+    const { rerender } = renderBlocks(imageBlock("thera-file:a"), resolve);
+    expect(await screen.findByRole("img", { name: "pic" })).toHaveAttribute(
+      "src",
+      "https://s3.test/a.png",
+    );
+
+    rerender(
+      <BlockContentRenderer
+        blocks={imageBlock("thera-file:b")}
+        resolveFileUrl={resolve}
+        aria-label="Page content"
+      />,
+    );
+
+    await waitFor(() => expect(resolve).toHaveBeenCalledWith("thera-file:b"));
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("treats a block typed after an Object property as plain text, never as a list", () => {
+    const { container } = renderBlocks([
+      block("constructor", [text("one")]),
+      block("toString", [text("two")]),
+      block("__proto__", [text("three")]),
+    ]);
+
+    expect(container.querySelector("ul, ol, li")).toBeNull();
+    for (const value of ["one", "two", "three"]) {
+      expect(screen.getByText(value).tagName).toBe("P");
+    }
+  });
+
   it("links a file once its URL is ready", async () => {
     const resolve = vi.fn().mockResolvedValue("https://s3.test/contract.pdf");
     renderBlocks(

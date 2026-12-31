@@ -6,7 +6,6 @@ export default function BlockContentRenderer({
   resolveFileUrl,
   "aria-label": ariaLabel,
 }: BlockContentRendererProps) {
-  // `ph-no-capture`: PostHog never records the client's content (it's also off on /c/**).
   return (
     <div
       role="region"

@@ -62,6 +62,28 @@ export function ProfileForm({
   );
 }
 
+/** A form whose field is also described by text outside the form, besides its own error. */
+export function DescribedByForm() {
+  const form = useForm({
+    schema: z.object({ name: z.string().min(1, "name.required") }),
+    defaultValues: { name: "" },
+  });
+
+  return (
+    <>
+      <p id="outside-note">Names are public.</p>
+      <Form
+        form={form}
+        onSubmit={() => undefined}
+        getErrorMessage={() => "Enter a name."}
+      >
+        <Form.Input name="name" label="Name" aria-describedby="outside-note" />
+        <button type="submit">Save</button>
+      </Form>
+    </>
+  );
+}
+
 /** A form whose only field is a radio group with nothing picked, so it fails until one is. */
 export function RequiredPlanForm() {
   const form = useForm({

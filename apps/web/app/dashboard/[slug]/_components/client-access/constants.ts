@@ -1,1 +1,2 @@
-export const ACCESS_EMAIL_FIELD_ID = "client-access-email";
+export const ACCESS_SUMMARY =
+  "These emails can sign in at the portal with a code we send them. They only see the pages you share from Onboarding, Contract and Analysis.";

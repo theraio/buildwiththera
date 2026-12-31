@@ -1,7 +1,11 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetTrpcMocks, trpcError, trpcMocks } from "../../../_mocks/trpc";
+import {
+  resetTrpcMocks,
+  trpcError,
+  trpcMocks,
+} from "~/app/dashboard/_mocks/trpc";
 import ClientAccess from "./client-access";
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -9,7 +13,7 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock("~/hooks/use-toast", () => ({ useToast: () => toast }));
 vi.mock(
   "~/widgets/trpc/client",
-  async () => (await import("../../../_mocks/trpc")).trpcModuleMock,
+  async () => (await import("~/app/dashboard/_mocks/trpc")).trpcModuleMock,
 );
 
 const CLIENT = { id: "9f1b5c3e-0d7a-4c52-8a55-3f5f0a9a1b11", slug: "acme" };
@@ -158,6 +162,50 @@ describe("ClientAccess", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Add an email")).toHaveFocus(),
     );
+  });
+
+  it("shows a failed removal in the dialog and puts focus back on Cancel", async () => {
+    trpcMocks.accessRemove.mockRejectedValue(trpcError("access.notFound"));
+    const user = userEvent.setup();
+    render(<ClientAccess client={CLIENT} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove access for ana@acme.com" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Remove access" });
+    await user.click(
+      within(dialog).getByRole("button", { name: "Remove access" }),
+    );
+
+    expect(
+      await within(dialog).findByText(/That access entry doesn't exist/),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole("button", { name: "Cancel" }),
+      ).toHaveFocus(),
+    );
+  });
+
+  it("ignores a second click on Remove while the first is pending", async () => {
+    trpcMocks.accessRemove.mockReturnValue(new Promise(() => undefined));
+    const user = userEvent.setup();
+    render(<ClientAccess client={CLIENT} />);
+
+    await user.click(
+      screen.getByRole("button", { name: "Remove access for ana@acme.com" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Remove access" });
+    const remove = within(dialog).getByRole("button", {
+      name: "Remove access",
+    });
+    await user.click(remove);
+    await waitFor(() =>
+      expect(remove).toHaveAttribute("aria-disabled", "true"),
+    );
+    await user.click(remove);
+
+    expect(trpcMocks.accessRemove).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the email when the removal is cancelled", async () => {

@@ -1,11 +1,10 @@
-import type { PortalPageListItem } from "@thera/contracts/portal";
+import type { RouterOutputs } from "~/widgets/trpc/client";
+
+export type PortalPageListEntry = RouterOutputs["portal"]["pages"][number];
 
 export interface PortalPageListProps {
   slug: string;
-  /** As the browser gets them over JSON: `updatedAt` is an ISO string. */
-  pages: (Omit<PortalPageListItem, "updatedAt"> & {
-    updatedAt: string | Date;
-  })[];
+  pages: PortalPageListEntry[];
   /** Moves focus to the heading on arrival (after signing in), so the new view is announced. */
   focusHeading: boolean;
   onSignedOut: () => void | Promise<void>;

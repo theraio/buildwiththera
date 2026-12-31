@@ -1,3 +1,6 @@
+import { joinPath } from "@thera/contracts/routes";
+import { ROUTES } from "~/app/_constants/routes";
+
 /**
  * Gets the URL of a client's portal, where they sign in with an emailed code.
  *
@@ -5,7 +8,7 @@
  * @returns The portal path, e.g. `/c/acme`.
  */
 export function getPortalPath(slug: string): string {
-  return `/c/${slug}`;
+  return joinPath(ROUTES.PORTAL, encodeURIComponent(slug));
 }
 
 /**
@@ -16,5 +19,5 @@ export function getPortalPath(slug: string): string {
  * @returns The page path, e.g. `/c/acme/p/<id>`.
  */
 export function getPortalPagePath(slug: string, pageId: string): string {
-  return `${getPortalPath(slug)}/p/${pageId}`;
+  return joinPath(getPortalPath(slug), "p", encodeURIComponent(pageId));
 }

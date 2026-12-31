@@ -6,6 +6,7 @@ import { BlockNoteView } from "@blocknote/shadcn";
 import "@blocknote/shadcn/style.css";
 import { useTheme } from "next-themes";
 import { useId } from "react";
+import { ConditionalContainer } from "~/components/ui";
 import "./theme.css";
 import type { RichTextEditorProps } from "./types";
 
@@ -30,8 +31,6 @@ export default function RichTextEditor({
     domAttributes: {
       editor: {
         "aria-label": ariaLabel,
-        // Editing only: a rich-text area is multi-line, which a bare contenteditable doesn't
-        // announce, and the hint is about leaving it. Neither applies to a read-only document.
         ...(readOnly
           ? {}
           : { "aria-multiline": "true", "aria-describedby": hintId }),
@@ -39,21 +38,23 @@ export default function RichTextEditor({
     },
   });
 
+  function handleChange() {
+    onContentChange?.(editor.document);
+  }
+
   return (
     <>
-      {/* BlockNote's own Esc shortcut blurs the editor (unless a menu is open). */}
-      {!readOnly && (
+      <ConditionalContainer conditional={!readOnly}>
         <p id={hintId} className="sr-only">
           Press Esc to leave the editor
         </p>
-      )}
-      {/* `ph-no-capture`: PostHog never records or autocaptures client content. */}
+      </ConditionalContainer>
       <BlockNoteView
         editor={editor}
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         className="thera-editor ph-no-capture"
         editable={!readOnly}
-        onChange={() => onContentChange?.(editor.document)}
+        onChange={handleChange}
       />
     </>
   );
