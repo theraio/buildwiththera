@@ -1,6 +1,8 @@
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
 import type { Context as HonoContext } from "hono";
 import type { Auth } from "../auth/types.ts";
+import { getSessionUser } from "../auth/utils/session-user.ts";
+import type { Storage } from "../files/types.ts";
 import type { Context } from "./types.ts";
 
 /**
@@ -9,28 +11,23 @@ import type { Context } from "./types.ts";
  *
  * @param auth - The Better Auth instance.
  * @param ownerEmail - The only email `ownerProcedure` accepts (`OWNER_EMAIL`, lowercased).
+ * @param storage - The S3 uploads, or `null` when they're disabled.
  * @returns The per-request context factory.
  */
-export function createContextFactory(auth: Auth, ownerEmail: string | null) {
+export function createContextFactory(
+  auth: Auth,
+  ownerEmail: string | null,
+  storage: Storage | null,
+) {
   return async (
     { resHeaders }: FetchCreateContextFnOptions,
     honoCtx: HonoContext,
   ): Promise<Context> => {
-    // `null` for a missing, expired or revoked session, or a deleted user.
-    const session = await auth.api.getSession({
-      headers: honoCtx.req.raw.headers,
-    });
-
     return {
       db: honoCtx.get("db"),
-      user: session
-        ? {
-            id: session.user.id,
-            email: session.user.email,
-            name: session.user.name,
-          }
-        : null,
+      user: await getSessionUser(auth, honoCtx.req.raw.headers),
       ownerEmail,
+      storage,
       resHeaders,
     };
   };

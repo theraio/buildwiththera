@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind skips node_modules: scan BlockNote's shadcn UI so its utility classes (bg-popover, ...) are generated. */
+@source "../node_modules/@blocknote/shadcn/dist";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
@@ -153,6 +156,9 @@
   --color-card-foreground: var(--color-text-primary);
   --color-primary: var(--color-base-black);
   --color-primary-foreground: var(--color-text-white);
+  /* BlockNote's shadcn UI (menus, toolbars) is styled against these two. */
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-card-foreground);
   --color-secondary: var(--color-gray-100);
   --color-secondary-foreground: var(--color-text-primary);
   --color-muted: var(--color-gray-100);
@@ -220,6 +226,8 @@
    * `.dark` subtree below a light <html> (e.g. the always-dark landing). */
   --color-foreground: var(--color-text-primary);
   --color-card-foreground: var(--color-text-primary);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-text-primary);
   --color-secondary-foreground: var(--color-text-primary);
   --color-muted-foreground: var(--color-text-secondary);
   --color-accent-foreground: var(--color-text-primary);

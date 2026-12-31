@@ -2,6 +2,7 @@ export const API_PATHS = {
   health: "/health",
   trpc: "/trpc",
   auth: "/api/auth",
+  upload: "/upload",
 } as const;
 
 // The web proxies the API's routes under `/api` (auth is already served there), so the browser
@@ -12,6 +13,7 @@ export const PROXY_PATHS = {
   health: `${PROXY_PREFIX}${API_PATHS.health}`,
   trpc: `${PROXY_PREFIX}${API_PATHS.trpc}`,
   auth: API_PATHS.auth,
+  upload: `${PROXY_PREFIX}${API_PATHS.upload}`,
 } as const;
 
 // Both the API and the web proxy enforce these, so they must match.

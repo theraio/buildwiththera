@@ -22,7 +22,7 @@ The Notion-like wiki: block editing, autosave, sharing toggle, markdown export a
 - [ ] Type → reload → same content.
 - [ ] Slash commands, drag handles, headings, checklists and code blocks work.
 - [ ] A PDF and an image upload to S3, open via presigned link, and the link expires after 5 minutes.
-- [ ] A disallowed type or oversized file returns `BAD_REQUEST`.
+- [ ] A disallowed type (or a file whose contents contradict its type) returns 400; an oversized file returns 413.
 
 #### Out of scope
 

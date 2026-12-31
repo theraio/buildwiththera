@@ -1,4 +1,5 @@
 import { COMMON_ERRORS } from "@thera/contracts/common";
+import { MAX_UPLOAD_BODY_BYTES } from "@thera/contracts/files";
 import {
   API_PATHS,
   joinPath,
@@ -12,7 +13,11 @@ import { secureHeaders } from "hono/secure-headers";
 import { hasSessionCookie } from "./auth/utils/session-cookie.ts";
 import { createAuth } from "./auth/utils/better-auth.ts";
 import { getAuthConfig } from "./auth/utils/config.ts";
+import { getSessionUser } from "./auth/utils/session-user.ts";
 import { createDatabase } from "./db/client.ts";
+import { getStorageConfig } from "./files/config.ts";
+import { createStorage } from "./files/storage.ts";
+import { createUploadHandler } from "./files/upload.ts";
 import { RATE_LIMITS } from "./rate-limit/constants.ts";
 import { createRateLimitMiddleware } from "./rate-limit/middleware.ts";
 import { createRateLimiter } from "./rate-limit/rate-limit.ts";
@@ -30,7 +35,15 @@ export async function createApp(): Promise<Hono> {
   const authConfig = getAuthConfig();
   const db = await createDatabase();
   const auth = createAuth(db, authConfig);
-  const createContext = createContextFactory(auth, authConfig.ownerEmail);
+  // `null` when S3 isn't configured outside production: uploads answer 503 then.
+  const storageConfig = getStorageConfig();
+  const storage = storageConfig ? createStorage(storageConfig) : null;
+  const createContext = createContextFactory(
+    auth,
+    authConfig.ownerEmail,
+    storage,
+  );
+  const rateLimiter = createRateLimiter();
 
   // nosniff, frame denial, no referrer leaks, etc. on every response.
   app.use(secureHeaders());
@@ -51,6 +64,7 @@ export async function createApp(): Promise<Hono> {
     });
   const smallBodyLimit = limitBody(MAX_BODY_BYTES);
   const largeBodyLimit = limitBody(MAX_TRPC_BODY_BYTES);
+  const uploadBodyLimit = limitBody(MAX_UPLOAD_BODY_BYTES);
   app.use(AUTH_ROUTES, smallBodyLimit);
   // Page content needs the big limit, but this runs before auth, so only requests that carry a
   // session cookie get it. The cookie isn't verified here: it just keeps bodies of that size away
@@ -61,6 +75,21 @@ export async function createApp(): Promise<Hono> {
       next,
     ),
   );
+  // Uploads follow the same rule as page content: the big limit is for requests that carry a
+  // session cookie, which the handler then verifies.
+  app.post(
+    API_PATHS.upload,
+    (ctx, next) =>
+      (hasSessionCookie(ctx.req.raw.headers)
+        ? uploadBodyLimit
+        : smallBodyLimit)(ctx, next),
+    createRateLimitMiddleware(rateLimiter, "uploads", RATE_LIMITS.uploadsPerIp),
+    createUploadHandler({
+      getUser: (headers) => getSessionUser(auth, headers),
+      ownerEmail: authConfig.ownerEmail,
+      storage,
+    }),
+  );
   // Better Auth's routes (Google sign-in and its callback, session, sign-out).
   app.on(["GET", "POST"], AUTH_ROUTES, (ctx) => auth.handler(ctx.req.raw));
   // Per-IP limit on every tRPC request, ahead of the handler: `createContext` looks the session up
@@ -68,7 +97,7 @@ export async function createApp(): Promise<Hono> {
   app.use(
     TRPC_ROUTES,
     createRateLimitMiddleware(
-      createRateLimiter(),
+      rateLimiter,
       "requests",
       RATE_LIMITS.requestsPerIp,
     ),

@@ -6,28 +6,29 @@ The stack runs on one VPS with Docker Compose: `web`, `api`, `migrate`, `db` (Po
 
 They all live in one `.env` at the repo root (copy `.env.example`). Compose hands each service only the variables listed here for it.
 
-| Variable                                                                        | Service(s)               | Notes                                                                                                   |
-| ------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `POSTGRES_PASSWORD`                                                             | db, api, migrate, backup | Required, no default. Only applied when the database is first created.                                  |
-| `POSTGRES_USER`                                                                 | db, api, migrate, backup | Default `postgres`. Same caveat as the password.                                                        |
-| `POSTGRES_DB`                                                                   | db, api, migrate, backup | Default `thera`.                                                                                        |
-| `DB_PORT`                                                                       | db                       | Host loopback port for local tools (`127.0.0.1:<port>`). Default `5432`.                                |
-| `DATABASE_POOL_MAX`                                                             | api                      | Default `10`.                                                                                           |
-| `BETTER_AUTH_SECRET`                                                            | api                      | At least 32 characters (`openssl rand -base64 32`). The API refuses to start in production without it.  |
-| `BETTER_AUTH_URL`                                                               | api                      | Public https origin of the web: `https://buildwiththera.com`.                                           |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                      | api                      | Google OAuth client.                                                                                    |
-| `OWNER_EMAIL`                                                                   | api                      | The only Google account allowed to sign in.                                                             |
-| `NEXT_PUBLIC_APP_URL`                                                           | web                      | Baked in at build time: rebuild after changing it.                                                      |
-| `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | web                      | Build-time and runtime. Unset means telemetry/analytics stay off.                                       |
-| `SENTRY_ORG`, `SENTRY_PROJECT`                                                  | web                      | Build time (source map upload).                                                                         |
-| `SENTRY_AUTH_TOKEN`                                                             | web                      | Build-time secret, never in the image.                                                                  |
-| `RESEND_API_KEY`, `CONTACT_EMAIL_TO`, `CONTACT_EMAIL_FROM`                      | web                      | Contact form. Without them the form shows an error.                                                     |
-| `S3_BUCKET`                                                                     | backup                   | Empty disables backups (the container logs it and exits 0).                                             |
-| `S3_REGION`                                                                     | backup                   | Region of the bucket. Defaults to `us-east-1` if empty.                                                 |
-| `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY`                      | backup                   | Backup IAM user keys (below). Passed to the container as `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`. |
-| `UPLOADS_AWS_ACCESS_KEY_ID`, `UPLOADS_AWS_SECRET_ACCESS_KEY`                    | api (later)              | Uploads IAM user keys. Not wired yet: they arrive with the upload task.                                 |
-| `BACKUP_INTERVAL_SECONDS`                                                       | backup                   | Time between backups. Default `86400` (daily).                                                          |
-| `LIVE_NETWORK`                                                                  | compose                  | Name of alfred's external network. Default `alfred-assistant_live`.                                     |
+| Variable                                                                        | Service(s)               | Notes                                                                                                                                                               |
+| ------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`                                                             | db, api, migrate, backup | Required, no default. Only applied when the database is first created.                                                                                              |
+| `POSTGRES_USER`                                                                 | db, api, migrate, backup | Default `postgres`. Same caveat as the password.                                                                                                                    |
+| `POSTGRES_DB`                                                                   | db, api, migrate, backup | Default `thera`.                                                                                                                                                    |
+| `DB_PORT`                                                                       | db                       | Host loopback port for local tools (`127.0.0.1:<port>`). Default `5432`.                                                                                            |
+| `DATABASE_POOL_MAX`                                                             | api                      | Default `10`.                                                                                                                                                       |
+| `BETTER_AUTH_SECRET`                                                            | api                      | At least 32 characters (`openssl rand -base64 32`). The API refuses to start in production without it.                                                              |
+| `BETTER_AUTH_URL`                                                               | api                      | Public https origin of the web: `https://buildwiththera.com`.                                                                                                       |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`                                      | api                      | Google OAuth client.                                                                                                                                                |
+| `OWNER_EMAIL`                                                                   | api                      | The only Google account allowed to sign in.                                                                                                                         |
+| `NEXT_PUBLIC_APP_URL`                                                           | web                      | Baked in at build time: rebuild after changing it.                                                                                                                  |
+| `NEXT_PUBLIC_SENTRY_DSN`, `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | web                      | Build-time and runtime. Unset means telemetry/analytics stay off.                                                                                                   |
+| `SENTRY_ORG`, `SENTRY_PROJECT`                                                  | web                      | Build time (source map upload).                                                                                                                                     |
+| `SENTRY_AUTH_TOKEN`                                                             | web                      | Build-time secret, never in the image.                                                                                                                              |
+| `RESEND_API_KEY`, `CONTACT_EMAIL_TO`, `CONTACT_EMAIL_FROM`                      | web                      | Contact form. Without them the form shows an error.                                                                                                                 |
+| `S3_BUCKET`                                                                     | backup, api              | Backup: empty disables backups (the container logs it and exits 0). API: required in production.                                                                    |
+| `S3_REGION`                                                                     | backup, api              | Region of the bucket. Backup defaults to `us-east-1` if empty; the API requires it in production.                                                                   |
+| `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY`                      | backup                   | Backup IAM user keys (below). Passed to the container as `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`.                                                             |
+| `UPLOADS_AWS_ACCESS_KEY_ID`, `UPLOADS_AWS_SECRET_ACCESS_KEY`                    | api                      | Uploads IAM user keys (below). The API refuses to start in production without them.                                                                                 |
+| `AWS_ENDPOINT_URL`                                                              | `pnpm dev:api` only      | Optional: an S3-compatible server (moto, MinIO) for local testing. Not passed to the container, and the API ignores it (with a warning) when `NODE_ENV=production`. |
+| `BACKUP_INTERVAL_SECONDS`                                                       | backup                   | Time between backups. Default `86400` (daily).                                                                                                                      |
+| `LIVE_NETWORK`                                                                  | compose                  | Name of alfred's external network. Default `alfred-assistant_live`.                                                                                                 |
 
 Set by Compose itself, not from `.env`: `DATABASE_URL` (api, migrate; built from `POSTGRES_*`) and `API_URL` (web; `http://thera-api:3001`). A host-style `DATABASE_URL` or `API_URL` in `.env` is for `pnpm dev:api` only and doesn't reach the containers.
 
@@ -76,7 +77,7 @@ Set by Compose itself, not from `.env`: `DATABASE_URL` (api, migrate; built from
          ]
        }
        ```
-     - Uploads user (`UPLOADS_AWS_*`), for client file uploads in the API. Its env vars arrive with the upload task; create it now or then.
+     - Uploads user (`UPLOADS_AWS_*`), used by the API only: it stores the owner's uploads (`POST /upload`) and presigns 5-minute read links (`file.url`). It has no delete or list permission, so removing a client or page leaves its objects in S3; clean them from the console if needed.
        ```json
        {
          "Version": "2012-10-17",
@@ -89,7 +90,7 @@ Set by Compose itself, not from `.env`: `DATABASE_URL` (api, migrate; built from
          ]
        }
        ```
-   - Put `S3_BUCKET`, `S3_REGION`, `BACKUP_AWS_ACCESS_KEY_ID` and `BACKUP_AWS_SECRET_ACCESS_KEY` in `.env`.
+   - Put `S3_BUCKET`, `S3_REGION`, `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY`, `UPLOADS_AWS_ACCESS_KEY_ID` and `UPLOADS_AWS_SECRET_ACCESS_KEY` in `.env`. Without the S3 and uploads variables the API won't start in production. Outside production (`pnpm dev:api`) they're optional: when any is unset, uploads are disabled and `POST /upload` and `file.url` answer `503` (`files.uploadsDisabled`).
 7. Make sure alfred's Caddy sets `X-Forwarded-For` for the upstream (its `reverse_proxy` does by default). The web forwards the rightmost `X-Forwarded-For` entry to the API, which keys its rate limiting on it; without the header every client shares one bucket.
 8. Deploy (below), then sign in at `https://buildwiththera.com/dashboard` with `OWNER_EMAIL`.
 
@@ -142,7 +143,7 @@ docker compose up -d
 rm -rf "$D"
 ```
 
-Also delete the copy on your laptop. If the restore fails, `pre-restore.sql.gz` restores the previous state the same way (step 3 with that file). Uploaded files are not in the dump: they live in S3 under `uploads/`.
+Also delete the copy on your laptop. If the restore fails, `pre-restore.sql.gz` restores the previous state the same way (step 3 with that file). Uploaded files are not in the dump: they live in S3 under `uploads/` (the dump keeps their rows, so links keep working after a restore).
 
 ## One-time restore test
 

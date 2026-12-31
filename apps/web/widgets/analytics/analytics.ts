@@ -1,19 +1,34 @@
 import posthog from "posthog-js";
-import { DEFAULT_POSTHOG_HOST } from "./constants";
+import { DEFAULT_POSTHOG_HOST, PRIVATE_PATH_PREFIXES } from "./constants";
 import type { AnalyticsEvent, AnalyticsProperties } from "./types";
+
+/**
+ * Whether a path is in an area where nothing may be captured (`/dashboard/**`, `/c/**`).
+ *
+ * @param pathname - A URL path, e.g. `window.location.pathname`.
+ * @returns `true` for the dashboard and the client portal.
+ */
+export function isPrivatePath(pathname: string): boolean {
+  return PRIVATE_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
 
 /**
  * Initializes PostHog for the browser. No-ops when `NEXT_PUBLIC_POSTHOG_KEY`
  * isn't set, so this is safe to call in every environment, including local
  * dev without a key configured. Must run client-side only — call from
  * `instrumentation-client.ts`, never from the server/edge instrumentation
- * entry point.
+ * entry point. Never starts on a private path (the dashboard, the client
+ * portal), and drops any event (pageviews, autocapture, recording snapshots)
+ * fired while the browser is on one, e.g. after navigating there from the
+ * landing page.
  *
  * @returns void
  */
 export function initAnalytics(): void {
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
-  if (!key) return;
+  if (!key || isPrivatePath(window.location.pathname)) return;
 
   posthog.init(key, {
     api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || DEFAULT_POSTHOG_HOST,
@@ -22,6 +37,8 @@ export function initAnalytics(): void {
     // By default its extra scripts land before the first <script> in <body> —
     // a React-rendered one (the page's JSON-LD) — and break hydration.
     external_scripts_inject_target: "head",
+    before_send: (event) =>
+      isPrivatePath(window.location.pathname) ? null : event,
   });
 }
 

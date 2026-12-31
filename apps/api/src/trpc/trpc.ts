@@ -2,6 +2,7 @@ import { AUTH_ERRORS } from "@thera/contracts/auth";
 import { COMMON_ERRORS } from "@thera/contracts/common";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { ZodError } from "zod";
+import { isOwnerEmail } from "../auth/utils/owner.ts";
 import type { Context } from "./types.ts";
 import { getFieldErrors } from "./utils.ts";
 
@@ -58,7 +59,7 @@ export const ownerProcedure = t.procedure.use(({ ctx, next }) => {
       message: AUTH_ERRORS.unauthorized,
     });
   }
-  if (ctx.user.email.toLowerCase() !== ctx.ownerEmail) {
+  if (!isOwnerEmail(ctx.user.email, ctx.ownerEmail)) {
     throw new TRPCError({ code: "FORBIDDEN", message: AUTH_ERRORS.forbidden });
   }
   return next({ ctx: { ...ctx, user: ctx.user } });

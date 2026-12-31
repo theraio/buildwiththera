@@ -1,0 +1,63 @@
+/*
+ * BlockNote reads its own --bn-* variables; point them at the DESIGN.md semantic tokens, which
+ * already flip in `.dark`, so the editor needs no per-theme values. The doubled class beats
+ * BlockNote's `.bn-root[data-color-scheme="dark"]` block.
+ */
+.bn-root.thera-editor,
+.bn-root.thera-editor[data-color-scheme] {
+  --bn-font-family-default: var(--font-sans);
+  --bn-editor-font-family: var(--font-sans);
+  --bn-radius-small: var(--radius-sm);
+  --bn-radius-medium: var(--radius-md);
+
+  --bn-text-color-primary: var(--color-foreground);
+  --bn-background-color-editor: transparent;
+  --bn-text-color-menu: var(--color-popover-foreground);
+  --bn-background-color-menu: var(--color-popover);
+  /* Tooltips are the inverse chip: foreground fill, background text. */
+  --bn-text-color-tooltip: var(--color-background);
+  --bn-background-color-tooltip: var(--color-foreground);
+  --bn-text-color-hovered: var(--color-accent-foreground);
+  --bn-background-color-hovered: var(--color-accent);
+  --bn-text-color-selected: var(--color-primary-foreground);
+  --bn-background-color-selected: var(--color-primary);
+  --bn-text-color-disabled: var(--color-muted-foreground);
+  --bn-background-color-disabled: var(--color-muted);
+  --bn-text-color-muted: var(--color-muted-foreground);
+  --bn-text-color-secondary: var(--color-muted-foreground);
+  --bn-text-color-placeholder: var(--color-muted-foreground);
+  --bn-background-color-muted: var(--color-muted);
+  --bn-border-color: var(--color-border);
+  --bn-border-color-strong: var(--color-input);
+  --bn-focus-ring-color: var(--color-ring);
+  --bn-accent-color: var(--color-primary);
+  --bn-error-color: var(--color-destructive);
+}
+
+/*
+ * The accent fill behind a highlighted menu item is only ~1.2:1 against the menu (WCAG 1.4.11), so
+ * the highlight also gets a ring in the focus colour (>= 3:1 on both surfaces), and its text and
+ * subtext use the foreground colour (the muted subtext is under 4.5:1 on the accent fill).
+ * Suggestion items are buttons marked `aria-selected`; the toolbar's dropdowns (Base UI) mark theirs
+ * `data-highlighted`. Suggestion buttons carry `data-highlighted` all the time, hence the split.
+ */
+.thera-editor button[role="option"][aria-selected="true"],
+.thera-editor div[role="option"][data-highlighted],
+.thera-editor [role^="menuitem"]:focus,
+.thera-editor [role^="menuitem"][data-highlighted] {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+.thera-editor button[role="option"][aria-selected="true"] *,
+.thera-editor div[role="option"][data-highlighted] *,
+.thera-editor [role^="menuitem"]:focus *,
+.thera-editor [role^="menuitem"][data-highlighted] * {
+  color: var(--color-foreground);
+}
+
+/* Keyboard focus anywhere in the editor shows on the whole area. */
+.thera-editor:focus-within {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}

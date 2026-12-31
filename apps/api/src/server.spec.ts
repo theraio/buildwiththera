@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { COMMON_ERRORS } from "@thera/contracts/common";
+import { MAX_UPLOAD_BODY_BYTES } from "@thera/contracts/files";
 import {
   API_PATHS,
   joinPath,
@@ -100,5 +101,27 @@ describe("api server", () => {
     });
 
     expect(res.status).toBe(413);
+  });
+
+  it("only lets requests with a session cookie send upload-sized bodies, and caps those too", async () => {
+    const post = (size: number, cookie?: string) =>
+      app.request(API_PATHS.upload, {
+        method: "POST",
+        headers: {
+          "content-length": String(size),
+          "content-type": "multipart/form-data; boundary=x",
+          ...(cookie ? { cookie } : {}),
+        },
+        body: "x".repeat(size),
+      });
+
+    expect((await post(MAX_BODY_BYTES + 1)).status).toBe(413);
+    // Past the small limit, with a cookie, the handler decides (no valid session here: 401 or 500).
+    expect(
+      (await post(MAX_BODY_BYTES + 1, "thera.session_token=a")).status,
+    ).not.toBe(413);
+    expect(
+      (await post(MAX_UPLOAD_BODY_BYTES + 1, "thera.session_token=a")).status,
+    ).toBe(413);
   });
 });

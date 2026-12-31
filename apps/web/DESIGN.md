@@ -8,6 +8,8 @@ colors:
   foreground: "var(--color-foreground)"
   card: "var(--color-card)"
   card-foreground: "var(--color-card-foreground)"
+  popover: "var(--color-popover)"
+  popover-foreground: "var(--color-popover-foreground)"
   primary: "var(--color-primary)"
   primary-foreground: "var(--color-primary-foreground)"
   secondary: "var(--color-secondary)"
@@ -128,6 +130,7 @@ Grays between ink and white are not defined in the brandbook — they are this c
 | -------------------------------- | --------- | --------- | --------------------------------------------------------- |
 | `background`                     | `#FFFFFF` | `#1E1E1E` | Page floor                                                |
 | `card`                           | `#FFFFFF` | `#262626` | Cards, popovers                                           |
+| `popover` / `popover-foreground` | = `card`  | = `card`  | Editor menus and toolbars (alias of `card`)               |
 | `secondary` / `muted`            | `#F4F4F4` | `#2E2E2E` | Secondary buttons, muted panels                           |
 | `accent`                         | `#EBEBEB` | `#383838` | Hover/highlight states                                    |
 | `border`                         | `#DEDEDE` | `#3D3D3D` | Every structural line                                     |
