@@ -11,10 +11,10 @@ From your PostHog project settings (**Project settings → Project API key**), y
 
 ## 2. Add them to `.env.local`
 
-Copy `.env.example` to `.env.local` (git-ignored, never committed) and fill in the PostHog section:
+Copy `.env.example` to `apps/web/.env.local` (git-ignored, never committed) and fill in the PostHog section:
 
 ```bash
-cp .env.example .env.local
+cp .env.example apps/web/.env.local
 ```
 
 ```
@@ -36,11 +36,11 @@ pnpm dev
 
 Go to [http://localhost:3000/analytics-test](http://localhost:3000/analytics-test) and try each button:
 
-| Button                      | What it exercises                                  |
-| ---------------------------- | --------------------------------------------------- |
-| **Capture test event**       | `captureEvent` with custom properties                |
+| Button                       | What it exercises                                                   |
+| ---------------------------- | ------------------------------------------------------------------- |
+| **Capture test event**       | `captureEvent` with custom properties                               |
 | **Identify test user**       | `identifyUser`, associating subsequent events with a known identity |
-| **Reset analytics identity** | `resetAnalytics`, clearing the identified user       |
+| **Reset analytics identity** | `resetAnalytics`, clearing the identified user                      |
 
 Each click updates the "Last action" line on the page once it's fired.
 

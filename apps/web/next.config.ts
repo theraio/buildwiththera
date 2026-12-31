@@ -1,9 +1,12 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
-  // Emits .next/standalone so the Docker image ships only traced runtime files.
+  // Emits apps/web/.next/standalone so the Docker image ships only traced runtime files.
   output: "standalone",
+  // pnpm keeps dependencies under the workspace root's node_modules, so trace from there.
+  outputFileTracingRoot: path.join(__dirname, "../.."),
 };
 
 export default withSentryConfig(nextConfig, {

@@ -12,10 +12,10 @@ From your Sentry project settings, you'll need:
 
 ## 2. Add them to `.env.local`
 
-Copy `.env.example` to `.env.local` (git-ignored, never committed) and fill in the Sentry section:
+Copy `.env.example` to `apps/web/.env.local` (git-ignored, never committed) and fill in the Sentry section:
 
 ```bash
-cp .env.example .env.local
+cp .env.example apps/web/.env.local
 ```
 
 ```
@@ -37,11 +37,11 @@ pnpm dev
 
 Go to [http://localhost:3000/telemetry-test](http://localhost:3000/telemetry-test) and try each button:
 
-| Button | What it exercises |
-| --- | --- |
-| **Capture handled exception** | `captureException` from the client runtime, with an `errorName` and `tags` |
-| **Capture message** | `captureMessage` from the client runtime |
-| **Trigger server-side error** | A server action calling `captureException` from the server runtime |
+| Button                           | What it exercises                                                                                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Capture handled exception**    | `captureException` from the client runtime, with an `errorName` and `tags`                                                                                                         |
+| **Capture message**              | `captureMessage` from the client runtime                                                                                                                                           |
+| **Trigger server-side error**    | A server action calling `captureException` from the server runtime                                                                                                                 |
 | **Throw unhandled client error** | An intentional uncaught throw — not routed through our wrapper, so it instead proves `@sentry/nextjs`'s own global error handler (wired via `instrumentation-client.ts`) is active |
 
 The first three render a "Last Sentry event id" once they're clicked. The fourth will show the Next.js dev error overlay.
