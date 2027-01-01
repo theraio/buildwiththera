@@ -61,3 +61,13 @@
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
+
+/* Where the caret (or the surrounding box) already shows focus. */
+.thera-editor[data-focus-outline="false"]:focus-within {
+  outline: none;
+}
+
+/* No drag-handle gutter: text starts at the edge. */
+.thera-editor[data-compact] .bn-editor {
+  padding-inline: 0;
+}

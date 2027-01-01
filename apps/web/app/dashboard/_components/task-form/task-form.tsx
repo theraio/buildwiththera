@@ -204,6 +204,7 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
                 <LazyRichTextEditor
                   initialContent={full?.description ?? []}
                   onContentChange={handleDescriptionChange}
+                  focusOutline={false}
                   aria-label="Task description"
                 />
               </div>

@@ -30,11 +30,13 @@ export default function CommentBody({ markdown }: CommentBodyProps) {
         </p>
       </ConditionalContainer>
       <ConditionalContainer conditional={Boolean(blocks)}>
-        <div className="-mx-[54px] text-sm">
+        <div className="text-sm">
           <LazyRichTextEditor
             key={markdown}
             initialContent={blocks ?? []}
             readOnly
+            compact
+            focusOutline={false}
             aria-label="Comment"
           />
         </div>

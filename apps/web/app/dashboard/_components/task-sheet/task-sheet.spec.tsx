@@ -34,7 +34,9 @@ vi.mock("~/components/widgets/rich-text-editor", () => ({
   }) => (
     <div role="textbox" aria-label={label}>
       {initialContent.length} blocks
-      <button onClick={() => onContentChange([{ id: "new" }])}>type</button>
+      {label === "Task description" ? (
+        <button onClick={() => onContentChange([{ id: "new" }])}>type</button>
+      ) : null}
     </div>
   ),
 }));

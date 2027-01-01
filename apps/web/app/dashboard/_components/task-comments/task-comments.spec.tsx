@@ -8,10 +8,27 @@ vi.mock(
   "~/widgets/trpc/client",
   async () => (await import("~/app/dashboard/_mocks/trpc")).trpcModuleMock,
 );
+// BlockNote needs a real browser: a plain box stands in for the editor, its text as one block.
 vi.mock("~/components/widgets/rich-text-editor", () => ({
-  // Stays on the raw text: the formatted editor needs a real browser.
+  // Comments stay on their raw text.
   markdownToBlocks: () => new Promise(() => undefined),
-  LazyRichTextEditor: () => null,
+  blocksToMarkdown: async (blocks: { text: string }[]) =>
+    blocks.map((block) => block.text).join("\n"),
+  LazyRichTextEditor: ({
+    readOnly,
+    onContentChange,
+    "aria-label": label,
+  }: {
+    readOnly?: boolean;
+    onContentChange?: (blocks: { text: string }[]) => void;
+    "aria-label": string;
+  }) =>
+    readOnly ? null : (
+      <textarea
+        aria-label={label}
+        onChange={(event) => onContentChange?.([{ text: event.target.value }])}
+      />
+    ),
 }));
 vi.mock("~/hooks/use-toast", () => ({ useToast: () => ({ error: vi.fn() }) }));
 
@@ -45,12 +62,14 @@ describe("TaskComments", () => {
     expect(screen.getByText(/the client never does/)).toBeInTheDocument();
   });
 
-  it("adds a comment, then clears the box", async () => {
+  it("adds the comment as Markdown, then starts a fresh box", async () => {
     const user = userEvent.setup();
     render(<TaskComments taskId="t1" />);
-    const box = screen.getByRole("textbox", { name: "New comment" });
 
-    await user.type(box, "  Ship on **Friday** ");
+    await user.type(
+      screen.getByRole("textbox", { name: "New comment" }),
+      "  Ship on **Friday** ",
+    );
     await user.click(screen.getByRole("button", { name: "Send comment" }));
 
     await waitFor(() =>
@@ -59,7 +78,11 @@ describe("TaskComments", () => {
         body: "Ship on **Friday**",
       }),
     );
-    await waitFor(() => expect(box).toHaveValue(""));
+    await waitFor(() =>
+      expect(screen.getByRole("textbox", { name: "New comment" })).toHaveValue(
+        "",
+      ),
+    );
   });
 
   it("sends with Ctrl+Enter and refuses an empty comment", async () => {
