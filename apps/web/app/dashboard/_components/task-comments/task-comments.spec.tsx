@@ -9,27 +9,33 @@ vi.mock(
   async () => (await import("~/app/dashboard/_mocks/trpc")).trpcModuleMock,
 );
 // BlockNote needs a real browser: a plain box stands in for the editor, its text as one block.
-vi.mock("~/components/widgets/rich-text-editor", () => ({
-  // Comments stay on their raw text.
-  markdownToBlocks: () => new Promise(() => undefined),
-  blocksToMarkdown: async (blocks: { text: string }[]) =>
-    blocks.map((block) => block.text).join("\n"),
-  LazyRichTextEditor: ({
-    readOnly,
-    onContentChange,
-    "aria-label": label,
-  }: {
-    readOnly?: boolean;
-    onContentChange?: (blocks: { text: string }[]) => void;
-    "aria-label": string;
-  }) =>
-    readOnly ? null : (
-      <textarea
-        aria-label={label}
-        onChange={(event) => onContentChange?.([{ text: event.target.value }])}
-      />
+vi.mock("~/components/widgets/rich-text-editor", async () => {
+  const { ConditionalContainer } = await import("~/components/ui");
+  return {
+    // Comments stay on their raw text.
+    markdownToBlocks: () => new Promise(() => undefined),
+    blocksToMarkdown: async (blocks: { text: string }[]) =>
+      blocks.map((block) => block.text).join("\n"),
+    LazyRichTextEditor: ({
+      readOnly,
+      onContentChange,
+      "aria-label": label,
+    }: {
+      readOnly?: boolean;
+      onContentChange?: (blocks: { text: string }[]) => void;
+      "aria-label": string;
+    }) => (
+      <ConditionalContainer conditional={!readOnly}>
+        <textarea
+          aria-label={label}
+          onChange={(event) =>
+            onContentChange?.([{ text: event.target.value }])
+          }
+        />
+      </ConditionalContainer>
     ),
-}));
+  };
+});
 vi.mock("~/hooks/use-toast", () => ({ useToast: () => ({ error: vi.fn() }) }));
 
 const COMMENT = {

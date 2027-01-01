@@ -22,24 +22,27 @@ vi.mock(
   async () => (await import("~/app/dashboard/_mocks/trpc")).trpcModuleMock,
 );
 // BlockNote itself is covered by the widget's spec: here a stand-in that "types" on click.
-vi.mock("~/components/widgets/rich-text-editor", () => ({
-  LazyRichTextEditor: ({
-    initialContent,
-    onContentChange,
-    "aria-label": label,
-  }: {
-    initialContent: unknown[];
-    onContentChange: (content: unknown[]) => void;
-    "aria-label": string;
-  }) => (
-    <div role="textbox" aria-label={label}>
-      {initialContent.length} blocks
-      {label === "Task description" ? (
-        <button onClick={() => onContentChange([{ id: "new" }])}>type</button>
-      ) : null}
-    </div>
-  ),
-}));
+vi.mock("~/components/widgets/rich-text-editor", async () => {
+  const { ConditionalContainer } = await import("~/components/ui");
+  return {
+    LazyRichTextEditor: ({
+      initialContent,
+      onContentChange,
+      "aria-label": label,
+    }: {
+      initialContent: unknown[];
+      onContentChange: (content: unknown[]) => void;
+      "aria-label": string;
+    }) => (
+      <div role="textbox" aria-label={label}>
+        {initialContent.length} blocks
+        <ConditionalContainer conditional={label === "Task description"}>
+          <button onClick={() => onContentChange([{ id: "new" }])}>type</button>
+        </ConditionalContainer>
+      </div>
+    ),
+  };
+});
 
 const TASK = makeTask({
   id: "task-1",
