@@ -18,6 +18,7 @@ import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useTaskBoard } from "~/app/dashboard/[slug]/tasks/_hooks/use-task-board";
 import { getAnnouncements } from "~/app/dashboard/[slug]/tasks/_utils/get-announcements";
 import BoardColumn from "~/app/dashboard/[slug]/tasks/_components/board-column";
+import TaskListHeader from "~/app/dashboard/[slug]/tasks/_components/task-list-header";
 import TaskListGroup from "~/app/dashboard/[slug]/tasks/_components/task-list-group";
 import TaskDragPreview from "~/app/dashboard/[slug]/tasks/_components/task-drag-preview";
 import { DRAG_INSTRUCTIONS } from "./constants";
@@ -102,18 +103,22 @@ export default function TaskBoardView({
           </div>
         </ConditionalContainer>
         <ConditionalContainer conditional={view === "list"}>
-          <div className="relative flex flex-col gap-8">
-            {TASK_STATUSES.map((status) => (
-              <TaskListGroup
-                key={status}
-                clientId={clientId}
-                status={status}
-                taskIds={board.columns[status]}
-                tasksById={board.tasksById}
-                onOpenTask={setSelectedId}
-                onMoveTask={board.moveCard}
-              />
-            ))}
+          {/* One header for every group; below md the whole list scrolls sideways as one. */}
+          <div className="relative overflow-x-auto md:overflow-visible">
+            <div className="flex min-w-[46rem] flex-col gap-6">
+              <TaskListHeader />
+              {TASK_STATUSES.map((status) => (
+                <TaskListGroup
+                  key={status}
+                  clientId={clientId}
+                  status={status}
+                  taskIds={board.columns[status]}
+                  tasksById={board.tasksById}
+                  onOpenTask={setSelectedId}
+                  onMoveTask={board.moveCard}
+                />
+              ))}
+            </div>
           </div>
         </ConditionalContainer>
         <DragOverlay dropAnimation={reducedMotion ? null : undefined}>

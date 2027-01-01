@@ -571,12 +571,12 @@ describe("TaskBoardView", () => {
         .map((button) => button.textContent);
     }
 
-    it("groups rows by status in board order, each group with the column names", () => {
+    it("groups rows by status in board order, under one header of column names", () => {
       renderList();
 
       expect(getRows("Todo")).toEqual(["Write docs", "Fix bug"]);
       expect(getRows("Review")).toEqual(["Ship it"]);
-      expect(screen.getAllByText("Due date")).toHaveLength(5);
+      expect(screen.getAllByText("Due date")).toHaveLength(1);
       expect(
         screen.queryByRole("combobox", { name: /^Status of/ }),
       ).not.toBeInTheDocument();

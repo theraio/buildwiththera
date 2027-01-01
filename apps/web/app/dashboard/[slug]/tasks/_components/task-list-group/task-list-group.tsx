@@ -10,7 +10,6 @@ import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
 import { cn } from "~/utils/cn";
 import AddTaskForm from "~/app/dashboard/[slug]/tasks/_components/add-task-form";
 import SortableTaskRow from "~/app/dashboard/[slug]/tasks/_components/sortable-task-row";
-import TaskListHeader from "~/app/dashboard/[slug]/tasks/_components/task-list-header";
 import type { TaskListGroupProps } from "./types";
 
 export default function TaskListGroup({
@@ -43,8 +42,7 @@ export default function TaskListGroup({
           </span>
         </span>
       </h2>
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-        <TaskListHeader />
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
           <ul
             ref={setNodeRef}
