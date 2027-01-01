@@ -23,6 +23,7 @@ export const taskPriority = appSchema.enum("task_priority", [
   "low",
   "medium",
   "high",
+  "urgent",
 ]);
 
 // A card on a client's board. Cards of a column are ordered by `position`.

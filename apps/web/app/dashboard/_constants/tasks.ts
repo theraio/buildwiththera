@@ -15,8 +15,9 @@ export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
 
 export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
   low: "Low",
-  medium: "Medium",
+  medium: "Normal",
   high: "High",
+  urgent: "Urgent",
 };
 
 // The label says the priority; the badge style only reinforces it.
@@ -27,6 +28,7 @@ export const TASK_PRIORITY_BADGE_VARIANTS: Record<
   low: "outline",
   medium: "secondary",
   high: "primary",
+  urgent: "destructive",
 };
 
 /** The priorities, highest first, as options for a priority menu. */

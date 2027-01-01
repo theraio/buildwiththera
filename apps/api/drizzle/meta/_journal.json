@@ -57,6 +57,13 @@
       "when": 1798813038795,
       "tag": "0007_create_task_comment_table",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798817680692,
+      "tag": "0008_add_urgent_task_priority",
+      "breakpoints": true
     }
   ]
 }

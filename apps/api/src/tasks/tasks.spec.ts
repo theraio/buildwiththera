@@ -505,3 +505,20 @@ describe("ownerProcedure", () => {
     },
   );
 });
+
+describe("urgent priority", () => {
+  it("is accepted and sorts above high in the cross-client list", async () => {
+    const { id: clientId } = await createClient();
+    const high = await owner().task.create({
+      clientId,
+      title: "High",
+      priority: "high",
+    });
+    const urgent = await owner().task.create({ clientId, title: "Urgent" });
+    await owner().task.update({ id: urgent.id, priority: "urgent" });
+
+    const listed = await owner().task.list({});
+    expect(listed.map((row) => row.id)).toEqual([urgent.id, high.id]);
+    expect(listed[0].priority).toBe("urgent");
+  });
+});

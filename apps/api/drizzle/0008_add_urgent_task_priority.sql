@@ -1,0 +1,1 @@
+ALTER TYPE "app"."task_priority" ADD VALUE 'urgent';
