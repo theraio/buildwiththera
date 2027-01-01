@@ -7,8 +7,11 @@ import { trpc } from "~/widgets/trpc/client";
 import LeadStatusBadge from "../../../_components/lead-status-badge";
 import { formatIncome } from "../../../_utils/format-income";
 import BackToLeads from "../back-to-leads";
+import LeadNotes from "../lead-notes";
 import LeadSection from "../lead-section";
 import LeadSources from "../lead-sources";
+import LeadStatusSelect from "../lead-status-select";
+import LeadWorkspaceAction from "../lead-workspace-action";
 import { INSTAGRAM_URL, LEAD_SECTIONS } from "./constants";
 import type { LeadDetailProps } from "./types";
 
@@ -68,6 +71,8 @@ export default function LeadDetail({ id }: LeadDetailProps) {
             @{lead.instagramHandle}
           </a>
           <LeadStatusBadge status={lead.status} />
+          <LeadStatusSelect lead={lead} />
+          <LeadWorkspaceAction lead={lead} />
         </div>
       </header>
       {LEAD_SECTIONS.map(({ title, field }) => (
@@ -79,6 +84,7 @@ export default function LeadDetail({ id }: LeadDetailProps) {
         note={lead.income?.reasoning}
       />
       <LeadSources sources={lead.sources} />
+      <LeadNotes lead={lead} />
     </article>
   );
 }

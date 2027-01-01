@@ -1,5 +1,6 @@
 import { TRPCClientError } from "@trpc/client";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   resetTrpcMocks,
@@ -9,6 +10,10 @@ import {
 import { makeLeadRecord } from "../../../_mocks/leads";
 import LeadDetail from "./lead-detail";
 
+const toast = vi.hoisted(() => ({ error: vi.fn() }));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("~/hooks/use-toast", () => ({ useToast: () => toast }));
 vi.mock(
   "~/widgets/trpc/client",
   async () => (await import("~/app/dashboard/_mocks/trpc")).trpcModuleMock,
@@ -22,6 +27,18 @@ function trpcCodeError(code: string) {
 
 describe("LeadDetail", () => {
   beforeEach(resetTrpcMocks);
+
+  it("offers to create the workspace, or to open it once the lead has a client", () => {
+    trpcMocks.leadGet.mockReturnValue({
+      data: makeLeadRecord({ id: "7", client: { slug: "acme" } }),
+      isPending: false,
+    });
+    render(<LeadDetail id="7" />);
+
+    expect(
+      screen.getByRole("link", { name: "Open workspace" }),
+    ).toHaveAttribute("href", "/dashboard/acme");
+  });
 
   it("shows the lead's name, Instagram link and status, and asks for it by id", () => {
     trpcMocks.leadGet.mockReturnValue({
@@ -46,11 +63,67 @@ describe("LeadDetail", () => {
     );
     expect(instagram).toHaveAttribute("target", "_blank");
     expect(instagram).toHaveAttribute("rel", "noopener noreferrer");
-    expect(screen.getByText("Meeting")).toBeVisible();
+    expect(
+      screen.getByRole("combobox", { name: "Status of Acme Shop" }),
+    ).toHaveTextContent("Meeting");
     expect(screen.getByRole("link", { name: "Back to leads" })).toHaveAttribute(
       "href",
       "/dashboard/leads",
     );
+  });
+
+  it("changes the status and refreshes the lead and the list", async () => {
+    const user = userEvent.setup();
+    trpcMocks.leadGet.mockReturnValue({
+      data: makeLeadRecord({ id: "7", name: "Acme Shop", status: "new" }),
+      isPending: false,
+    });
+    trpcMocks.leadUpdate.mockResolvedValue({});
+    render(<LeadDetail id="7" />);
+
+    await user.click(
+      screen.getByRole("combobox", { name: "Status of Acme Shop" }),
+    );
+    await user.click(screen.getByRole("option", { name: "Proposal" }));
+
+    expect(trpcMocks.leadUpdate).toHaveBeenCalledWith({
+      id: "7",
+      status: "proposal",
+    });
+    await vi.waitFor(() =>
+      expect(trpcMocks.invalidate).toHaveBeenCalledTimes(2),
+    );
+  });
+
+  it("explains a failed status change", async () => {
+    const user = userEvent.setup();
+    trpcMocks.leadGet.mockReturnValue({
+      data: makeLeadRecord({ id: "7", name: "Acme Shop" }),
+      isPending: false,
+    });
+    trpcMocks.leadUpdate.mockRejectedValue(trpcError("leads.notFound"));
+    render(<LeadDetail id="7" />);
+
+    await user.click(
+      screen.getByRole("combobox", { name: "Status of Acme Shop" }),
+    );
+    await user.click(screen.getByRole("option", { name: "Lost" }));
+
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "That lead doesn't exist. It may have been removed.",
+      ),
+    );
+  });
+
+  it("shows the lead's notes", () => {
+    trpcMocks.leadGet.mockReturnValue({
+      data: makeLeadRecord({ id: "7", notes: "Call Monday" }),
+      isPending: false,
+    });
+    render(<LeadDetail id="7" />);
+
+    expect(screen.getByLabelText("Notes")).toHaveValue("Call Monday");
   });
 
   it("shows every filled section with its heading and hides the empty ones", () => {
