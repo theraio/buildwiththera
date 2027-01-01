@@ -6,6 +6,7 @@ import { healthRouter } from "../health/health.ts";
 import { meRouter } from "../me/me.ts";
 import { pageRouter } from "../pages/pages.ts";
 import { portalRouter } from "../portal/portal.ts";
+import { taskCommentRouter } from "../task-comments/task-comments.ts";
 import { taskRouter } from "../tasks/tasks.ts";
 import { router } from "./trpc.ts";
 
@@ -19,6 +20,7 @@ export const appRouter = router({
   page: pageRouter,
   portal: portalRouter,
   task: taskRouter,
+  taskComment: taskCommentRouter,
 });
 
 export type AppRouter = typeof appRouter;

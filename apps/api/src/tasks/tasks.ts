@@ -13,7 +13,7 @@ import {
 import { TRPCError } from "@trpc/server";
 import { asc, eq, ne, sql } from "drizzle-orm";
 import { client } from "../db/schemas/client.ts";
-import { task } from "../db/schemas/task.ts";
+import { task, taskComment } from "../db/schemas/task.ts";
 import { ownerProcedure, router } from "../trpc/trpc.ts";
 import { TASK_SUMMARY_COLUMNS } from "./constants.ts";
 import { getSlotPosition } from "./utils.ts";
@@ -32,6 +32,10 @@ export const taskRouter = router({
         .select({
           ...TASK_SUMMARY_COLUMNS,
           client: { name: client.name, slug: client.slug },
+          commentCount:
+            sql<number>`(select count(*) from ${taskComment} where ${taskComment.taskId} = ${task.id})`.mapWith(
+              Number,
+            ),
         })
         .from(task)
         .innerJoin(client, eq(client.id, task.clientId))

@@ -1,10 +1,15 @@
 import type { z } from "zod";
 import type { TASK_PRIORITIES, TASK_STATUSES } from "./constants.ts";
 import type {
+  createTaskCommentInputSchema,
   createTaskInputSchema,
+  listTaskCommentsInputSchema,
   listTasksInputSchema,
   moveTaskInputSchema,
   taskFieldsInputSchema,
+  taskCommentBodyInputSchema,
+  taskCommentIdInputSchema,
+  taskCommentSchema,
   taskIdInputSchema,
   taskListItemSchema,
   taskSchema,
@@ -25,3 +30,10 @@ export type MoveTaskInput = z.infer<typeof moveTaskInputSchema>;
 export type Task = z.infer<typeof taskSchema>;
 export type TaskSummary = z.infer<typeof taskSummarySchema>;
 export type TaskListItem = z.infer<typeof taskListItemSchema>;
+export type TaskComment = z.infer<typeof taskCommentSchema>;
+export type TaskCommentBodyInput = z.infer<typeof taskCommentBodyInputSchema>;
+export type ListTaskCommentsInput = z.infer<typeof listTaskCommentsInputSchema>;
+export type CreateTaskCommentInput = z.infer<
+  typeof createTaskCommentInputSchema
+>;
+export type TaskCommentIdInput = z.infer<typeof taskCommentIdInputSchema>;

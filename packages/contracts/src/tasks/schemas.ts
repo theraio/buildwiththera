@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { isStorableText, pageContentSchema } from "../pages/schemas.ts";
 import {
+  MAX_COMMENT_LENGTH,
   MAX_LABEL_LENGTH,
   MAX_LABELS,
   MAX_TASK_POSITION,
@@ -109,7 +110,39 @@ export const taskSchema = taskSummarySchema.extend({
   description: z.array(z.unknown()).nullable(),
 });
 
-/** A task in a list: with the client it belongs to, for the cross-client view. */
+/** A task in a list: with the client it belongs to and how many comments it has. */
 export const taskListItemSchema = taskSummarySchema.extend({
   client: z.object({ name: z.string(), slug: z.string() }),
+  commentCount: z.number().int().min(0),
+});
+
+/** A comment's markdown text, trimmed. */
+export const taskCommentBodySchema = z
+  .string({ error: TASK_ERRORS.commentInvalid })
+  .trim()
+  .min(1, TASK_ERRORS.commentInvalid)
+  .max(MAX_COMMENT_LENGTH, TASK_ERRORS.commentInvalid)
+  .refine(isStorableText, TASK_ERRORS.commentInvalid);
+
+/** The comment box on its own, for the task sheet's form. */
+export const taskCommentBodyInputSchema = z.object({
+  body: taskCommentBodySchema,
+});
+
+export const listTaskCommentsInputSchema = z.object({ taskId: idSchema });
+
+export const createTaskCommentInputSchema = z.object({
+  taskId: idSchema,
+  body: taskCommentBodySchema,
+});
+
+export const taskCommentIdInputSchema = z.object({
+  id: z.uuid(TASK_ERRORS.idInvalid),
+});
+
+export const taskCommentSchema = z.object({
+  id: z.uuid(),
+  taskId: z.uuid(),
+  body: z.string(),
+  createdAt: z.date(),
 });

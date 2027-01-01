@@ -1,4 +1,5 @@
 export {
+  MAX_COMMENT_LENGTH,
   MAX_LABEL_LENGTH,
   MAX_LABELS,
   MAX_TASK_POSITION,
@@ -8,9 +9,15 @@ export {
   TASK_STATUSES,
 } from "./constants.ts";
 export {
+  createTaskCommentInputSchema,
   createTaskInputSchema,
+  listTaskCommentsInputSchema,
   listTasksInputSchema,
   moveTaskInputSchema,
+  taskCommentBodyInputSchema,
+  taskCommentBodySchema,
+  taskCommentIdInputSchema,
+  taskCommentSchema,
   taskFieldsInputSchema,
   taskIdInputSchema,
   taskLabelsSchema,
@@ -22,10 +29,15 @@ export {
   updateTaskInputSchema,
 } from "./schemas.ts";
 export type {
+  CreateTaskCommentInput,
   CreateTaskInput,
+  ListTaskCommentsInput,
   ListTasksInput,
   MoveTaskInput,
   Task,
+  TaskComment,
+  TaskCommentBodyInput,
+  TaskCommentIdInput,
   TaskFieldsInput,
   TaskIdInput,
   TaskListItem,
