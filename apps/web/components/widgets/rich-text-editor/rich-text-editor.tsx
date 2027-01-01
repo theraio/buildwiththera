@@ -17,6 +17,7 @@ export default function RichTextEditor({
   uploadFile,
   resolveFileUrl,
   focusOutline = true,
+  flush = false,
   compact = false,
   "aria-label": ariaLabel,
 }: RichTextEditorProps) {
@@ -58,6 +59,7 @@ export default function RichTextEditor({
         editable={!readOnly}
         sideMenu={!compact}
         data-focus-outline={focusOutline}
+        data-flush={flush || compact || undefined}
         data-compact={compact || undefined}
         onChange={handleChange}
       />

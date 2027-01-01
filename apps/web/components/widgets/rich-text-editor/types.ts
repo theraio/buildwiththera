@@ -11,6 +11,8 @@ export interface RichTextEditorProps {
   resolveFileUrl?: (url: string) => Promise<string>;
   /** Rings the whole area while it has focus. Off where the caret already shows it (e.g. a task description). */
   focusOutline?: boolean;
+  /** Text starts at the container's edge; the drag handles hang in the space to its left. */
+  flush?: boolean;
   /** Drops the drag-handle gutter, for tight spaces like a comment box. */
   compact?: boolean;
   /** Names the editing area for assistive tech. */

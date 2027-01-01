@@ -142,7 +142,7 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
       </header>
 
       <div className="grid min-h-0 flex-1 max-md:overflow-y-auto md:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="flex flex-col gap-8 px-4 py-8 sm:px-10 md:overflow-y-auto">
+        <div className="flex flex-col gap-8 px-4 py-8 sm:px-14 md:overflow-y-auto">
           <Form
             form={form}
             onSubmit={() => flush()}
@@ -200,11 +200,12 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
               </p>
             </ConditionalContainer>
             <ConditionalContainer conditional={Boolean(full)}>
-              <div className="-mx-[54px] min-h-40">
+              <div className="min-h-40">
                 <LazyRichTextEditor
                   initialContent={full?.description ?? []}
                   onContentChange={handleDescriptionChange}
                   focusOutline={false}
+                  flush
                   aria-label="Task description"
                 />
               </div>

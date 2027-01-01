@@ -67,7 +67,7 @@
   outline: none;
 }
 
-/* No drag-handle gutter: text starts at the edge. */
-.thera-editor[data-compact] .bn-editor {
+/* Text starts at the container's edge (BlockNote's own stylesheet is unlayered, so this lives here). */
+.thera-editor[data-flush] .bn-editor {
   padding-inline: 0;
 }
