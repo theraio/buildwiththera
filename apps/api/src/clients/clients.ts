@@ -14,8 +14,7 @@ import { client } from "../db/schemas/client.ts";
 import { page } from "../db/schemas/page.ts";
 import { task } from "../db/schemas/task.ts";
 import { ownerProcedure, router } from "../trpc/trpc.ts";
-import { TEMPLATE_PAGES } from "./constants.ts";
-import { getAvailableSlug } from "./utils.ts";
+import { getAvailableSlug, insertClientWithPages } from "./utils.ts";
 
 function notFound() {
   return new TRPCError({ code: "NOT_FOUND", message: CLIENT_ERRORS.notFound });
@@ -80,17 +79,10 @@ export const clientRouter = router({
 
       try {
         return await ctx.db.transaction(async (tx) => {
-          const [created] = await tx
-            .insert(client)
-            .values({ ...input, slug })
-            .returning();
-          await tx.insert(page).values(
-            TEMPLATE_PAGES.map((template, position) => ({
-              ...template,
-              clientId: created.id,
-              position,
-            })),
-          );
+          const { client: created } = await insertClientWithPages(tx, {
+            ...input,
+            slug,
+          });
           return created;
         });
       } catch (error) {
