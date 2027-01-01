@@ -1,6 +1,8 @@
+import type { ServiceKey } from "@thera/contracts/services";
+
 export type Locale = "en" | "es";
 
-export type ServiceKey = "sd" | "ai" | "ux" | "ps" | "dv";
+export type { ServiceKey } from "@thera/contracts/services";
 
 export interface LandingProps {
   locale: Locale;

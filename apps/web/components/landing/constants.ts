@@ -1,10 +1,52 @@
-import { LandingCopy, Locale } from "./types";
+import { SERVICE_KEYS, SERVICES } from "@thera/contracts/services";
+import { LandingCopy, Locale, ServiceKey } from "./types";
 
 /** Every "Start a project" lands on the form in the closing section. */
 export const START_PROJECT_HREF = "#contact";
 
 /** Window event a service row fires to start the form with that service picked. */
 export const START_PROJECT_EVENT = "thera:start-project";
+
+/** What follows the cursor over each service in English; the rest comes from the contracts. */
+const SERVICE_HINTS_EN: Record<ServiceKey, string> = {
+  sd: "Let’s build it",
+  ai: "Put AI to work",
+  ux: "Design what people love",
+  ps: "Find the next move",
+  dv: "Scale with calm",
+};
+
+/** Spanish services; a key added in the contracts is a type error here until it is translated. */
+const SERVICES_ES: Record<
+  ServiceKey,
+  { name: string; body: string; hint: string }
+> = {
+  sd: {
+    name: "Desarrollo de Software",
+    body: "Plataformas web, herramientas internas y APIs, hechas para durar y para cambiar.",
+    hint: "Construyámoslo",
+  },
+  ai: {
+    name: "IA para tu Negocio",
+    body: "Agentes a medida y flujos integrados que le sacan a tu equipo el trabajo repetitivo, diseñados alrededor de cómo funciona tu negocio de verdad.",
+    hint: "Sumá IA a tu negocio",
+  },
+  ux: {
+    name: "Diseño de Producto",
+    body: "Interfaces basadas en investigación que hacen simple el trabajo complejo.",
+    hint: "Diseñemos lo que la gente usa",
+  },
+  ps: {
+    name: "Estrategia de Negocio",
+    body: "Discovery, roadmaps y métricas atadas a resultados reales del negocio.",
+    hint: "Encontremos el próximo paso",
+  },
+  dv: {
+    name: "Cloud y DevOps",
+    body: "Infraestructura confiable y observable que escala sin sobresaltos.",
+    hint: "Escalá tranquilo",
+  },
+};
 
 export const LANDING_COPY: Record<Locale, LandingCopy> = {
   en: {
@@ -64,38 +106,10 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     services: {
       title: "What I do",
       lead: "I design and build every project myself, together with specialists I trust when the work calls for them. Either way, you only ever talk to me.",
-      items: [
-        {
-          key: "sd",
-          name: "Software Development",
-          body: "Web platforms, internal tools and APIs, built to last and built to change.",
-          hint: "Let’s build it",
-        },
-        {
-          key: "ai",
-          name: "AI for Your Business",
-          body: "Custom agents and integrated workflows that take repetitive work off your team’s plate, built around how your business actually runs.",
-          hint: "Put AI to work",
-        },
-        {
-          key: "ux",
-          name: "Product Design",
-          body: "Research-led interfaces that make complex work feel simple.",
-          hint: "Design what people love",
-        },
-        {
-          key: "ps",
-          name: "Business Strategy",
-          body: "Discovery, roadmaps and metrics tied to real business outcomes.",
-          hint: "Find the next move",
-        },
-        {
-          key: "dv",
-          name: "Cloud & DevOps",
-          body: "Reliable, observable infrastructure that scales without drama.",
-          hint: "Scale with calm",
-        },
-      ],
+      items: SERVICES.map((service) => ({
+        ...service,
+        hint: SERVICE_HINTS_EN[service.key],
+      })),
     },
     principles: {
       title: "Directly with me",
@@ -260,38 +274,7 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     services: {
       title: "Qué hago",
       lead: "Diseño y construyo cada proyecto yo mismo, junto a especialistas de confianza cuando el trabajo lo pide. Siempre hablás solo conmigo.",
-      items: [
-        {
-          key: "sd",
-          name: "Desarrollo de Software",
-          body: "Plataformas web, herramientas internas y APIs, hechas para durar y para cambiar.",
-          hint: "Construyámoslo",
-        },
-        {
-          key: "ai",
-          name: "IA para tu Negocio",
-          body: "Agentes a medida y flujos integrados que le sacan a tu equipo el trabajo repetitivo, diseñados alrededor de cómo funciona tu negocio de verdad.",
-          hint: "Sumá IA a tu negocio",
-        },
-        {
-          key: "ux",
-          name: "Diseño de Producto",
-          body: "Interfaces basadas en investigación que hacen simple el trabajo complejo.",
-          hint: "Diseñemos lo que la gente usa",
-        },
-        {
-          key: "ps",
-          name: "Estrategia de Negocio",
-          body: "Discovery, roadmaps y métricas atadas a resultados reales del negocio.",
-          hint: "Encontremos el próximo paso",
-        },
-        {
-          key: "dv",
-          name: "Cloud y DevOps",
-          body: "Infraestructura confiable y observable que escala sin sobresaltos.",
-          hint: "Escalá tranquilo",
-        },
-      ],
+      items: SERVICE_KEYS.map((key) => ({ key, ...SERVICES_ES[key] })),
     },
     principles: {
       title: "Directo conmigo",
