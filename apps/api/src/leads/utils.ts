@@ -1,4 +1,5 @@
 import {
+  MAX_SOURCES,
   type LeadIncome,
   type LeadSource,
   type LeadStatus,
@@ -76,7 +77,8 @@ export function foldIncome<Row extends IncomeColumns>(
 /**
  * Adds the incoming sources to the existing ones.
  *
- * @returns Existing sources first, then the incoming ones whose url isn't there yet (exact match).
+ * @returns Existing sources first, then the incoming ones whose url isn't there yet (exact
+ * match), cut at `MAX_SOURCES` so repeated runs can't grow the row without bound.
  */
 export function mergeSources(
   existing: LeadSource[],
@@ -84,18 +86,21 @@ export function mergeSources(
 ): LeadSource[] {
   const seen = new Set<string>();
 
-  return [...existing, ...incoming].filter(({ url }) => {
-    if (seen.has(url)) return false;
-    seen.add(url);
-    return true;
-  });
+  return [...existing, ...incoming]
+    .filter(({ url }) => {
+      if (seen.has(url)) return false;
+      seen.add(url);
+      return true;
+    })
+    .slice(0, MAX_SOURCES);
 }
 
 /**
  * Creates a lead, or refreshes the research of the one with the same Instagram handle.
  *
  * Fields the input omits keep their value and `null` clears them; sources are merged by url.
- * Status, notes and the client link are never written here.
+ * Status, notes and the client link are never written here. A deleted lead is left as it is and
+ * comes back with `deleted: true`.
  *
  * @param input - Validated here, so a handle like "@Acme.Shop" is normalized.
  */
@@ -107,6 +112,7 @@ export async function upsertLead(
   instagramHandle: string;
   status: LeadStatus;
   created: boolean;
+  deleted?: true;
 }> {
   const { income, sources, ...data } = upsertLeadInputSchema.parse(input);
   // Drizzle leaves undefined values out of an insert and of a SET, so omitted fields keep their value.
@@ -132,11 +138,19 @@ export async function upsertLead(
 
   return db.transaction(async (tx) => {
     const [existing] = await tx
-      .select({ sources: lead.sources })
+      .select({
+        ...returning,
+        sources: lead.sources,
+        deletedAt: lead.deletedAt,
+      })
       .from(lead)
       .where(eq(lead.instagramHandle, data.instagramHandle))
       .for("update");
     if (!existing) throw new Error("Lead vanished during upsert");
+    if (existing.deletedAt) {
+      const { id, instagramHandle, status } = existing;
+      return { id, instagramHandle, status, created: false, deleted: true };
+    }
 
     const [updated] = await tx
       .update(lead)

@@ -95,4 +95,28 @@ describe("buildAnalysisContent", () => {
 
     expect(JSON.stringify(content)).toContain("2,000–2,000 EUR one-time");
   });
+
+  it("skips sources that aren't http(s) links, and the heading when none is left", () => {
+    const content = buildAnalysisContent({
+      ...EMPTY,
+      sources: [
+        { label: "XSS", url: "javascript:alert(1)" },
+        { label: "Data", url: "data:text/html,hi" },
+        { label: "Broken", url: "not a url" },
+      ],
+    });
+    expect(headings(content)).toEqual(["Analysis"]);
+
+    const mixed = JSON.stringify(
+      buildAnalysisContent({
+        ...EMPTY,
+        sources: [
+          { label: "XSS", url: "javascript:alert(1)" },
+          { label: "OK", url: "http://ok.test" },
+        ],
+      }),
+    );
+    expect(mixed).toContain("http://ok.test");
+    expect(mixed).not.toContain("javascript:");
+  });
 });
