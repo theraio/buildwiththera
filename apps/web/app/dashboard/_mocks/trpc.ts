@@ -71,6 +71,7 @@ export const trpcMocks = {
   taskCommentList: vi.fn(),
   taskCommentCreate: vi.fn(),
   taskCommentDelete: vi.fn(),
+  leadList: vi.fn(),
   githubStats: vi.fn(),
   githubInstallationRepos: vi.fn(),
   githubLink: vi.fn(),
@@ -90,6 +91,7 @@ export function resetTrpcMocks() {
   trpcMocks.taskCommentList.mockReturnValue({ data: [], isPending: false });
   trpcMocks.accessList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.portalPages.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.leadList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.githubStats.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.githubInstallationRepos.mockReturnValue({
     data: undefined,
@@ -187,6 +189,9 @@ export const trpcModuleMock = {
           trpcMocks.taskCommentDelete(input),
         ),
       },
+    },
+    lead: {
+      list: { useQuery: (...args: unknown[]) => trpcMocks.leadList(...args) },
     },
     github: {
       stats: {
