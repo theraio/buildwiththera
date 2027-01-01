@@ -4,7 +4,6 @@ import { MessageSquareIcon } from "~/components/icons";
 import { ConditionalContainer } from "~/components/ui";
 import TaskPrioritySelect from "~/app/dashboard/_components/task-priority-select";
 import { TASK_LIST_GRID } from "~/app/dashboard/[slug]/tasks/_constants/task-list-columns";
-import { getTaskShortId } from "~/app/dashboard/_utils/task-id";
 import { cn } from "~/utils/cn";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
 import { FOCUS_RING } from "~/utils/focus-ring";
@@ -44,12 +43,6 @@ export default function TaskListRow({
           FOCUS_RING,
         )}
       >
-        <span
-          aria-hidden
-          className="mr-2 text-xs font-normal text-muted-foreground tabular-nums"
-        >
-          {getTaskShortId(task.id)}
-        </span>
         {task.title}
       </button>
       <TaskPrioritySelect task={task} className={COMPACT_SELECT} />

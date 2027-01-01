@@ -15,7 +15,7 @@ describe("useSelectedTask", () => {
   });
 
   it("opens the task a shared URL names", () => {
-    nav.search = "?view=list&task=abc";
+    nav.search = "?view=list&id=abc";
     const { result } = renderHook(() => useSelectedTask());
 
     expect(result.current[0]).toBe("abc");
@@ -27,7 +27,7 @@ describe("useSelectedTask", () => {
 
     act(() => result.current[1]("abc"));
     expect(result.current[0]).toBe("abc");
-    expect(window.location.search).toBe("?view=list&task=abc");
+    expect(window.location.search).toBe("?view=list&id=abc");
 
     act(() => result.current[1](undefined));
     expect(result.current[0]).toBeUndefined();

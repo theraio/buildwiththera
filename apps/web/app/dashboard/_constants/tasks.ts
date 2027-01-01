@@ -41,4 +41,4 @@ export const TASK_STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
 };
 
 /** The search param that holds the open task, so its URL can be shared. */
-export const TASK_QUERY_PARAM = "task";
+export const TASK_QUERY_PARAM = "id";
