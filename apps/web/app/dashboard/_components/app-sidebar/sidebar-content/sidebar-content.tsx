@@ -39,7 +39,10 @@ export default function SidebarContent({
         />
       </Link>
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
-        <DashboardNav />
+        {/* Inside a client workspace the sidebar is that client's only; the logo leads back out. */}
+        <ConditionalContainer conditional={!slug}>
+          <DashboardNav />
+        </ConditionalContainer>
         <ConditionalContainer conditional={Boolean(slug)}>
           <WorkspaceSidebar slug={slug ?? ""} />
         </ConditionalContainer>

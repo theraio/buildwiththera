@@ -101,6 +101,22 @@ describe("WorkspaceSidebar", () => {
     );
   });
 
+  it("switches to another client's workspace from the client card", async () => {
+    const user = userEvent.setup();
+    trpcMocks.clientList.mockReturnValue({
+      data: [
+        CLIENT,
+        { ...CLIENT, id: "client-2", name: "Globex", slug: "globex" },
+      ],
+    });
+    renderSidebar();
+
+    await user.click(screen.getByRole("combobox", { name: "Switch client" }));
+    await user.click(await screen.findByRole("option", { name: "Globex" }));
+
+    expect(nav.push).toHaveBeenCalledWith("/dashboard/globex");
+  });
+
   it("expands and collapses a page with children", async () => {
     const user = userEvent.setup();
     renderSidebar();
