@@ -54,6 +54,11 @@
       "types": "./dist/routes/index.d.ts",
       "default": "./dist/routes/index.js"
     },
+    "./services": {
+      "development": "./src/services/index.ts",
+      "types": "./dist/services/index.d.ts",
+      "default": "./dist/services/index.js"
+    },
     "./tasks": {
       "development": "./src/tasks/index.ts",
       "types": "./dist/tasks/index.d.ts",
