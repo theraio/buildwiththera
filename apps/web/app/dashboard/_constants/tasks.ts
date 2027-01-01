@@ -3,7 +3,6 @@ import {
   type TaskPriority,
   type TaskStatus,
 } from "@thera/contracts/tasks";
-import type { BadgeProps } from "~/components/ui";
 
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   backlog: "Backlog",
@@ -20,24 +19,17 @@ export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
   urgent: "Urgent",
 };
 
-// The label says the priority; the badge style only reinforces it.
-export const TASK_PRIORITY_BADGE_VARIANTS: Record<
-  TaskPriority,
-  NonNullable<BadgeProps["variant"]>
-> = {
-  low: "outline",
-  medium: "secondary",
-  high: "primary",
-  urgent: "destructive",
+// A marker beside the priority name, never the text colour (see TASK_STATUS_DOT_CLASSES).
+// The palette has no yellow: high takes the brand orange, urgent the magenta family.
+export const TASK_PRIORITY_DOT_CLASSES: Record<TaskPriority, string> = {
+  low: "bg-gray-400",
+  medium: "bg-blue-500",
+  high: "bg-warning-500",
+  urgent: "bg-error-500",
 };
 
-/** The priorities, highest first, as options for a priority menu. */
-export const TASK_PRIORITY_OPTIONS = [...TASK_PRIORITIES]
-  .reverse()
-  .map((priority) => ({
-    value: priority,
-    label: TASK_PRIORITY_LABELS[priority],
-  }));
+/** The priorities, highest first, the order priority menus list them in. */
+export const TASK_PRIORITIES_HIGH_FIRST = [...TASK_PRIORITIES].reverse();
 
 // A marker beside the status name, never the text colour: lime, orange and blue miss AA as text.
 export const TASK_STATUS_DOT_CLASSES: Record<TaskStatus, string> = {

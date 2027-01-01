@@ -42,7 +42,7 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [TASK_ERRORS.statusInvalid]: "Pick a column.",
   [TASK_ERRORS.priorityInvalid]: "Pick a priority.",
   [TASK_ERRORS.dueDateInvalid]: "Pick a valid due date.",
-  [TASK_ERRORS.labelsInvalid]: `Use up to ${MAX_LABELS} labels of up to ${MAX_LABEL_LENGTH} characters.`,
+  [TASK_ERRORS.labelsInvalid]: `Use up to ${MAX_LABELS} tags of up to ${MAX_LABEL_LENGTH} characters.`,
   [TASK_ERRORS.positionInvalid]: "That position isn't valid.",
   [TASK_ERRORS.notFound]: "That task doesn't exist. It may have been deleted.",
   [TASK_ERRORS.commentInvalid]: `Write a comment of up to ${MAX_COMMENT_LENGTH.toLocaleString("en-US")} characters.`,
