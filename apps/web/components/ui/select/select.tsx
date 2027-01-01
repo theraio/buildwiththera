@@ -27,6 +27,7 @@ function Select({
   className,
   contentClassName,
   "aria-invalid": ariaInvalid,
+  "aria-label": ariaLabel,
   "data-testid": dataTestId,
 }: SelectProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
@@ -65,6 +66,7 @@ function Select({
       <SelectCore.Trigger
         className={cn(selectTriggerVariants({ disabled }), className)}
         aria-invalid={ariaInvalid}
+        aria-label={ariaLabel}
         data-testid={dataTestId}
       >
         <SelectCore.Value placeholder={placeholder} />

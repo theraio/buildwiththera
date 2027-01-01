@@ -1,3 +1,4 @@
+import { MessageSquareIcon } from "~/components/icons";
 import { ConditionalContainer } from "~/components/ui";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
 import { cn } from "~/utils/cn";
@@ -56,6 +57,15 @@ export default function TaskCard({
           <ConditionalContainer conditional={Boolean(dueLabel)}>
             <span className="text-xs text-muted-foreground">
               Due {dueLabel}
+            </span>
+          </ConditionalContainer>
+          <ConditionalContainer conditional={task.commentCount > 0}>
+            <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+              <MessageSquareIcon className="size-3.5" />
+              {task.commentCount}
+              <span className="sr-only">
+                {task.commentCount === 1 ? " comment" : " comments"}
+              </span>
             </span>
           </ConditionalContainer>
         </div>
