@@ -20,7 +20,9 @@ export default async function WorkspaceLayout({
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <WorkspaceSidebar slug={slug} initialClient={client} />
-      <main className="min-w-0 flex-1 px-6 py-8">{children}</main>
+      <main id="main" className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8">
+        {children}
+      </main>
     </div>
   );
 }

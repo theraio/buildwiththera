@@ -78,7 +78,7 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
         onDragEnd={board.handleDragEnd}
         onDragCancel={board.handleDragCancel}
       >
-        <div className="flex items-start gap-4 overflow-x-auto pb-4">
+        <div className="relative flex items-start gap-4 overflow-x-auto pb-4">
           {TASK_STATUSES.map((status) => (
             <BoardColumn
               key={status}

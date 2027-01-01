@@ -18,6 +18,12 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
+      <a
+        href="#main"
+        className="fixed top-3 left-3 z-40 -translate-y-20 rounded-full bg-action px-4 py-2 text-sm font-semibold text-action-foreground outline-none focus-visible:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary"
+      >
+        Skip to content
+      </a>
       <DashboardTopBar
         userName={userSession.name}
         userEmail={userSession.email}

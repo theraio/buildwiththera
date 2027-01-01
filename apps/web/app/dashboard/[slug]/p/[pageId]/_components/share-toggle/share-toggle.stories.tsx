@@ -15,8 +15,8 @@ type Story = StoryObj<typeof meta>;
 export const NotShared: Story = {
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByRole("button", { name: "Shared" }),
-    ).toHaveAttribute("aria-pressed", "false");
+      within(canvasElement).getByRole("switch", { name: "Share with client" }),
+    ).toHaveAttribute("aria-checked", "false");
   },
 };
 
