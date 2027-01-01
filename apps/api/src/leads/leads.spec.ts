@@ -1,12 +1,22 @@
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { Database } from "../db/client.ts";
 import { client } from "../db/schemas/client.ts";
 import { lead } from "../db/schemas/lead.ts";
+import { page } from "../db/schemas/page.ts";
 import { createTestDatabase } from "../db/test-database.ts";
 import { appRouter } from "../trpc/root-router.ts";
 import { createCallerFactory } from "../trpc/trpc.ts";
 import type { Context } from "../trpc/types.ts";
+import { buildAnalysisContent } from "./analysis.ts";
 
 const OWNER = {
   id: crypto.randomUUID(),
@@ -197,6 +207,94 @@ describe("lead.update", () => {
   });
 });
 
+describe("lead.convert", () => {
+  const input = { name: "Acme Shop", contactEmail: "ana@acme.com" };
+
+  it("creates the client with its pages, fills the analysis page and marks the lead won", async () => {
+    const { id } = await createLead("acme", {
+      sells: "Shoes",
+      incomeMin: 1000,
+      incomeMax: 5000,
+      incomeCurrency: "USD",
+      incomePeriod: "monthly",
+      incomeReasoning: "Two shops",
+      sources: [{ label: "IG", url: "https://instagram.com/acme" }],
+    });
+
+    const result = await owner().lead.convert({ id, ...input });
+
+    const [created] = await db.select().from(client);
+    const pages = await db.select().from(page);
+    const analysis = pages.find((row) => row.id === result.pageId);
+    const lead_ = await owner().lead.get({ id });
+    expect(result.slug).toBe("acme-shop");
+    expect(pages).toHaveLength(4);
+    expect(analysis?.kind).toBe("analysis");
+    expect(analysis?.content).toEqual(buildAnalysisContent(lead_));
+    expect(lead_).toMatchObject({
+      status: "won",
+      clientId: created.id,
+      client: { slug: "acme-shop" },
+    });
+  });
+
+  it("answers CONFLICT the second time and creates nothing", async () => {
+    const { id } = await createLead("acme");
+    await owner().lead.convert({ id, ...input });
+
+    await expect(
+      owner().lead.convert({ id, ...input, name: "Other" }),
+    ).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: "leads.alreadyConverted",
+    });
+    expect(await db.select().from(client)).toHaveLength(1);
+  });
+
+  it("answers NOT_FOUND for an unknown or deleted lead", async () => {
+    const { id } = await createLead("gone", { deletedAt: new Date() });
+
+    for (const missing of [crypto.randomUUID(), id]) {
+      await expect(
+        owner().lead.convert({ id: missing, ...input }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND", message: "leads.notFound" });
+    }
+    expect(await db.select().from(client)).toHaveLength(0);
+  });
+
+  it("leaves no client, no pages and the lead unchanged when a step fails", async () => {
+    const { id } = await createLead("acme");
+    const transaction = db.transaction.bind(db);
+    vi.spyOn(db, "transaction").mockImplementationOnce((run) =>
+      transaction((tx) =>
+        run(
+          new Proxy(tx, {
+            get(target, key) {
+              if (key === "update") {
+                return (table: unknown) => {
+                  if (table === page) throw new Error("boom");
+                  return target.update(table as typeof lead);
+                };
+              }
+              const value = Reflect.get(target, key);
+              return typeof value === "function" ? value.bind(target) : value;
+            },
+          }),
+        ),
+      ),
+    );
+
+    await expect(owner().lead.convert({ id, ...input })).rejects.toThrow();
+
+    expect(await db.select().from(client)).toHaveLength(0);
+    expect(await db.select().from(page)).toHaveLength(0);
+    expect(await owner().lead.get({ id })).toMatchObject({
+      status: "new",
+      clientId: null,
+    });
+  });
+});
+
 describe("access", () => {
   it("rejects a non-owner with FORBIDDEN and a guest with UNAUTHORIZED", async () => {
     const { id } = await createLead("acme");
@@ -205,6 +303,8 @@ describe("access", () => {
       (caller: ReturnType<typeof callerFor>) => caller.lead.get({ id }),
       (caller: ReturnType<typeof callerFor>) =>
         caller.lead.update({ id, status: "won" }),
+      (caller: ReturnType<typeof callerFor>) =>
+        caller.lead.convert({ id, name: "Acme", contactEmail: "a@acme.com" }),
     ];
 
     for (const call of calls) {
