@@ -3,6 +3,7 @@ import { clientRouter } from "../clients/clients.ts";
 import { fileRouter } from "../files/files.ts";
 import { githubRouter } from "../github/github.ts";
 import { healthRouter } from "../health/health.ts";
+import { leadRouter } from "../leads/leads.ts";
 import { meRouter } from "../me/me.ts";
 import { pageRouter } from "../pages/pages.ts";
 import { portalRouter } from "../portal/portal.ts";
@@ -16,6 +17,7 @@ export const appRouter = router({
   file: fileRouter,
   github: githubRouter,
   health: healthRouter,
+  lead: leadRouter,
   me: meRouter,
   page: pageRouter,
   portal: portalRouter,

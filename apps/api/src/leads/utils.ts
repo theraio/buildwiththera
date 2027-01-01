@@ -20,6 +20,59 @@ function toIncomeColumns(income: LeadIncome | null) {
   };
 }
 
+type IncomeColumns = ReturnType<typeof toIncomeColumns>;
+
+/** The inverse of `toIncomeColumns`: the five columns are set together, so one null means none. */
+function toIncome(row: IncomeColumns): LeadIncome | null {
+  const {
+    incomeMin,
+    incomeMax,
+    incomeCurrency,
+    incomePeriod,
+    incomeReasoning,
+  } = row;
+  if (
+    incomeMin === null ||
+    incomeMax === null ||
+    incomeCurrency === null ||
+    incomePeriod === null ||
+    incomeReasoning === null
+  ) {
+    return null;
+  }
+  return {
+    min: incomeMin,
+    max: incomeMax,
+    currency: incomeCurrency,
+    period: incomePeriod,
+    reasoning: incomeReasoning,
+  };
+}
+
+/** Replaces a selected row's five income columns with the `income` object (or null). */
+export function foldIncome<Row extends IncomeColumns>(
+  row: Row,
+): Omit<Row, keyof IncomeColumns> & { income: LeadIncome | null } {
+  const {
+    incomeMin,
+    incomeMax,
+    incomeCurrency,
+    incomePeriod,
+    incomeReasoning,
+    ...rest
+  } = row;
+  return {
+    ...rest,
+    income: toIncome({
+      incomeMin,
+      incomeMax,
+      incomeCurrency,
+      incomePeriod,
+      incomeReasoning,
+    }),
+  };
+}
+
 /**
  * Adds the incoming sources to the existing ones.
  *
