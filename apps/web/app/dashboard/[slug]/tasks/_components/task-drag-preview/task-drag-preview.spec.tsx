@@ -5,14 +5,17 @@ import TaskDragPreview from "./task-drag-preview";
 
 describe("TaskDragPreview", () => {
   it("shows nothing without a dragged task", () => {
-    const { container } = render(<TaskDragPreview />);
+    const { container } = render(<TaskDragPreview view="board" />);
 
     expect(container).toBeEmptyDOMElement();
   });
 
   it("shows the dragged card, hidden from assistive tech", () => {
     const { container } = render(
-      <TaskDragPreview task={makeTask({ id: "t1", title: "Ship it" })} />,
+      <TaskDragPreview
+        task={makeTask({ id: "t1", title: "Ship it" })}
+        view="board"
+      />,
     );
 
     expect(screen.getByText("Ship it").closest("[aria-hidden]")).not.toBeNull();
