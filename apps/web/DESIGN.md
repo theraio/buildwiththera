@@ -299,6 +299,13 @@ Shadows are this codebase's extension. The brand's only "depth" effect is the **
 
 - `rounded-full px-2.5 py-0.5 text-xs font-medium`, `size-3` icons. Variants: `primary`, `secondary`, `destructive`, `outline` (`border-foreground/30`). Service badges: neutral badge with a `size-2 rounded-full` dot in the service color.
 
+### Task status and priority markers
+
+- Status and priority are shown as a `size-2` dot in a palette color beside the name, never as colored text (lime, orange and blue miss AA as text).
+- Status: Backlog `gray-400`, Todo `foreground`, In progress `blue-500`, Review `violet-500`, Done `success-500` (lime).
+- Priority: Low `gray-400`, Normal `blue-500`, High `warning-500` (orange), Urgent `error-500` (magenta). The palette has no yellow, so High takes the brand orange.
+- Both are picked from menus (`Select` / `Form.Select`); tags from `TagsSelect`.
+
 ### Other components (nav, data tables, etc.)
 
 - _Not yet defined — extend this section as each component is built (see `components/ui/<name>/` constants)._

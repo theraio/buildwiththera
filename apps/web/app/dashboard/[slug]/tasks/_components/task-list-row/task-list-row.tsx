@@ -1,16 +1,12 @@
 "use client";
 
-import type { TaskPriority } from "@thera/contracts/tasks";
 import { MessageSquareIcon } from "~/components/icons";
-import { ConditionalContainer, Select } from "~/components/ui";
-import { TASK_PRIORITY_OPTIONS } from "~/app/dashboard/_constants/tasks";
+import { ConditionalContainer } from "~/components/ui";
+import TaskPrioritySelect from "~/app/dashboard/_components/task-priority-select";
 import { TASK_LIST_GRID } from "~/app/dashboard/[slug]/tasks/_constants/task-list-columns";
-import { useToast } from "~/hooks/use-toast";
 import { cn } from "~/utils/cn";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
-import { getErrorMessage } from "~/utils/error-message";
 import { FOCUS_RING } from "~/utils/focus-ring";
-import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import type { TaskListRowProps } from "./types";
 
 const COMPACT_SELECT =
@@ -23,17 +19,7 @@ export default function TaskListRow({
   onOpen,
   state = "idle",
 }: TaskListRowProps) {
-  const toast = useToast();
-  const invalidate = useInvalidate();
-  const updateTask = trpc.task.update.useMutation({
-    onSuccess: () => invalidate(trpc.task.list),
-    onError: (error) => toast.error(getErrorMessage(error.message)),
-  });
   const isPlaceholder = state === "placeholder";
-
-  function handlePriorityChange(priority: string) {
-    updateTask.mutate({ id: task.id, priority: priority as TaskPriority });
-  }
 
   return (
     <div
@@ -59,15 +45,8 @@ export default function TaskListRow({
       >
         {task.title}
       </button>
-      <Select
-        aria-label={`Priority of ${task.title}`}
-        value={task.priority}
-        options={TASK_PRIORITY_OPTIONS}
-        onValueChange={handlePriorityChange}
-        disabled={updateTask.isPending || state !== "idle"}
-        className={COMPACT_SELECT}
-      />
-      <ul aria-label="Labels" className="flex min-w-0 gap-1 overflow-hidden">
+      <TaskPrioritySelect task={task} className={COMPACT_SELECT} />
+      <ul aria-label="Tags" className="flex min-w-0 gap-1 overflow-hidden">
         {task.labels.map((label) => (
           <li
             key={label}

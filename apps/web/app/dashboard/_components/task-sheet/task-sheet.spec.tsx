@@ -100,20 +100,15 @@ describe("TaskSheet", () => {
     expect(
       within(sheet).getByRole("textbox", { name: "Task description" }),
     ).toHaveTextContent("1 blocks");
-    expect(within(sheet).getByRole("radiogroup", { name: "Priority" })).toBe(
-      within(sheet)
-        .getByRole("radio", { name: "High" })
-        .closest("[role=radiogroup]"),
-    );
-    expect(within(sheet).getByRole("radio", { name: "High" })).toBeChecked();
+    expect(
+      within(sheet).getByRole("combobox", { name: "Priority" }),
+    ).toHaveTextContent("High");
     const due = within(sheet).getByRole("combobox", { name: "Due date" });
     expect(due).toHaveTextContent("June 10th, 2026");
     expect(due).toHaveAccessibleDescription("June 10th, 2026");
     expect(
-      within(
-        within(sheet).getByRole("list", { name: "Current labels" }),
-      ).getAllByRole("listitem"),
-    ).toHaveLength(2);
+      within(sheet).getByRole("combobox", { name: "Tags" }),
+    ).toHaveTextContent("docsweb");
   });
 
   it("fetches the description fresh when it opens, with a placeholder meanwhile", () => {
@@ -190,23 +185,39 @@ describe("TaskSheet", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("saves the description, priority and due date, and clears the due date", async () => {
+  it("saves the description and the due date, and clears the due date", async () => {
     vi.useFakeTimers();
     renderSheet();
 
     fireEvent.click(screen.getByRole("button", { name: "type" }));
-    fireEvent.click(screen.getByRole("radio", { name: "Low" }));
+    await wait(1000);
+    expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith({
+      id: "task-1",
+      description: [{ id: "new" }],
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
     // The form validates the edit before it schedules it.
     await wait(100);
     await wait(1000);
     expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
-      saved({ description: [{ id: "new" }], priority: "low" }),
+      saved({ dueDate: null }),
     );
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
-    await wait(1000);
-    expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
-      saved({ priority: "low", dueDate: null }),
+  it("saves a priority picked from its menu", async () => {
+    const user = userEvent.setup();
+    renderSheet();
+
+    await user.click(screen.getByRole("combobox", { name: "Priority" }));
+    await user.click(screen.getByRole("option", { name: "Urgent" }));
+
+    await waitFor(
+      () =>
+        expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
+          saved({ priority: "urgent" }),
+        ),
+      { timeout: 2500 },
     );
   });
 
@@ -228,56 +239,41 @@ describe("TaskSheet", () => {
     );
   });
 
-  it("adds labels with Enter or a comma and removes them, announcing each", async () => {
+  it("suggests the client's tags, creates new ones and unchecks one", async () => {
+    trpcMocks.taskList.mockReturnValue({
+      data: [makeTask({ id: "other", labels: ["design"] })],
+    });
     const user = userEvent.setup();
     renderSheet();
-    const input = screen.getByRole("textbox", { name: "Labels" });
 
-    await user.type(input, "api{Enter}");
-    await user.type(input, "ui, ");
-    expect(screen.getByText("Added ui")).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: "Tags" }));
     expect(
-      screen
-        .getAllByRole("button", { name: /^Remove label/ })
-        .map((button) => button.getAttribute("aria-label")),
-    ).toEqual([
-      "Remove label docs",
-      "Remove label web",
-      "Remove label api",
-      "Remove label ui",
-    ]);
+      screen.getAllByRole("option").map((option) => option.textContent),
+    ).toEqual(["design", "docs", "web"]);
+    await user.click(screen.getByRole("option", { name: "web" }));
+    await user.type(screen.getByPlaceholderText("Search or create…"), "api");
+    await user.click(screen.getByRole("option", { name: "Create tag “api”" }));
 
-    await user.click(screen.getByRole("button", { name: "Remove label web" }));
-
-    expect(screen.getByText("Removed web")).toBeInTheDocument();
-    expect(input).toHaveFocus();
     await waitFor(
       () =>
         expect(trpcMocks.taskUpdate).toHaveBeenLastCalledWith(
-          saved({ labels: ["docs", "api", "ui"] }),
+          saved({ labels: ["docs", "api"] }),
         ),
       { timeout: 2500 },
     );
   });
 
-  it("refuses an 11th label, saying so, and keeps the task saved", async () => {
+  it("offers no new tag past 10", async () => {
     const user = userEvent.setup();
     const labels = Array.from({ length: 10 }, (_, i) => `l${i}`);
     renderSheet({ ...TASK, labels });
-    const input = screen.getByRole("textbox", { name: "Labels" });
 
-    await user.type(input, "extra{Enter}");
+    await user.click(screen.getByRole("combobox", { name: "Tags" }));
+    await user.type(screen.getByPlaceholderText("Search or create…"), "extra");
 
-    expect(within(screen.getByRole("dialog")).getAllByRole("status")).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ textContent: "Up to 10 labels" }),
-      ]),
-    );
     expect(
-      screen.queryByRole("button", { name: "Remove label extra" }),
+      screen.queryByRole("option", { name: /Create tag/ }),
     ).not.toBeInTheDocument();
-    expect(input).not.toHaveAttribute("aria-invalid");
-    expect(screen.queryByText("Changes not saved")).not.toBeInTheDocument();
   });
 
   it("offers a retry when a save fails", async () => {
@@ -285,7 +281,7 @@ describe("TaskSheet", () => {
     renderSheet();
     trpcMocks.taskUpdate.mockRejectedValueOnce(trpcError("common.internal"));
 
-    fireEvent.click(screen.getByRole("radio", { name: "Low" }));
+    fireEvent.click(screen.getByRole("button", { name: "type" }));
     await wait(1000);
 
     expect(screen.getByRole("alert")).toHaveTextContent(

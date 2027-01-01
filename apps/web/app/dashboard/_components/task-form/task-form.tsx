@@ -16,13 +16,15 @@ import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import DeleteTaskDialog from "~/app/dashboard/_components/delete-task-dialog";
 import TaskComments from "~/app/dashboard/_components/task-comments";
+import { TASK_PRIORITIES_HIGH_FIRST } from "~/app/dashboard/_constants/tasks";
+import TaskPriorityLabel from "~/app/dashboard/_components/task-priority-label";
 import TaskIdButton from "~/app/dashboard/_components/task-id-button";
 import TaskShare from "~/app/dashboard/_components/task-share";
 import TaskStatusSelect from "~/app/dashboard/_components/task-status-select";
 import SaveStatus from "~/app/dashboard/_components/save-status";
 import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
 import { getErrorMessage } from "~/utils/error-message";
-import { PRIORITY_ITEMS, PROPERTY_ROW, QUIET_CONTROL } from "./constants";
+import { PROPERTY_ROW, QUIET_CONTROL } from "./constants";
 import type { TaskFormProps, TaskPatch } from "./types";
 
 export default function TaskForm({ task, onDeleted }: TaskFormProps) {
@@ -55,6 +57,17 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
     },
   );
   const updateTask = trpc.task.update.useMutation();
+  // The client's board is usually cached already; its tags are what the picker suggests.
+  const { data: clientTasks } = trpc.task.list.useQuery({
+    clientId: task.clientId,
+  });
+  const clientTags = [
+    ...new Set((clientTasks ?? []).flatMap((clientTask) => clientTask.labels)),
+  ];
+  const priorityOptions = TASK_PRIORITIES_HIGH_FIRST.map((priority) => ({
+    value: priority,
+    label: <TaskPriorityLabel priority={priority} />,
+  }));
   const { status, schedule, flush } = useAutosave<TaskPatch>({
     invalid,
     save: async (patch) => {
@@ -171,13 +184,12 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
                 <span aria-hidden>Status</span>
                 <TaskStatusSelect task={task} className={QUIET_CONTROL} />
               </div>
-              <Form.RadioGroup
+              <Form.Select
                 name="priority"
                 label="Priority"
-                orientation="horizontal"
-                items={PRIORITY_ITEMS}
-                fieldClassName={`${PROPERTY_ROW} min-h-11 pl-0`}
-                className="px-2"
+                options={priorityOptions}
+                fieldClassName={PROPERTY_ROW}
+                className={QUIET_CONTROL}
               />
               <Form.DatePicker
                 name="dueDate"
@@ -186,15 +198,14 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
                 fieldClassName={PROPERTY_ROW}
                 className={QUIET_CONTROL}
               />
-              <Form.ChipsInput
+              <Form.TagsSelect
                 name="labels"
-                label="Labels"
-                placeholder="Add a label"
-                itemName="label"
+                label="Tags"
+                options={clientTags}
                 max={MAX_LABELS}
                 maxLength={MAX_LABEL_LENGTH}
                 fieldClassName={`${PROPERTY_ROW} items-start [&>label]:pt-2.5`}
-                className="border-transparent px-2 hover:border-input"
+                className="min-h-9 w-fit min-w-40 border-transparent px-2 py-1.5 hover:border-input"
               />
             </div>
           </Form>

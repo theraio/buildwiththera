@@ -70,7 +70,7 @@ export default function TaskCard({
           </ConditionalContainer>
         </div>
         <ConditionalContainer conditional={task.labels.length > 0}>
-          <ul aria-label="Labels" className="flex flex-wrap gap-1">
+          <ul aria-label="Tags" className="flex flex-wrap gap-1">
             {task.labels.map((label) => (
               <li
                 key={label}
