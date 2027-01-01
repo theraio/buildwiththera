@@ -1,6 +1,6 @@
-import { GITHUB_ERRORS } from "@thera/contracts/github";
-import { z } from "zod";
+export const PRIVATE_SUFFIX = " · private";
 
-export const LINK_REPO_SCHEMA = z.object({
-  repo: z.string().min(1, GITHUB_ERRORS.repoMissing),
-});
+export const LINKED_SUFFIX = " · linked";
+
+export const LINK_DESCRIPTION =
+  "Pick a repository the GitHub App can see. Its statistics appear on this page.";

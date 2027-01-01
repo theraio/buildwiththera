@@ -25,6 +25,7 @@ export type { DialogProps } from "./dialog";
 export { Form } from "./form";
 export type {
   FormChipsInputProps,
+  FormComboboxProps,
   FormDatePickerProps,
   FormFieldProps,
   FormInputProps,

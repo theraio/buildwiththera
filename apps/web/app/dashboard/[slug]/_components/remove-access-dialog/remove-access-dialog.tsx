@@ -8,6 +8,7 @@ import { getErrorMessage } from "~/utils/error-message";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { REMOVE_ACCESS_SCHEMA } from "./constants";
 import type { RemoveAccessDialogProps } from "./types";
+import { getRemoveAccessDescription } from "./utils";
 
 export default function RemoveAccessDialog({
   access,
@@ -28,10 +29,7 @@ export default function RemoveAccessDialog({
       removedRef.current = true;
       onClose();
     },
-    onError: (error) => {
-      form.setError("root", { message: error.message });
-      cancelRef.current?.focus();
-    },
+    onError: (error) => form.setError("root", { message: error.message }),
   });
 
   function handleOpenChange(next: boolean) {
@@ -69,11 +67,7 @@ export default function RemoveAccessDialog({
       onOpenAutoFocus={handleOpenAutoFocus}
       onCloseAutoFocus={handleCloseAutoFocus}
       title="Remove access"
-      description={
-        access
-          ? `${access.email} will be signed out and won't be able to open this client's portal. This can't be undone, but you can add the email again.`
-          : undefined
-      }
+      description={getRemoveAccessDescription(access)}
     >
       <Form
         form={form}
@@ -94,7 +88,7 @@ export default function RemoveAccessDialog({
           <Button
             type="submit"
             variant="destructive"
-            aria-disabled={removeAccess.isPending}
+            aria-disabled={removeAccess.isPending || undefined}
             className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
           >
             Remove access

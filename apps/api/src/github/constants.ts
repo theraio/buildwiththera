@@ -26,5 +26,12 @@ export const MAX_PAGES = 10;
 /** Longest a single GitHub request may take. */
 export const REQUEST_TIMEOUT_MS = 15_000;
 
+export const MS_PER_SECOND = 1000;
 export const MS_PER_HOUR = 60 * 60 * 1000;
 export const MS_PER_DAY = 24 * MS_PER_HOUR;
+
+export const DAYS_PER_WEEK = 7;
+
+/** A GitHub App private key in PEM form: a BEGIN and END line around the body. */
+export const PEM_PRIVATE_KEY =
+  /^-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]+-----END [A-Z ]*PRIVATE KEY-----$/;

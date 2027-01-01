@@ -293,7 +293,11 @@ describe("GithubPanel", () => {
       await waitFor(() =>
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
       );
-      expect(screen.getByRole("status")).toHaveTextContent("Linked acme/api.");
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent(
+          "Linked acme/api.",
+        ),
+      );
       // Focus goes back to the button that opened the dialog, not to the page.
       await waitFor(() =>
         expect(
@@ -465,6 +469,57 @@ describe("GithubPanel", () => {
         "That repository link doesn't exist.",
       );
       expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Unlink repository" }),
+      ).toHaveFocus();
+    });
+
+    it("still announces and focuses the heading when closed while it unlinks", async () => {
+      let finish: (value: { id: string }) => void = () => undefined;
+      trpcMocks.githubUnlink.mockReturnValue(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      );
+      showStats(STATS_MOCK);
+      const user = userEvent.setup();
+      render(<GithubPanel clientId="c1" />);
+
+      await user.click(screen.getByRole("button", { name: "Unlink acme/web" }));
+      await user.click(
+        screen.getByRole("button", { name: "Unlink repository" }),
+      );
+      await user.click(screen.getByRole("button", { name: "Cancel" }));
+      await waitFor(() =>
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+      );
+
+      finish({ id: "r1" });
+
+      await waitFor(() =>
+        expect(screen.getByRole("status")).toHaveTextContent(
+          "Unlinked acme/web.",
+        ),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Repositories" }),
+      ).toHaveFocus();
+    });
+
+    it("keeps the confirm button focusable while it unlinks, and asks once", async () => {
+      trpcMocks.githubUnlink.mockReturnValue(new Promise(() => {}));
+      showStats(STATS_MOCK);
+      const user = userEvent.setup();
+      render(<GithubPanel clientId="c1" />);
+
+      await user.click(screen.getByRole("button", { name: "Unlink acme/web" }));
+      const confirm = screen.getByRole("button", { name: "Unlink repository" });
+      await user.click(confirm);
+      await user.click(confirm);
+
+      expect(confirm).toHaveAttribute("aria-disabled", "true");
+      expect(confirm).not.toBeDisabled();
+      expect(trpcMocks.githubUnlink).toHaveBeenCalledTimes(1);
     });
   });
 });

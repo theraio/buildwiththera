@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { ConditionalContainer } from "~/components/ui/conditional-container";
 import Dialog from "./dialog";
 
 describe("Dialog", () => {
@@ -120,7 +121,7 @@ describe("Dialog", () => {
 
   it("opens on a combobox when it is the first control", () => {
     render(
-      <Dialog open onOpenChange={() => {}} title="Pick">
+      <Dialog open onOpenChange={vi.fn()} title="Pick">
         <button role="combobox" aria-expanded="false" aria-controls="list">
           Select
         </button>
@@ -131,7 +132,6 @@ describe("Dialog", () => {
   });
 
   describe("when it closes", () => {
-    // Opens from state, like the dashboard's dialogs: there is no Radix Trigger.
     function Opener({
       onCloseAutoFocus,
     }: {
@@ -139,10 +139,26 @@ describe("Dialog", () => {
     }) {
       const [open, setOpen] = useState(false);
       const [showOpener, setShowOpener] = useState(true);
+
+      function handleOpen() {
+        setOpen(true);
+      }
+
+      function handleRemoveOpener() {
+        setShowOpener(false);
+      }
+
+      function handleRemoveAndClose() {
+        setShowOpener(false);
+        setOpen(false);
+      }
+
       return (
         <>
-          {showOpener && <button onClick={() => setOpen(true)}>Open it</button>}
-          <button onClick={() => setShowOpener(false)}>Remove opener</button>
+          <ConditionalContainer conditional={showOpener}>
+            <button onClick={handleOpen}>Open it</button>
+          </ConditionalContainer>
+          <button onClick={handleRemoveOpener}>Remove opener</button>
           <button>Elsewhere</button>
           <Dialog
             open={open}
@@ -150,17 +166,15 @@ describe("Dialog", () => {
             title="Feedback"
             onCloseAutoFocus={onCloseAutoFocus}
           >
-            <button
-              onClick={() => {
-                setShowOpener(false);
-                setOpen(false);
-              }}
-            >
-              Remove and close
-            </button>
+            <button onClick={handleRemoveAndClose}>Remove and close</button>
           </Dialog>
         </>
       );
+    }
+
+    function focusElsewhere(event: Event) {
+      event.preventDefault();
+      screen.getByRole("button", { name: "Elsewhere" }).focus();
     }
 
     it("gives focus back to the element that had it when it opened", async () => {
@@ -177,14 +191,7 @@ describe("Dialog", () => {
 
     it("lets the caller's preventDefault win over restoring the opener", async () => {
       const user = userEvent.setup();
-      render(
-        <Opener
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            screen.getByRole("button", { name: "Elsewhere" }).focus();
-          }}
-        />,
-      );
+      render(<Opener onCloseAutoFocus={focusElsewhere} />);
 
       await user.click(screen.getByRole("button", { name: "Open it" }));
       await user.keyboard("{Escape}");

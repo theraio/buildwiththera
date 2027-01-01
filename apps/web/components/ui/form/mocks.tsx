@@ -185,3 +185,39 @@ export function RequiredDueForm() {
     </Form>
   );
 }
+
+export const REPO_ITEMS = [
+  { value: "acme/web", label: "acme/web" },
+  { value: "acme/api", label: "acme/api" },
+];
+
+export const REPO_SCHEMA = z.object({
+  repo: z.string().min(1, "repo.required"),
+});
+
+interface RepoFormProps {
+  onSubmit?: (values: z.output<typeof REPO_SCHEMA>) => void;
+}
+
+/** A form whose only field is a combobox with nothing picked, so it fails until one is. */
+export function RepoForm({ onSubmit }: RepoFormProps) {
+  const form = useForm({ schema: REPO_SCHEMA, defaultValues: { repo: "" } });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={(values) => onSubmit?.(values)}
+      getErrorMessage={() => "Pick a repository."}
+      className="flex w-80 flex-col gap-4"
+    >
+      <Form.Combobox
+        name="repo"
+        label="Repository"
+        options={REPO_ITEMS}
+        placeholder="Select a repository"
+        description="Only repositories the app can see."
+      />
+      <button type="submit">Save</button>
+    </Form>
+  );
+}

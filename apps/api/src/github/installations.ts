@@ -29,7 +29,6 @@ export function listInstallationRepos(
     expiresAt: Date.now() + INSTALLATION_REPOS_CACHE_TTL_MS,
   };
   cache.set(github, entry);
-  // A failure isn't kept.
   entry.promise.catch(() => {
     if (cache.get(github) === entry) cache.delete(github);
   });

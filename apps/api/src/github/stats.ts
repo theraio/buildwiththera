@@ -24,7 +24,6 @@ import {
   roundHours,
 } from "./utils.ts";
 
-// A shared promise per repo, so concurrent calls make one round of requests.
 type CacheEntry = { promise: Promise<RepoData>; expiresAt: number };
 
 // shortcut: in-memory cache, move to a table if we scale out
@@ -119,7 +118,6 @@ async function fetchRepoData(
   now: Date,
 ): Promise<RepoData> {
   const since = new Date(now.getTime() - PULL_REQUEST_WINDOW_DAYS * MS_PER_DAY);
-  // Each request on its own: one failing leaves only its metrics unavailable.
   const results = await Promise.allSettled([
     github
       .request(repo.installationId, "GET /repos/{owner}/{repo}", {
@@ -134,7 +132,6 @@ async function fetchRepoData(
   ]);
   const [pushedAt, weeks, pulls, issuesOpen, issuesClosed] = results;
   const failures = results.filter((result) => result.status === "rejected");
-  // Nothing answered (the repo is gone, the App was uninstalled, rate limited): a repo error.
   if (failures.length === results.length) throw failures[0].reason;
 
   const pullStats =
@@ -188,7 +185,6 @@ export function getRepoData(
 
   const entry: CacheEntry = {
     promise: fetchRepoData(github, repo, now),
-    // Until it settles, so others wait for it.
     expiresAt: Number.POSITIVE_INFINITY,
   };
   cache.set(key, entry);

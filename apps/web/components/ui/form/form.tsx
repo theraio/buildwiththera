@@ -6,6 +6,7 @@ import { createNamespaceComponent } from "~/utils/create-namespace-component";
 import { DEFAULT_GET_ERROR_MESSAGE } from "./constants";
 import { FormContext } from "./context";
 import FormChipsInput from "./form-chips-input";
+import FormCombobox from "./form-combobox";
 import FormDatePicker from "./form-date-picker";
 import FormError from "./form-error";
 import FormField from "./form-field";
@@ -93,6 +94,7 @@ export default createNamespaceComponent(Form, {
   Input: FormInput,
   DatePicker: FormDatePicker,
   ChipsInput: FormChipsInput,
+  Combobox: FormCombobox,
   RadioGroup: FormRadioGroup,
   Error: FormError,
 });

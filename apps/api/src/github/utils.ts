@@ -5,9 +5,19 @@ import {
   type CommitWeek,
   type GithubMetrics,
 } from "@thera/contracts/github";
-import { MS_PER_DAY, MS_PER_HOUR } from "./constants.ts";
+import {
+  DAYS_PER_WEEK,
+  MS_PER_DAY,
+  MS_PER_HOUR,
+  MS_PER_SECOND,
+} from "./constants.ts";
 import { commitActivitySchema } from "./schemas.ts";
-import type { RepoData } from "./types.ts";
+import type {
+  GitHubRequestError,
+  PullRequestStats,
+  PullRequestTimes,
+  RepoData,
+} from "./types.ts";
 
 /**
  * The Sunday 00:00 UTC that starts a date's week, GitHub's week for the commit activity.
@@ -34,14 +44,15 @@ export function getCommitWeeks(data: unknown, now: Date): CommitWeek[] {
   const parsed = commitActivitySchema.safeParse(data);
   const totals = new Map(
     (parsed.success ? parsed.data : []).map((entry) => [
-      entry.week * 1000,
+      entry.week * MS_PER_SECOND,
       entry.total,
     ]),
   );
   const current = getWeekStart(now).getTime();
 
   return Array.from({ length: COMMIT_WEEKS }, (_, index) => {
-    const start = current - (COMMIT_WEEKS - 1 - index) * 7 * MS_PER_DAY;
+    const start =
+      current - (COMMIT_WEEKS - 1 - index) * DAYS_PER_WEEK * MS_PER_DAY;
     return {
       weekStart: new Date(start).toISOString().slice(0, 10),
       commits: totals.get(start) ?? 0,
@@ -73,9 +84,9 @@ export function getMedian(values: number[]): number | null {
  * @returns How many were opened and merged in the window, and the hours each merged one took.
  */
 export function getPullRequestStats(
-  pulls: { created_at: string; merged_at: string | null }[],
+  pulls: PullRequestTimes[],
   since: Date,
-): { opened: number; merged: number; mergeHours: number[] } {
+): PullRequestStats {
   const start = since.getTime();
   const mergeHours = pulls.flatMap((pull) =>
     pull.merged_at && Date.parse(pull.merged_at) >= start
@@ -194,10 +205,7 @@ export async function mapWithLimit<T, R>(
  *   `github.rateLimited` for a rate limit, `github.requestFailed` for anything else.
  */
 export function getErrorKey(error: unknown): string {
-  const { status, response } = (error ?? {}) as {
-    status?: unknown;
-    response?: { headers?: Record<string, unknown> };
-  };
+  const { status, response } = (error ?? {}) as GitHubRequestError;
   if (
     status === 429 ||
     (status === 403 && response?.headers?.["x-ratelimit-remaining"] === "0")

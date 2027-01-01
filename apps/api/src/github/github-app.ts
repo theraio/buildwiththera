@@ -3,8 +3,6 @@ import { Octokit } from "@octokit/core";
 import { REQUEST_TIMEOUT_MS } from "./constants.ts";
 import type { GitHub, GitHubConfig } from "./types.ts";
 
-// Every request, the ones that mint installation tokens included, gives up after the timeout: all of
-// them go through the class' `fetch`, and installation clients are built from the same class.
 const TimeoutOctokit = Octokit.defaults({
   request: {
     fetch: (url: string | URL | Request, init?: RequestInit) =>

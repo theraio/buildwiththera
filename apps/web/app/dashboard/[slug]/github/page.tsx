@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import FocusOnArrival from "~/app/dashboard/_components/focus-on-arrival";
+import { getClient } from "~/app/dashboard/[slug]/_services/get-client";
+import { cn } from "~/utils/cn";
 import { FOCUS_RING } from "~/utils/focus-ring";
-import FocusOnArrival from "../../_components/focus-on-arrival";
-import { getClient } from "../_services/get-client";
 import GithubPanel from "./_components/github-panel";
 
 export async function generateMetadata({
@@ -23,7 +24,7 @@ export default async function GithubPage({
     <div className="flex flex-col gap-6">
       <h1
         tabIndex={-1}
-        className={`text-lg font-semibold text-foreground ${FOCUS_RING}`}
+        className={cn("text-lg font-semibold text-foreground", FOCUS_RING)}
       >
         GitHub
       </h1>

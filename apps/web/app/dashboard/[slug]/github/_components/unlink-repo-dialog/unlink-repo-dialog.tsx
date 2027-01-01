@@ -1,66 +1,108 @@
 "use client";
 
 import { useRef } from "react";
-import { Button, Dialog } from "~/components/ui";
-import { PENDING_BUTTON } from "~/app/dashboard/_constants/pending-button";
+import { getRepoFullName } from "~/app/dashboard/[slug]/github/_utils/get-repo-full-name";
+import { Button, Dialog, Form } from "~/components/ui";
+import { useForm } from "~/hooks/use-form";
+import { getErrorMessage } from "~/utils/error-message";
+import { trpc, useInvalidate } from "~/widgets/trpc/client";
+import { UNLINK_REPO_SCHEMA } from "./constants";
 import type { UnlinkRepoDialogProps } from "./types";
+import { getUnlinkDescription } from "./utils";
 
 export default function UnlinkRepoDialog({
   repo,
-  onOpenChange,
-  onCloseAutoFocus,
-  pending,
-  error,
-  onConfirm,
+  onClose,
+  onUnlinked,
 }: UnlinkRepoDialogProps) {
+  const invalidate = useInvalidate();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const fullNameRef = useRef("");
+  const closedRef = useRef(false);
+  const unlinkedRef = useRef<string>(null);
+  const form = useForm({ schema: UNLINK_REPO_SCHEMA, defaultValues: {} });
+
+  const unlink = trpc.github.unlink.useMutation({
+    onSuccess: async () => {
+      const fullName = fullNameRef.current;
+      const wasClosed = closedRef.current;
+      await invalidate(trpc.github.stats);
+      if (wasClosed) {
+        onUnlinked(fullName);
+        return;
+      }
+      unlinkedRef.current = fullName;
+      onClose();
+    },
+    onError: (error) => form.setError("root", { message: error.message }),
+  });
+
+  function handleOpenChange(next: boolean) {
+    if (next) return;
+    closedRef.current = true;
+    form.reset();
+    onClose();
+  }
+
+  function handleCancel() {
+    handleOpenChange(false);
+  }
+
+  function handleOpenAutoFocus(event: Event) {
+    event.preventDefault();
+    cancelRef.current?.focus();
+  }
+
+  function handleCloseAutoFocus(event: Event) {
+    const fullName = unlinkedRef.current;
+    if (!fullName) return;
+    unlinkedRef.current = null;
+    event.preventDefault();
+    onUnlinked(fullName);
+  }
+
+  function handleSubmit() {
+    if (!repo || unlink.isPending) return;
+    fullNameRef.current = getRepoFullName(repo);
+    closedRef.current = false;
+    unlink.mutate({ id: repo.id });
+  }
 
   return (
     <Dialog
-      open={Boolean(repo)}
-      onOpenChange={onOpenChange}
+      open={repo !== null}
+      onOpenChange={handleOpenChange}
+      onOpenAutoFocus={handleOpenAutoFocus}
+      onCloseAutoFocus={handleCloseAutoFocus}
       title="Unlink repository"
-      onCloseAutoFocus={onCloseAutoFocus}
-      // The safe choice has focus when the dialog opens, not the close button.
-      onOpenAutoFocus={(event) => {
-        event.preventDefault();
-        cancelRef.current?.focus();
-      }}
-      description={
-        repo
-          ? `This stops showing ${repo.owner}/${repo.name} for this client. The repository on GitHub isn't touched.`
-          : undefined
-      }
+      description={getUnlinkDescription(repo)}
     >
-      <div className="flex flex-col gap-4">
-        {error && (
-          <p role="alert" className="text-sm text-foreground">
-            {error}
-          </p>
-        )}
+      <Form
+        form={form}
+        onSubmit={handleSubmit}
+        getErrorMessage={getErrorMessage}
+        className="flex flex-col gap-4"
+      >
+        <Form.Error />
         <div className="flex justify-end gap-2">
           <Button
             ref={cancelRef}
             type="button"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={handleCancel}
           >
             Cancel
           </Button>
           <Button
-            type="button"
+            type="submit"
             variant="destructive"
-            // aria-disabled, not disabled, so focus stays on the button while it saves.
-            aria-disabled={pending || undefined}
-            className={PENDING_BUTTON}
-            onClick={() => {
-              if (!pending) onConfirm();
-            }}
+            aria-disabled={unlink.isPending || undefined}
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
           >
             Unlink repository
           </Button>
         </div>
-      </div>
+      </Form>
     </Dialog>
   );
 }

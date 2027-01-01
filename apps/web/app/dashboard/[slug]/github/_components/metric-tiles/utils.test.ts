@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMergeTime } from "./format-merge-time";
+import { formatMergeTime } from "./utils";
 
 describe("formatMergeTime", () => {
   it("shows hours up to two days and days after, spelled out for screen readers", () => {

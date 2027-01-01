@@ -36,3 +36,10 @@ export const MAX_GITHUB_OWNER_LENGTH = 39;
 
 /** Longest GitHub repository name. */
 export const MAX_GITHUB_REPO_NAME_LENGTH = 100;
+
+/** What a GitHub user or organization login looks like: letters, digits and inner hyphens. */
+export const GITHUB_OWNER_PATTERN =
+  /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
+
+/** What a GitHub repository name may hold. */
+export const GITHUB_REPO_NAME_PATTERN = /^[A-Za-z0-9._-]+$/;

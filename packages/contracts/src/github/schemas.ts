@@ -2,6 +2,8 @@ import { z } from "zod";
 import {
   GITHUB_ERRORS,
   GITHUB_METRIC_GROUPS,
+  GITHUB_OWNER_PATTERN,
+  GITHUB_REPO_NAME_PATTERN,
   GITHUB_REPO_STATUSES,
   MAX_GITHUB_OWNER_LENGTH,
   MAX_GITHUB_REPO_NAME_LENGTH,
@@ -9,15 +11,12 @@ import {
 
 const ownerSchema = z
   .string({ error: GITHUB_ERRORS.ownerInvalid })
-  .regex(
-    /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/,
-    GITHUB_ERRORS.ownerInvalid,
-  )
+  .regex(GITHUB_OWNER_PATTERN, GITHUB_ERRORS.ownerInvalid)
   .max(MAX_GITHUB_OWNER_LENGTH, GITHUB_ERRORS.ownerInvalid);
 
 const repoNameSchema = z
   .string({ error: GITHUB_ERRORS.nameInvalid })
-  .regex(/^[A-Za-z0-9._-]+$/, GITHUB_ERRORS.nameInvalid)
+  .regex(GITHUB_REPO_NAME_PATTERN, GITHUB_ERRORS.nameInvalid)
   .max(MAX_GITHUB_REPO_NAME_LENGTH, GITHUB_ERRORS.nameInvalid)
   .refine((name) => name !== "." && name !== "..", GITHUB_ERRORS.nameInvalid);
 

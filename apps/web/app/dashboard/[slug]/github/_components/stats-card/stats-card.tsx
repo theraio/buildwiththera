@@ -1,7 +1,8 @@
 import { useId } from "react";
+import { ConditionalContainer } from "~/components/ui";
 import { getErrorMessage } from "~/utils/error-message";
-import CommitChart from "../commit-chart";
-import MetricTiles from "../metric-tiles";
+import StatsCardMetrics from "./stats-card-metrics";
+import StatsNotice from "./stats-notice";
 import type { StatsCardProps } from "./types";
 
 export default function StatsCard({
@@ -23,44 +24,32 @@ export default function StatsCard({
       <div className="flex items-center justify-between gap-4">
         <h3
           id={headingId}
-          // Wraps anywhere, so a long repository name never hides behind an ellipsis.
           className="min-w-0 text-base font-semibold break-all text-foreground"
         >
           {title}
         </h3>
         {action}
       </div>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
-      {status === "error" && (
-        // The message is set in `foreground`; the dot only marks it, so it never relies on colour alone.
-        <p
-          role="alert"
-          className="flex items-start gap-2 text-sm text-foreground"
-        >
-          <span
-            aria-hidden
-            className="mt-1.5 size-1.5 shrink-0 rounded-full bg-destructive"
-          />
+      <ConditionalContainer conditional={Boolean(note)}>
+        <p className="text-xs text-muted-foreground">{note}</p>
+      </ConditionalContainer>
+      <ConditionalContainer conditional={status === "error"}>
+        <StatsNotice role="alert">
           {getErrorMessage(error ?? undefined)}
-        </p>
-      )}
-      {warning && (
-        <p className="flex items-start gap-2 text-sm text-foreground">
-          <span
-            aria-hidden
-            className="mt-1.5 size-1.5 shrink-0 rounded-full bg-destructive"
-          />
-          <span>Some figures are unavailable. {getErrorMessage(warning)}</span>
-        </p>
-      )}
-      {metrics && <MetricTiles metrics={metrics} />}
-      {metrics?.weeks && <CommitChart weeks={metrics.weeks} />}
-      {status === "computing" && (
+        </StatsNotice>
+      </ConditionalContainer>
+      <ConditionalContainer conditional={Boolean(warning)}>
+        <StatsNotice>
+          Some figures are unavailable. {getErrorMessage(warning ?? undefined)}
+        </StatsNotice>
+      </ConditionalContainer>
+      <StatsCardMetrics metrics={metrics} />
+      <ConditionalContainer conditional={status === "computing"}>
         <p role="status" className="text-sm text-muted-foreground">
           GitHub is still computing this repository&apos;s commit history. The
           chart appears when it is ready; check back in a minute.
         </p>
-      )}
+      </ConditionalContainer>
     </section>
   );
 }

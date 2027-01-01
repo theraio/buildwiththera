@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// The parts of GitHub's responses this module reads; anything else is dropped.
-
 export const installationsSchema = z
   .object({ id: z.number().int(), suspended_at: z.string().nullish() })
   .array();

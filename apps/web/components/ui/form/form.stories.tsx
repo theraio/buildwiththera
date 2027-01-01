@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
-import { ProfileForm, ScheduleForm } from "./mocks";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { ProfileForm, RepoForm, ScheduleForm } from "./mocks";
 
 const meta = {
   title: "UI/Form",
@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Binds fields to a react-hook-form instance validated by a zod schema (`useForm` from `~/hooks/use-form`). `Form.Input` and `Form.RadioGroup` wire the label, description and error to their control (`aria-invalid`, `aria-describedby`); a failed submit focuses the first invalid field. `Form.Field` binds any other control through a render prop, and `Form.Error` shows a form-level error set with `form.setError('root', ...)`. Pass `getErrorMessage` to turn schema or server error keys into text.",
+          "Binds fields to a react-hook-form instance validated by a zod schema (`useForm` from `~/hooks/use-form`). `Form.Input` and `Form.RadioGroup` wire the label, description and error to their control (`aria-invalid`, `aria-describedby`); a failed submit focuses the first invalid field. `Form.DatePicker`, `Form.ChipsInput` and `Form.Combobox` bind their controls the same way. `Form.Field` binds any other control through a render prop, and `Form.Error` shows a form-level error set with `form.setError('root', ...)`. Pass `getErrorMessage` to turn schema or server error keys into text.",
       },
     },
   },
@@ -78,5 +78,19 @@ export const DatePickerAndChips: Story = {
     await expect(
       canvas.getByRole("combobox", { name: "Due date" }),
     ).toHaveAccessibleDescription("June 10th, 2026");
+  },
+};
+
+/** A combobox field: submitting without a pick flags the trigger and focuses it. */
+export const ComboboxField: Story = {
+  render: () => <RepoForm />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "Save" }));
+
+    const trigger = canvas.getByRole("combobox", { name: /Repository/ });
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await expect(trigger).toHaveAttribute("aria-invalid", "true");
   },
 };

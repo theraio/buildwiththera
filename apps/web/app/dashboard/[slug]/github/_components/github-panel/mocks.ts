@@ -1,5 +1,5 @@
 import type { GithubMetrics, GithubStats } from "@thera/contracts/github";
-import { COMMIT_WEEKS_MOCK } from "../commit-chart/mocks";
+import { COMMIT_WEEKS_MOCK } from "~/app/dashboard/[slug]/github/_components/commit-chart/mocks";
 
 export const METRICS_MOCK: GithubMetrics = {
   weeks: COMMIT_WEEKS_MOCK,

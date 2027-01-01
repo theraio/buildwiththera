@@ -1,7 +1,7 @@
 "use client";
 
-import { XIcon } from "~/components/icons";
 import { useRef } from "react";
+import { XIcon } from "~/components/icons";
 import DialogCore from "./dialog-core";
 import { DialogProps } from "./types";
 
@@ -27,8 +27,7 @@ function Dialog({
   onCloseAutoFocus,
   "data-testid": dataTestId,
 }: DialogProps) {
-  // Dialogs here open from state, with no Radix Trigger for it to give focus back to: remember
-  // what had focus when this one opened.
+  // No Radix Trigger to give focus back to: remember what had it when the dialog opened.
   const openerRef = useRef<Element | null>(null);
 
   function handleOpenAutoFocus(event: Event) {
@@ -37,7 +36,6 @@ function Dialog({
   }
 
   function handleCloseAutoFocus(event: Event) {
-    // A caller's explicit focus move (`preventDefault()`) wins over restoring the opener.
     onCloseAutoFocus?.(event);
     const opener = openerRef.current;
     openerRef.current = null;

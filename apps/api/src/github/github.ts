@@ -16,11 +16,11 @@ import { githubRepo } from "../db/schemas/github-repo.ts";
 import { isUniqueViolation } from "../db/utils.ts";
 import { ownerProcedure, router } from "../trpc/trpc.ts";
 import type { Context } from "../trpc/types.ts";
+import { MAX_CONCURRENT_REPOS } from "./constants.ts";
 import { listInstallationRepos } from "./installations.ts";
 import { evictRepoData, getRepoData } from "./stats.ts";
 import type { GitHub } from "./types.ts";
 import { getErrorKey, getTotals, mapWithLimit } from "./utils.ts";
-import { MAX_CONCURRENT_REPOS } from "./constants.ts";
 
 /** The GitHub client, or `SERVICE_UNAVAILABLE` when the App isn't configured. */
 function requireGitHub(ctx: Pick<Context, "github">): GitHub {
@@ -46,12 +46,10 @@ async function getInstallationRepos(github: GitHub) {
 }
 
 export const githubRouter = router({
-  // What the picker offers: every repo the App is installed on.
   installationRepos: ownerProcedure
     .output(installationRepoSchema.array())
     .query(({ ctx }) => getInstallationRepos(requireGitHub(ctx))),
 
-  // The repo must be one the App can see; its installation is stored so stats need no lookup.
   link: ownerProcedure
     .input(linkRepoInputSchema)
     .output(linkedRepoSchema)
@@ -68,7 +66,6 @@ export const githubRouter = router({
         });
       }
 
-      // GitHub names are case-insensitive: the stored spelling is GitHub's.
       const repo = (await getInstallationRepos(github)).find(
         (candidate) =>
           candidate.owner.toLowerCase() === input.owner.toLowerCase() &&
@@ -103,7 +100,6 @@ export const githubRouter = router({
       }
     }),
 
-  // Needs no GitHub: it only forgets the link, so it works even when the App isn't configured.
   unlink: ownerProcedure
     .input(unlinkRepoInputSchema)
     .output(unlinkRepoInputSchema)
@@ -126,7 +122,6 @@ export const githubRouter = router({
       return { id: row.id };
     }),
 
-  // One repo failing (uninstalled, rate limited) only marks that repo; the rest still answer.
   stats: ownerProcedure
     .input(githubStatsInputSchema)
     .output(githubStatsSchema)
