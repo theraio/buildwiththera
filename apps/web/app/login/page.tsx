@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { ROUTES } from "~/app/_constants/routes";
+import { getOAuthQuery, toSearchString } from "~/utils/oauth-query";
 import { getSessionUser } from "~/utils/session";
 import LoginCard from "./_components/login-card";
 
@@ -15,11 +16,15 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // Already signed in as the owner: skip the form.
+  const params = await searchParams;
+  // Already signed in as the owner: skip the form, unless a connector's authorization is waiting
+  // (`prompt=login` asks to sign in again, so the flow can't be resumed without the form).
   const userSession = await getSessionUser();
-  if (userSession) redirect(ROUTES.DASHBOARD);
+  if (userSession && !getOAuthQuery(toSearchString(params))) {
+    redirect(ROUTES.DASHBOARD);
+  }
 
-  const { error } = await searchParams;
+  const { error } = params;
   const hasError = error !== undefined;
 
   return (

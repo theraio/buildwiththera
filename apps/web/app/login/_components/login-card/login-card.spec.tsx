@@ -28,6 +28,24 @@ describe("LoginCard", () => {
     });
   });
 
+  it("hands the signed authorization query to the sign-in when a connector is waiting", async () => {
+    const query = "client_id=abc&exp=9&sig=xyz&ba_param=client_id&ba_param=exp";
+    window.history.pushState({}, "", `/login?${query}&error=x`);
+    render(<LoginCard />);
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Continue with Google" }));
+    window.history.pushState({}, "", "/");
+
+    expect(signInSocial).toHaveBeenCalledWith({
+      provider: "google",
+      callbackURL: "/dashboard",
+      errorCallbackURL: "/login",
+      fetchOptions: { body: { oauth_query: query } },
+    });
+  });
+
   it("re-enables the button when the sign-in can't start", async () => {
     signInSocial.mockResolvedValue({ error: { status: 500 } });
     render(<LoginCard />);
