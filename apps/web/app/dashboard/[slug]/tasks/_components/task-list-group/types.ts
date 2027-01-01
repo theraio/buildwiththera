@@ -1,12 +1,4 @@
-import type { TaskStatus } from "@thera/contracts/tasks";
-import type { ReactNode } from "react";
-import type { TaskItem } from "~/app/dashboard/_types/task";
+import type { BoardColumnProps } from "~/app/dashboard/[slug]/tasks/_components/board-column";
 
-export interface TaskListGroupProps {
-  status: TaskStatus;
-  /** This status's tasks, in board order. */
-  tasks: TaskItem[];
-  onOpenTask: (taskId: string) => void;
-  /** The form that adds a task with this status. */
-  addTask: ReactNode;
-}
+/** A status group in the list view takes exactly what a board column does. */
+export type TaskListGroupProps = BoardColumnProps;
