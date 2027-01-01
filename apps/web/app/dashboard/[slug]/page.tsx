@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import PageHeader from "~/app/dashboard/_components/page-header";
 import { createServerClient } from "~/widgets/trpc";
 import { getPagePath } from "../_utils/paths";
 import { getClient } from "./_services/get-client";
@@ -17,11 +18,9 @@ export default async function WorkspacePage({
   if (firstPage) redirect(getPagePath(slug, firstPage.id));
 
   return (
-    <>
-      <h1 className="text-lg font-semibold text-foreground">{client.name}</h1>
-      <p className="text-sm text-muted-foreground">
-        This workspace has no pages yet.
-      </p>
-    </>
+    <PageHeader
+      title={client.name}
+      description="This workspace has no pages yet. Create one with New page in the sidebar."
+    />
   );
 }

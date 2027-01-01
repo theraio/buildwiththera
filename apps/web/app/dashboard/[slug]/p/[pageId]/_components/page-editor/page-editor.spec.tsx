@@ -302,7 +302,9 @@ describe("PageEditor", () => {
       (kind) => {
         renderEditor({ kind });
 
-        expect(screen.getByRole("button", { name: "Shared" })).toBeVisible();
+        expect(
+          screen.getByRole("switch", { name: "Share with client" }),
+        ).toBeVisible();
       },
     );
 
@@ -312,7 +314,7 @@ describe("PageEditor", () => {
         renderEditor({ kind });
 
         expect(
-          screen.queryByRole("button", { name: "Shared" }),
+          screen.queryByRole("switch", { name: "Share with client" }),
         ).not.toBeInTheDocument();
       },
     );
@@ -321,9 +323,9 @@ describe("PageEditor", () => {
       trpcMocks.pageSetShared.mockResolvedValue({ ...PAGE, shared: true });
       const user = userEvent.setup();
       renderEditor();
-      const toggle = screen.getByRole("button", { name: "Shared" });
-      expect(toggle).toHaveAttribute("aria-pressed", "false");
-      expect(toggle).toHaveAccessibleDescription(/Not visible to the client/);
+      const toggle = screen.getByRole("switch", { name: "Share with client" });
+      expect(toggle).toHaveAttribute("aria-checked", "false");
+      expect(toggle).toHaveAccessibleDescription(/Only you can see this page/);
 
       await user.click(toggle);
 
@@ -332,11 +334,9 @@ describe("PageEditor", () => {
         shared: true,
       });
       await waitFor(() =>
-        expect(toggle).toHaveAttribute("aria-pressed", "true"),
+        expect(toggle).toHaveAttribute("aria-checked", "true"),
       );
-      expect(toggle).toHaveAccessibleDescription(
-        /will see this page in their portal/,
-      );
+      expect(toggle).toHaveAccessibleDescription(/Visible in their portal/);
     });
   });
 
@@ -346,7 +346,7 @@ describe("PageEditor", () => {
       new Promise((resolve) => (finish = resolve)),
     );
     renderEditor();
-    const toggle = screen.getByRole("button", { name: "Shared" });
+    const toggle = screen.getByRole("switch", { name: "Share with client" });
 
     fireEvent.click(toggle);
     await waitFor(() => expect(toggle).toHaveAttribute("aria-busy", "true"));

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PageHeader from "~/app/dashboard/_components/page-header";
 import ClientSettings from "../_components/client-settings";
 import { getClient } from "../_services/get-client";
 
@@ -17,8 +18,11 @@ export default async function SettingsPage({
   const { slug } = await params;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-lg font-semibold text-foreground">Settings</h1>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        title="Settings"
+        description="Client details, portal access and deletion."
+      />
       <ClientSettings slug={slug} />
     </div>
   );
