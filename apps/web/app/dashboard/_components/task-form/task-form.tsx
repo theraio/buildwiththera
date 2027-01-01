@@ -16,6 +16,7 @@ import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import DeleteTaskDialog from "~/app/dashboard/_components/delete-task-dialog";
 import TaskComments from "~/app/dashboard/_components/task-comments";
+import TaskShare from "~/app/dashboard/_components/task-share";
 import TaskStatusSelect from "~/app/dashboard/_components/task-status-select";
 import SaveStatus from "~/app/dashboard/_components/save-status";
 import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
@@ -117,6 +118,7 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
             invalid={invalid}
             onRetry={() => void flush()}
           />
+          <TaskShare task={task} />
           <Button
             type="button"
             variant="ghost"

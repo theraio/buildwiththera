@@ -5,6 +5,7 @@ import { MessageSquareIcon } from "~/components/icons";
 import { ConditionalContainer, Select } from "~/components/ui";
 import { TASK_PRIORITY_OPTIONS } from "~/app/dashboard/_constants/tasks";
 import TaskStatusSelect from "~/app/dashboard/_components/task-status-select";
+import { getTaskShortId } from "~/app/dashboard/_utils/task-id";
 import { useToast } from "~/hooks/use-toast";
 import { cn } from "~/utils/cn";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
@@ -44,6 +45,12 @@ export default function TaskListRow({ task, onOpen }: TaskListRowProps) {
           FOCUS_RING,
         )}
       >
+        <span
+          aria-hidden
+          className="mr-2 text-xs font-normal text-muted-foreground tabular-nums max-md:hidden"
+        >
+          {getTaskShortId(task.id)}
+        </span>
         {task.title}
       </button>
       <Select

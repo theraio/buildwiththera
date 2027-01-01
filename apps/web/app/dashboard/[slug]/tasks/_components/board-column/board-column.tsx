@@ -1,5 +1,6 @@
 "use client";
 
+import TaskStatusDot from "~/app/dashboard/_components/task-status-dot";
 import { useDroppable } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -37,7 +38,10 @@ export default function BoardColumn({
         id={headingId}
         className="flex items-center justify-between px-1 text-sm font-semibold text-foreground"
       >
-        {TASK_STATUS_LABELS[status]}
+        <span className="flex items-center gap-2">
+          <TaskStatusDot status={status} />
+          {TASK_STATUS_LABELS[status]}
+        </span>
         <span className="text-xs font-normal text-muted-foreground">
           <span className="sr-only">Tasks: </span>
           {taskIds.length}

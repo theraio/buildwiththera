@@ -41,11 +41,11 @@ describe("TaskListView", () => {
   it("groups the tasks by status, in board order", () => {
     renderList();
 
-    expect(
-      within(group("Todo"))
-        .getAllByRole("button", { name: /Write docs|Fix bug/ })
-        .map((button) => button.textContent),
-    ).toEqual(["Write docs", "Fix bug"]);
+    const titles = within(group("Todo")).getAllByRole("button", {
+      name: /Write docs|Fix bug/,
+    });
+    expect(titles[0]).toHaveAccessibleName("Write docs");
+    expect(titles[1]).toHaveAccessibleName("Fix bug");
     expect(
       within(group("Review")).getByRole("button", { name: "Ship it" }),
     ).toBeInTheDocument();

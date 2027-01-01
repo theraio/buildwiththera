@@ -11,7 +11,8 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo } from "react";
+import { useSelectedTask } from "~/app/dashboard/_hooks/use-selected-task";
 import TaskSheet from "~/app/dashboard/_components/task-sheet";
 import { ConditionalContainer } from "~/components/ui";
 import { useReducedMotion } from "~/hooks/use-reduced-motion";
@@ -26,7 +27,7 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
   const dndId = useId();
   const board = useTaskBoard(tasks);
   const reducedMotion = useReducedMotion();
-  const [selectedId, setSelectedId] = useState<string>();
+  const [selectedId, setSelectedId] = useSelectedTask();
   const sensors = useSensors(
     // A few pixels of travel first, so a click on the grip isn't a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
