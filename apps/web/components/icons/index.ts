@@ -24,6 +24,7 @@ export { default as SearchIcon } from "./search";
 export { default as SettingsIcon } from "./settings";
 export { default as SquareKanbanIcon } from "./square-kanban";
 export { default as SunIcon } from "./sun";
+export { default as TargetIcon } from "./target";
 export { default as ThumbsDownIcon } from "./thumbs-down";
 export { default as ThumbsUpIcon } from "./thumbs-up";
 export { default as TrashIcon } from "./trash";

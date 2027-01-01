@@ -34,6 +34,11 @@
       "types": "./dist/github/index.d.ts",
       "default": "./dist/github/index.js"
     },
+    "./leads": {
+      "development": "./src/leads/index.ts",
+      "types": "./dist/leads/index.d.ts",
+      "default": "./dist/leads/index.js"
+    },
     "./pages": {
       "development": "./src/pages/index.ts",
       "types": "./dist/pages/index.d.ts",
@@ -48,6 +53,11 @@
       "development": "./src/routes/index.ts",
       "types": "./dist/routes/index.d.ts",
       "default": "./dist/routes/index.js"
+    },
+    "./services": {
+      "development": "./src/services/index.ts",
+      "types": "./dist/services/index.d.ts",
+      "default": "./dist/services/index.js"
     },
     "./tasks": {
       "development": "./src/tasks/index.ts",

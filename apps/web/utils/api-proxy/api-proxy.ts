@@ -9,11 +9,13 @@ import { getApiUrl } from "./utils";
  *
  * @param source - The headers to copy.
  * @param skipped - Extra header names to drop on top of `API_PROXY.unforwardedHeaders`.
+ * @param withCookies - Whether `Set-Cookie` is copied.
  * @returns The forwarded headers.
  */
 function getForwardedHeaders(
   source: Headers,
   skipped: readonly string[] = [],
+  withCookies = true,
 ): Headers {
   const headers = new Headers();
 
@@ -24,7 +26,7 @@ function getForwardedHeaders(
     if (skipped.includes(name)) return;
     headers.set(name, value);
   });
-  for (const cookie of source.getSetCookie()) {
+  for (const cookie of withCookies ? source.getSetCookie() : []) {
     headers.append("set-cookie", cookie);
   }
 
@@ -85,12 +87,15 @@ function limitBody(
  * @param apiPath - Where the API serves the same routes, e.g. `/trpc`.
  * @param maxBodyBytes - Largest request body forwarded; a route that takes big inputs (page
  * content) raises it, in step with the API's own limit for that path.
+ * @param withCookies - `false` for routes that never use the session (bearer-token or public ones),
+ * so neither `Cookie` nor `Set-Cookie` crosses the proxy.
  * @returns The handler, for both `GET` and `POST`.
  */
 export function createApiProxy(
   proxyPath: string,
   apiPath: string,
   maxBodyBytes: number = API_PROXY.maxBodyBytes,
+  withCookies = true,
 ): (request: Request) => Promise<Response> {
   return async (request) => {
     const { pathname, search } = new URL(request.url);
@@ -108,10 +113,10 @@ export function createApiProxy(
       );
     }
 
-    const headers = getForwardedHeaders(
-      request.headers,
-      API_PROXY.clientForwardingHeaders,
-    );
+    const headers = getForwardedHeaders(request.headers, [
+      ...API_PROXY.clientForwardingHeaders,
+      ...(withCookies ? [] : ["cookie"]),
+    ]);
     const clientIp = getClientIp(request.headers);
     if (clientIp) headers.set("x-forwarded-for", clientIp);
 
@@ -137,7 +142,7 @@ export function createApiProxy(
       return new Response(response.body, {
         status: response.status,
         statusText: response.statusText,
-        headers: getForwardedHeaders(response.headers),
+        headers: getForwardedHeaders(response.headers, [], withCookies),
       });
     } catch (error) {
       if (exceeded) {

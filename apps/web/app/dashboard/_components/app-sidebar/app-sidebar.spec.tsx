@@ -53,6 +53,15 @@ describe("AppSidebar", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
+  it("marks Leads on its page", () => {
+    nav.pathname = "/dashboard/leads";
+    render(<AppSidebar userName="Owner" userEmail="owner@example.com" />);
+
+    expect(
+      within(sidebar()).getByRole("link", { name: "Leads" }),
+    ).toHaveAttribute("aria-current", "page");
+  });
+
   it("shows only the open client's workspace inside a client", () => {
     nav.pathname = "/dashboard/acme/tasks";
     nav.params = { slug: "acme" };
@@ -60,6 +69,9 @@ describe("AppSidebar", () => {
 
     expect(
       within(sidebar()).queryByRole("link", { name: "Clients" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(sidebar()).queryByRole("link", { name: "Leads" }),
     ).not.toBeInTheDocument();
     expect(
       within(sidebar()).getByRole("navigation", { name: "Workspace" }),

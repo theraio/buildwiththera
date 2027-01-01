@@ -47,6 +47,8 @@ export { Sheet } from "./sheet";
 export type { SheetProps } from "./sheet";
 export { TagsSelect } from "./tags-select";
 export type { TagsSelectProps } from "./tags-select";
+export { Textarea } from "./textarea";
+export type { TextareaProps } from "./textarea";
 export { Toaster } from "./toast";
 export type { ToasterProps } from "./toast";
 export { Tooltip } from "./tooltip";

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, ConditionalContainer } from "~/components/ui";
 import { ROUTES } from "~/app/_constants/routes";
+import { getOAuthQuery } from "~/utils/oauth-query";
 import { authClient } from "~/widgets/auth/client";
 import { LOGIN_COPY } from "./constants";
 import type { LoginCardProps } from "./types";
@@ -12,12 +13,17 @@ export default function LoginCard({ hasError = false }: LoginCardProps) {
 
   async function handleGoogle() {
     setIsPending(true);
+    // An MCP connector sent the owner here: the provider resumes its authorization after Google.
+    const oauthQuery = getOAuthQuery(window.location.search);
     // Leaves for Google on success; only a failure to start comes back here.
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: ROUTES.DASHBOARD,
       // Better Auth adds `?error=…` when Google or the owner check refuses the sign-in.
       errorCallbackURL: ROUTES.LOGIN,
+      ...(oauthQuery && {
+        fetchOptions: { body: { oauth_query: oauthQuery } },
+      }),
     });
     if (error) setIsPending(false);
   }

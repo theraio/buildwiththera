@@ -4,6 +4,13 @@ import { CLIENT_ERRORS, MAX_NAME_LENGTH } from "@thera/contracts/clients";
 import { COMMON_ERRORS } from "@thera/contracts/common";
 import { FILE_ERRORS, MAX_FILE_BYTES } from "@thera/contracts/files";
 import { GITHUB_ERRORS } from "@thera/contracts/github";
+import {
+  LEAD_ERRORS,
+  MAX_LEAD_NAME_LENGTH,
+  MAX_LEAD_TEXT_LENGTH,
+  MAX_NOTES_LENGTH,
+  MAX_SOURCES,
+} from "@thera/contracts/leads";
 import { PAGE_ERRORS } from "@thera/contracts/pages";
 import { PORTAL_ERRORS } from "@thera/contracts/portal";
 import {
@@ -48,6 +55,16 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [TASK_ERRORS.commentInvalid]: `Write a comment of up to ${MAX_COMMENT_LENGTH.toLocaleString("en-US")} characters.`,
   [TASK_ERRORS.commentNotFound]:
     "That comment doesn't exist. It may have been deleted.",
+  [LEAD_ERRORS.idInvalid]: "That lead doesn't exist.",
+  [LEAD_ERRORS.nameInvalid]: `Enter a name of up to ${MAX_LEAD_NAME_LENGTH} characters.`,
+  [LEAD_ERRORS.handleInvalid]: "Enter a valid Instagram handle.",
+  [LEAD_ERRORS.textInvalid]: `Use text of up to ${MAX_LEAD_TEXT_LENGTH.toLocaleString("en-US")} characters.`,
+  [LEAD_ERRORS.incomeInvalid]: "That income estimate isn't valid.",
+  [LEAD_ERRORS.sourcesInvalid]: `Use up to ${MAX_SOURCES} sources with an http or https link.`,
+  [LEAD_ERRORS.statusInvalid]: "Pick a status.",
+  [LEAD_ERRORS.notesInvalid]: `Write notes of up to ${MAX_NOTES_LENGTH.toLocaleString("en-US")} characters.`,
+  [LEAD_ERRORS.notFound]: "That lead doesn't exist. It may have been removed.",
+  [LEAD_ERRORS.alreadyConverted]: "That lead already has a client workspace.",
   [ACCESS_ERRORS.idInvalid]: "That access entry doesn't exist.",
   [ACCESS_ERRORS.emailInvalid]: "Enter a valid email address.",
   [ACCESS_ERRORS.emailTaken]: "That email already has access.",

@@ -1,25 +1,45 @@
 import { OTP_LENGTH } from "@thera/contracts/auth";
+import { mcp } from "@better-auth/mcp";
 import { API_PATHS } from "@thera/contracts/routes";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { emailOTP } from "better-auth/plugins/email-otp";
+import { jwt } from "better-auth/plugins/jwt";
 import type { Database } from "../../db/client.ts";
-import { account, session, user, verification } from "../../db/schemas/auth.ts";
+import {
+  account,
+  jwks,
+  oauthAccessToken,
+  oauthClient,
+  oauthClientAssertion,
+  oauthClientResource,
+  oauthConsent,
+  oauthRefreshToken,
+  oauthResource,
+  session,
+  user,
+  verification,
+} from "../../db/schemas/auth.ts";
 import type { EmailService } from "../../email/types.ts";
 import {
   AUTH_COOKIE_PREFIX,
   AUTH_RATE_LIMIT_WINDOW_SECONDS,
   AUTH_RATE_LIMITS,
   CLIENT_IP_HEADER,
+  DEV_AUTH_ORIGIN,
   OTP_ALLOWED_ATTEMPTS,
   OTP_EXPIRES_SECONDS,
   OTP_RATE_LIMITS,
   OTP_SEND_PATH,
+  OAUTH_CONSENT_PAGE,
+  OAUTH_LOGIN_PAGE,
   OTP_SIGN_IN_PATH,
   SIGN_IN_REFUSED_MESSAGE,
 } from "../constants.ts";
 import type { AuthConfig } from "../types.ts";
 import { createOtpBeforeHook, otpAfterHook } from "./otp-hooks.ts";
+import { getMcpResource } from "./mcp-resource.ts";
+import { isOwnerUser, ownerOnlyOAuth } from "./oauth-owner.ts";
 import { createOtpGuard } from "./otp-guard.ts";
 import { createSendVerificationOtp } from "./otp-send.ts";
 import { canCreateSession } from "./session-policy.ts";
@@ -28,7 +48,9 @@ import { canCreateUser } from "./user-policy.ts";
 /**
  * Builds the Better Auth instance, with sessions stored in `auth.session` and two ways in:
  * Google for the owner (`OWNER_EMAIL`, verified), and an emailed one-time code for the emails in
- * `client_access` (never for the owner's). No email and password.
+ * `client_access` (never for the owner's). No email and password. It is also the OAuth 2.1
+ * authorization server of the MCP connector (`@better-auth/mcp`), whose tokens are bound to the
+ * MCP endpoint on the web origin; only the owner can grant them.
  *
  * @param db - The Drizzle instance.
  * @param config - Secrets, URLs, owner email and Google's credentials, read once at startup.
@@ -41,16 +63,33 @@ export function createAuth(
   email: EmailService,
 ) {
   const guard = createOtpGuard(db, config.ownerEmail);
+  // The OAuth provider needs a fixed issuer and resource URL; production always sets the URL.
+  const baseUrl = config.baseUrl ?? DEV_AUTH_ORIGIN;
+  const ownerOnly = ({ user }: { user?: { email: string } }) =>
+    isOwnerUser(user, config.ownerEmail);
 
   return betterAuth({
     secret: config.secret,
-    baseURL: config.baseUrl,
+    baseURL: baseUrl,
     basePath: API_PATHS.auth,
     // Better Auth rejects cross-origin state-changing requests from any other origin.
     trustedOrigins: config.baseUrl ? [new URL(config.baseUrl).origin] : [],
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { user, session, account, verification },
+      schema: {
+        user,
+        session,
+        account,
+        verification,
+        jwks,
+        oauthClient,
+        oauthResource,
+        oauthClientResource,
+        oauthRefreshToken,
+        oauthAccessToken,
+        oauthConsent,
+        oauthClientAssertion,
+      },
     }),
     socialProviders: config.google ? { google: config.google } : {},
     plugins: [
@@ -68,6 +107,20 @@ export function createAuth(
         },
         sendVerificationOTP: createSendVerificationOtp(guard, email),
       }),
+      jwt({ disableSettingJwtHeader: true }),
+      mcp({
+        loginPage: OAUTH_LOGIN_PAGE,
+        consentPage: OAUTH_CONSENT_PAGE,
+        resource: getMcpResource(config),
+        // The connector registers itself: claude.ai sends no credentials (redirects are limited
+        // to its callback by `ownerOnlyOAuth`).
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        // Nobody else manages clients or resources, whatever session they hold.
+        clientPrivileges: ownerOnly,
+        resourcePrivileges: ownerOnly,
+      }),
+      ownerOnlyOAuth(config.ownerEmail),
     ],
     hooks: {
       before: createOtpBeforeHook(guard),

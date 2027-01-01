@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Textarea > matches its snapshot 1`] = `
+<div>
+  <textarea
+    class="block min-h-24 w-full resize-y px-4 py-2 rounded-md border border-input bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors hover:border-primary focus:border-primary focus:ring-4 focus:ring-action/35 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-destructive aria-[invalid=true]:focus:outline-2 aria-[invalid=true]:focus:outline-offset-2 aria-[invalid=true]:focus:outline-destructive"
+    data-slot="textarea"
+    placeholder="Notes"
+  />
+</div>
+`;
