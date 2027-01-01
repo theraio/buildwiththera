@@ -4,7 +4,9 @@ import { joinPath } from "@thera/contracts/routes";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Avatar, Button, ConditionalContainer } from "~/components/ui";
 import { PlusIcon } from "~/components/icons";
-import NavLink from "~/app/dashboard/_components/nav-link";
+import NavLink, {
+  SIDEBAR_LINK_CLASS,
+} from "~/app/dashboard/_components/nav-link";
 import ClientStatusBadge from "~/app/dashboard/_components/client-status-badge";
 import { getInitials } from "~/app/dashboard/_utils/get-initials";
 import { getPagePath, getWorkspacePath } from "~/app/dashboard/_utils/paths";
@@ -13,6 +15,7 @@ import { getErrorMessage } from "~/utils/error-message";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import { buildPageTree, getAncestorIds } from "../../_utils/build-page-tree";
 import PageTree from "../page-tree";
+import PageTreeSkeleton from "../page-tree-skeleton";
 import { NEW_PAGE_TITLE, WORKSPACE_LINKS } from "./constants";
 import type { WorkspaceSidebarProps } from "./types";
 
@@ -94,7 +97,7 @@ export default function WorkspaceSidebar({
                 href={href}
                 active={pathname === href}
                 icon={<Icon />}
-                className="h-8 rounded-lg px-2"
+                className={SIDEBAR_LINK_CLASS}
               >
                 {label}
               </NavLink>
@@ -140,15 +143,7 @@ export default function WorkspaceSidebar({
           />
         </ConditionalContainer>
         <ConditionalContainer conditional={!error && !pages}>
-          <div role="status" className="flex flex-col gap-1">
-            <span className="sr-only">Loading pages</span>
-            {[0, 1, 2, 3].map((row) => (
-              <div
-                key={row}
-                className="h-7 animate-pulse rounded-lg bg-muted"
-              />
-            ))}
-          </div>
+          <PageTreeSkeleton />
         </ConditionalContainer>
       </section>
     </nav>
