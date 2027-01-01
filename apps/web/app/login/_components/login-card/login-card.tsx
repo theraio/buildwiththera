@@ -25,7 +25,9 @@ export default function LoginCard({ hasError = false }: LoginCardProps) {
   return (
     <div className="flex w-full max-w-sm flex-col gap-6 rounded-2xl border border-border bg-card p-8 text-card-foreground">
       <div className="flex flex-col gap-2">
-        <h1 className="text-lg font-semibold">{LOGIN_COPY.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {LOGIN_COPY.title}
+        </h1>
         <p className="text-sm text-muted-foreground">{LOGIN_COPY.subtitle}</p>
       </div>
       <ConditionalContainer conditional={hasError}>
@@ -33,7 +35,12 @@ export default function LoginCard({ hasError = false }: LoginCardProps) {
           {LOGIN_COPY.error}
         </p>
       </ConditionalContainer>
-      <Button type="button" disabled={isPending} onClick={handleGoogle}>
+      <Button
+        type="button"
+        size="lg"
+        disabled={isPending}
+        onClick={handleGoogle}
+      >
         {LOGIN_COPY.google}
       </Button>
     </div>
