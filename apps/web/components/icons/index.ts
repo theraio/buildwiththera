@@ -11,6 +11,7 @@ export { default as FilterIcon } from "./filter";
 export { default as GitBranchIcon } from "./git-branch";
 export { default as GripVerticalIcon } from "./grip-vertical";
 export { default as ListChecksIcon } from "./list-checks";
+export { default as MenuIcon } from "./menu";
 export { default as MonitorIcon } from "./monitor";
 export { default as MoonIcon } from "./moon";
 export { default as PencilIcon } from "./pencil";

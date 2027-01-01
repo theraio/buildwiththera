@@ -1,21 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "~/app/_constants/routes";
+import WorkspaceSidebar from "~/app/dashboard/[slug]/_components/workspace-sidebar";
+import UserMenu from "~/app/dashboard/_components/user-menu";
+import { ConditionalContainer } from "~/components/ui";
 import { FOCUS_RING } from "~/utils/focus-ring";
-import UserMenu from "../user-menu";
-import DashboardNav from "./dashboard-nav";
-import type { DashboardTopBarProps } from "./types";
+import DashboardNav from "../dashboard-nav";
+import type { SidebarContentProps } from "./types";
 
-export default function DashboardTopBar({
+export default function SidebarContent({
   userName,
   userEmail,
-}: DashboardTopBarProps) {
+  slug,
+}: SidebarContentProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur-xl backdrop-saturate-150 sm:gap-5 sm:px-5">
+    <div className="flex h-full min-h-0 flex-col gap-6 p-3">
       <Link
         href={ROUTES.DASHBOARD}
         aria-label="thera dashboard"
-        className={`shrink-0 rounded-sm ${FOCUS_RING}`}
+        className={`w-fit shrink-0 rounded-sm px-2 pt-2 ${FOCUS_RING}`}
       >
         {/* Primary logo without "LLC" (under 32px high); swapped by theme since the SVGs are single-colour. */}
         <Image
@@ -35,11 +38,15 @@ export default function DashboardTopBar({
           priority
         />
       </Link>
-      <span aria-hidden className="h-5 w-px shrink-0 bg-border max-sm:hidden" />
-      <DashboardNav />
-      <div className="ml-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+        <DashboardNav />
+        <ConditionalContainer conditional={Boolean(slug)}>
+          <WorkspaceSidebar slug={slug ?? ""} />
+        </ConditionalContainer>
+      </div>
+      <div className="shrink-0 border-t border-border pt-3">
         <UserMenu name={userName} email={userEmail} />
       </div>
-    </header>
+    </div>
   );
 }
