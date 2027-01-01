@@ -16,6 +16,7 @@ import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import DeleteTaskDialog from "~/app/dashboard/_components/delete-task-dialog";
 import TaskComments from "~/app/dashboard/_components/task-comments";
+import TaskIdButton from "~/app/dashboard/_components/task-id-button";
 import TaskShare from "~/app/dashboard/_components/task-share";
 import TaskStatusSelect from "~/app/dashboard/_components/task-status-select";
 import SaveStatus from "~/app/dashboard/_components/save-status";
@@ -152,16 +153,19 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
             getErrorMessage={getErrorMessage}
             className="flex flex-col gap-6"
           >
-            <Form.Input
-              name="title"
-              label="Title"
-              hideLabel
-              size="lg"
-              maxLength={MAX_TASK_TITLE_LENGTH}
-              autoComplete="off"
-              onBlur={handleTitleBlur}
-              className="-mx-2 h-auto border-transparent px-2 py-1 text-3xl font-semibold tracking-tight hover:border-input"
-            />
+            <div className="flex flex-col gap-1">
+              <TaskIdButton taskId={task.id} />
+              <Form.Input
+                name="title"
+                label="Title"
+                hideLabel
+                size="lg"
+                maxLength={MAX_TASK_TITLE_LENGTH}
+                autoComplete="off"
+                onBlur={handleTitleBlur}
+                className="-mx-2 h-auto border-transparent px-2 py-1 text-3xl font-semibold tracking-tight hover:border-input"
+              />
+            </div>
             <div className="flex flex-col">
               <div className={PROPERTY_ROW}>
                 <span aria-hidden>Status</span>

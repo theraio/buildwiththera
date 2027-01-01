@@ -5,7 +5,7 @@ import { useState } from "react";
 import { TASK_QUERY_PARAM } from "~/app/dashboard/_constants/tasks";
 
 /**
- * The task whose sheet is open, kept in the URL (`?task=<id>`) so the address can be shared
+ * The task whose sheet is open, kept in the URL (`?id=<uuid>`) so the address can be shared
  * and reopens it. Updates the URL in place, without a navigation.
  *
  * @returns The open task's id (if any) and a setter; `undefined` closes it.
