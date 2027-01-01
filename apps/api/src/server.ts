@@ -5,12 +5,14 @@ import {
   joinPath,
   MAX_BATCH_SIZE,
   MAX_TRPC_BODY_BYTES,
+  OAUTH_WELL_KNOWN_PATHS,
 } from "@thera/contracts/routes";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import {
+  OAUTH_ALLOWED_REDIRECT_URIS,
   OTP_MIN_RESPONSE_MS,
   OTP_SEND_PATH,
   OTP_SIGN_IN_PATH,
@@ -18,6 +20,7 @@ import {
 import { hasSessionCookie } from "./auth/utils/session-cookie.ts";
 import { createAuth } from "./auth/utils/better-auth.ts";
 import { getAuthConfig } from "./auth/utils/config.ts";
+import { getMcpResource } from "./auth/utils/mcp-resource.ts";
 import { withMinimumDuration } from "./auth/utils/min-duration.ts";
 import { getSessionUser } from "./auth/utils/session-user.ts";
 import { createDatabase } from "./db/client.ts";
@@ -27,6 +30,7 @@ import { createStorage } from "./files/storage.ts";
 import { createUploadHandler } from "./files/upload.ts";
 import { getGitHubConfig } from "./github/config.ts";
 import { createGitHub } from "./github/github-app.ts";
+import { createMcpHandler } from "./mcp/mcp.ts";
 import { RATE_LIMITS } from "./rate-limit/constants.ts";
 import { createRateLimitMiddleware } from "./rate-limit/middleware.ts";
 import { createRateLimiter } from "./rate-limit/rate-limit.ts";
@@ -37,6 +41,10 @@ import { getLoggableError } from "./trpc/utils.ts";
 
 const TRPC_ROUTES = joinPath(API_PATHS.trpc, "*");
 const AUTH_ROUTES = joinPath(API_PATHS.auth, "*");
+// The provider's discovery documents at the root: the resource or issuer path follows the name.
+const WELL_KNOWN_ROUTES = Object.values(OAUTH_WELL_KNOWN_PATHS).map((path) =>
+  joinPath(path, "*"),
+);
 const OTP_ROUTES = new Set([
   joinPath(API_PATHS.auth, OTP_SEND_PATH),
   joinPath(API_PATHS.auth, OTP_SIGN_IN_PATH),
@@ -130,6 +138,28 @@ export async function createApp(): Promise<Hono> {
       : auth.handler(ctx.req.raw);
   };
   app.on(["GET", "POST"], AUTH_ROUTES, handleAuth);
+  // The provider's discovery documents at the root (the web proxies them from its own root).
+  app.on(["GET", "HEAD"], WELL_KNOWN_ROUTES, handleAuth);
+  // The MCP connector's endpoint, stateless: small body, then the per-IP limit, then the OAuth
+  // guard (bearer token + owner check). The resource is the web's public URL, not this route.
+  const handleMcp = createMcpHandler(
+    db,
+    auth,
+    authConfig.ownerEmail,
+    getMcpResource(authConfig),
+    [
+      ...(authConfig.baseUrl ? [new URL(authConfig.baseUrl).origin] : []),
+      ...OAUTH_ALLOWED_REDIRECT_URIS.map((uri) => new URL(uri).origin),
+    ],
+  );
+  app.post(
+    API_PATHS.mcp,
+    smallBodyLimit,
+    createRateLimitMiddleware(rateLimiter, "mcp", RATE_LIMITS.requestsPerIp),
+    (ctx) => handleMcp(ctx.req.raw),
+  );
+  // No server-initiated stream (no GET, no session to DELETE).
+  app.all(API_PATHS.mcp, (ctx) => ctx.body(null, 405, { Allow: "POST" }));
   // Per-IP limit on every tRPC request, ahead of the handler: `createContext` looks the session up
   // (a database query), which a flood must not reach.
   app.use(

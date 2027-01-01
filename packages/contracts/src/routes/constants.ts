@@ -18,6 +18,13 @@ export const PROXY_PATHS = {
   mcp: `${PROXY_PREFIX}${API_PATHS.mcp}`,
 } as const;
 
+// OAuth discovery documents served at the root of the web origin (and of the API behind it),
+// outside `auth`: the resource or issuer path follows them (RFC 9728, RFC 8414).
+export const OAUTH_WELL_KNOWN_PATHS = {
+  protectedResource: "/.well-known/oauth-protected-resource",
+  authorizationServer: "/.well-known/oauth-authorization-server",
+} as const;
+
 // Both the API and the web proxy enforce these, so they must match.
 // Largest request body on `API_PATHS.trpc` from a request carrying a session cookie: a page's
 // content is up to 1M characters, 3 MB as UTF-8, plus the rest of the input.
