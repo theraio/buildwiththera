@@ -21,54 +21,67 @@ export default function TaskComments({ taskId }: TaskCommentsProps) {
     onError: (mutationError) =>
       toast.error(getErrorMessage(mutationError.message)),
   });
+  const isEmpty = comments?.length === 0;
 
   function handleDelete(commentId: string) {
     deleteComment.mutate({ id: commentId });
   }
 
   return (
-    <section
-      aria-labelledby="task-comments-heading"
-      className="flex flex-col gap-3"
-    >
-      <h3
-        id="task-comments-heading"
-        className="flex items-baseline gap-2 text-sm font-semibold text-foreground"
-      >
-        Comments
-        <span className="text-xs font-normal text-muted-foreground tabular-nums">
-          {comments?.length ?? ""}
-        </span>
-      </h3>
-      <p className="-mt-2 text-xs text-muted-foreground">
-        Internal notes: the client never sees them.
-      </p>
-      <ConditionalContainer conditional={Boolean(error)}>
-        <p role="alert" className="text-sm text-foreground">
-          {getErrorMessage(error?.message)}
-        </p>
-      </ConditionalContainer>
-      <ConditionalContainer conditional={!comments && !error}>
-        <div role="status" className="h-16 animate-pulse rounded-xl bg-muted">
-          <span className="sr-only">Loading comments</span>
-        </div>
-      </ConditionalContainer>
-      <ConditionalContainer conditional={Boolean(comments?.length)}>
-        <ol className="flex flex-col gap-2">
-          {(comments ?? []).map((comment) => (
-            <CommentItem
-              key={comment.id}
-              comment={comment}
-              onDelete={handleDelete}
-              deleting={
-                deleteComment.isPending &&
-                deleteComment.variables?.id === comment.id
-              }
-            />
-          ))}
-        </ol>
-      </ConditionalContainer>
-      <CommentComposer taskId={taskId} />
-    </section>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-5">
+        <h3 className="text-sm font-semibold text-foreground">Comments</h3>
+        <ConditionalContainer conditional={Boolean(comments?.length)}>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {comments?.length}
+          </span>
+        </ConditionalContainer>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-5">
+        <ConditionalContainer conditional={Boolean(error)}>
+          <p role="alert" className="text-sm text-foreground">
+            {getErrorMessage(error?.message)}
+          </p>
+        </ConditionalContainer>
+        <ConditionalContainer conditional={!comments && !error}>
+          <div role="status" className="flex flex-col gap-3">
+            <span className="sr-only">Loading comments</span>
+            <div className="h-4 w-32 animate-pulse rounded bg-muted" />
+            <div className="h-12 animate-pulse rounded-lg bg-muted" />
+          </div>
+        </ConditionalContainer>
+        <ConditionalContainer conditional={isEmpty}>
+          <div className="my-auto flex flex-col gap-1.5 py-10 text-center">
+            <p className="text-base font-semibold text-foreground">
+              No comments yet
+            </p>
+            <p className="text-sm text-balance text-muted-foreground">
+              Keep decisions, links and next steps here. Only you can see them;
+              the client never does.
+            </p>
+          </div>
+        </ConditionalContainer>
+        <ConditionalContainer conditional={Boolean(comments?.length)}>
+          <ol className="flex flex-col gap-5">
+            {(comments ?? []).map((comment) => (
+              <CommentItem
+                key={comment.id}
+                comment={comment}
+                onDelete={handleDelete}
+                deleting={
+                  deleteComment.isPending &&
+                  deleteComment.variables?.id === comment.id
+                }
+              />
+            ))}
+          </ol>
+        </ConditionalContainer>
+      </div>
+
+      <div className="shrink-0 p-3">
+        <CommentComposer taskId={taskId} />
+      </div>
+    </div>
   );
 }

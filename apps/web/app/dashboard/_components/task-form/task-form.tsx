@@ -10,6 +10,8 @@ import {
 import { useRef, useState } from "react";
 import { LazyRichTextEditor } from "~/components/widgets/rich-text-editor";
 import { Button, ConditionalContainer, Form } from "~/components/ui";
+import { SheetCore } from "~/components/ui/sheet";
+import { TrashIcon, XIcon } from "~/components/icons";
 import { useForm } from "~/hooks/use-form";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
 import DeleteTaskDialog from "~/app/dashboard/_components/delete-task-dialog";
@@ -18,7 +20,7 @@ import TaskStatusSelect from "~/app/dashboard/_components/task-status-select";
 import SaveStatus from "~/app/dashboard/_components/save-status";
 import { useAutosave } from "~/app/dashboard/_hooks/use-autosave";
 import { getErrorMessage } from "~/utils/error-message";
-import { PRIORITY_ITEMS } from "./constants";
+import { PRIORITY_ITEMS, PROPERTY_ROW, QUIET_CONTROL } from "./constants";
 import type { TaskFormProps, TaskPatch } from "./types";
 
 export default function TaskForm({ task, onDeleted }: TaskFormProps) {
@@ -99,100 +101,130 @@ export default function TaskForm({ task, onDeleted }: TaskFormProps) {
   }
 
   // `ph-no-capture`: PostHog never records or autocaptures the task's text.
-  // The form is `contents`, so its title (main column) and properties (side column) sit in one
-  // grid with the description and comments, which live outside it (the editor isn't a form field).
   return (
-    <div className="ph-no-capture grid gap-x-8 gap-y-6 pb-2 md:grid-cols-[minmax(0,1fr)_15rem]">
-      <Form
-        form={form}
-        onSubmit={() => flush()}
-        onValidChange={handleValidChange}
-        getErrorMessage={getErrorMessage}
-        className="contents"
-      >
-        <div className="flex flex-col gap-2 md:col-start-1 md:row-start-1">
+    <div className="ph-no-capture flex min-h-0 flex-1 flex-col">
+      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-6">
+        <p className="min-w-0 truncate text-sm text-muted-foreground">
+          {task.client.name}
+          <span aria-hidden className="px-1.5">
+            /
+          </span>
+          <span className="text-foreground">Task</span>
+        </p>
+        <div className="ml-auto flex items-center gap-1">
           <SaveStatus
             status={status}
             invalid={invalid}
             onRetry={() => void flush()}
           />
-          <Form.Input
-            name="title"
-            label="Title"
-            hideLabel
-            size="lg"
-            maxLength={MAX_TASK_TITLE_LENGTH}
-            autoComplete="off"
-            onBlur={handleTitleBlur}
-            className="h-auto border-transparent px-2 py-1 text-xl font-semibold tracking-tight hover:border-input"
-          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Delete task"
+            onClick={handleOpenDelete}
+            className="size-9 text-muted-foreground hover:text-foreground"
+          >
+            <TrashIcon />
+          </Button>
+          <SheetCore.Close asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Close"
+              className="size-9 text-muted-foreground hover:text-foreground"
+            >
+              <XIcon />
+            </Button>
+          </SheetCore.Close>
+        </div>
+      </header>
+
+      <div className="grid min-h-0 flex-1 max-md:overflow-y-auto md:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="flex flex-col gap-8 px-4 py-8 sm:px-10 md:overflow-y-auto">
+          <Form
+            form={form}
+            onSubmit={() => flush()}
+            onValidChange={handleValidChange}
+            getErrorMessage={getErrorMessage}
+            className="flex flex-col gap-6"
+          >
+            <Form.Input
+              name="title"
+              label="Title"
+              hideLabel
+              size="lg"
+              maxLength={MAX_TASK_TITLE_LENGTH}
+              autoComplete="off"
+              onBlur={handleTitleBlur}
+              className="-mx-2 h-auto border-transparent px-2 py-1 text-3xl font-semibold tracking-tight hover:border-input"
+            />
+            <div className="flex flex-col">
+              <div className={PROPERTY_ROW}>
+                <span aria-hidden>Status</span>
+                <TaskStatusSelect task={task} className={QUIET_CONTROL} />
+              </div>
+              <Form.RadioGroup
+                name="priority"
+                label="Priority"
+                orientation="horizontal"
+                items={PRIORITY_ITEMS}
+                fieldClassName={`${PROPERTY_ROW} min-h-11 pl-0`}
+                className="px-2"
+              />
+              <Form.DatePicker
+                name="dueDate"
+                label="Due date"
+                placeholder="Empty"
+                fieldClassName={PROPERTY_ROW}
+                className={QUIET_CONTROL}
+              />
+              <Form.ChipsInput
+                name="labels"
+                label="Labels"
+                placeholder="Add a label"
+                itemName="label"
+                max={MAX_LABELS}
+                maxLength={MAX_LABEL_LENGTH}
+                fieldClassName={`${PROPERTY_ROW} items-start [&>label]:pt-2.5`}
+                className="border-transparent px-2 hover:border-input"
+              />
+            </div>
+          </Form>
+
+          <div className="flex flex-col border-t border-border pt-6">
+            <ConditionalContainer conditional={Boolean(descriptionError)}>
+              <p role="alert" className="text-sm text-foreground">
+                {getErrorMessage(descriptionError?.message)}
+              </p>
+            </ConditionalContainer>
+            <ConditionalContainer conditional={Boolean(full)}>
+              <div className="-mx-[54px] min-h-40">
+                <LazyRichTextEditor
+                  initialContent={full?.description ?? []}
+                  onContentChange={handleDescriptionChange}
+                  aria-label="Task description"
+                />
+              </div>
+            </ConditionalContainer>
+            <ConditionalContainer conditional={!full && !descriptionError}>
+              <div
+                role="status"
+                className="h-40 animate-pulse rounded-lg bg-muted"
+              >
+                <span className="sr-only">Loading description</span>
+              </div>
+            </ConditionalContainer>
+          </div>
         </div>
 
         <aside
-          aria-label="Properties"
-          className="flex flex-col gap-5 md:col-start-2 md:row-span-3 md:row-start-1 md:border-l md:border-border md:pl-6"
+          aria-label="Comments"
+          className="flex min-h-[28rem] flex-col border-t border-border bg-muted/40 md:min-h-0 md:border-t-0 md:border-l"
         >
-          <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium text-foreground">Status</span>
-            <TaskStatusSelect task={task} />
-          </div>
-          <Form.RadioGroup
-            name="priority"
-            label="Priority"
-            orientation="horizontal"
-            items={PRIORITY_ITEMS}
-          />
-          <Form.DatePicker
-            name="dueDate"
-            label="Due date"
-            placeholder="No due date"
-          />
-          <Form.ChipsInput
-            name="labels"
-            label="Labels"
-            description="Press Enter or type a comma to add a label."
-            itemName="label"
-            max={MAX_LABELS}
-            maxLength={MAX_LABEL_LENGTH}
-          />
-          <div className="border-t border-border pt-4">
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              onClick={handleOpenDelete}
-            >
-              Delete task
-            </Button>
-          </div>
+          <TaskComments taskId={task.id} />
         </aside>
-      </Form>
-
-      <div className="flex flex-col gap-1.5 md:col-start-1 md:row-start-2">
-        <span className="text-sm font-medium text-foreground">Description</span>
-        <ConditionalContainer conditional={Boolean(descriptionError)}>
-          <p role="alert" className="text-sm text-foreground">
-            {getErrorMessage(descriptionError?.message)}
-          </p>
-        </ConditionalContainer>
-        <ConditionalContainer conditional={Boolean(full)}>
-          <div className="min-h-32 rounded-xl border border-border py-2">
-            <LazyRichTextEditor
-              initialContent={full?.description ?? []}
-              onContentChange={handleDescriptionChange}
-              aria-label="Task description"
-            />
-          </div>
-        </ConditionalContainer>
-        <ConditionalContainer conditional={!full && !descriptionError}>
-          <div role="status" className="h-40 animate-pulse rounded-lg bg-muted">
-            <span className="sr-only">Loading description</span>
-          </div>
-        </ConditionalContainer>
-      </div>
-
-      <div className="border-t border-border pt-6 md:col-start-1 md:row-start-3">
-        <TaskComments taskId={task.id} />
       </div>
 
       <DeleteTaskDialog

@@ -34,9 +34,15 @@ describe("TaskComments", () => {
     render(<TaskComments taskId="t1" />);
 
     expect(screen.getByText("Waiting on **copy**")).toBeInTheDocument();
-    expect(
-      screen.getByText("Internal notes: the client never sees them."),
-    ).toBeInTheDocument();
+    expect(screen.queryByText("No comments yet")).not.toBeInTheDocument();
+  });
+
+  it("explains an empty thread, and that the client never sees it", () => {
+    trpcMocks.taskCommentList.mockReturnValue({ data: [] });
+    render(<TaskComments taskId="t1" />);
+
+    expect(screen.getByText("No comments yet")).toBeInTheDocument();
+    expect(screen.getByText(/the client never does/)).toBeInTheDocument();
   });
 
   it("adds a comment, then clears the box", async () => {
@@ -45,7 +51,7 @@ describe("TaskComments", () => {
     const box = screen.getByRole("textbox", { name: "New comment" });
 
     await user.type(box, "  Ship on **Friday** ");
-    await user.click(screen.getByRole("button", { name: "Comment" }));
+    await user.click(screen.getByRole("button", { name: "Send comment" }));
 
     await waitFor(() =>
       expect(trpcMocks.taskCommentCreate).toHaveBeenCalledWith({

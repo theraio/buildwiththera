@@ -1,7 +1,5 @@
 import { MAX_COMMENT_LENGTH } from "@thera/contracts/tasks";
 import type { FormFieldRenderProps } from "~/components/ui";
-import { inputVariants } from "~/components/ui/input";
-import { cn } from "~/utils/cn";
 
 export default function CommentTextarea({
   field,
@@ -11,13 +9,10 @@ export default function CommentTextarea({
     <textarea
       {...field}
       {...controlProps}
-      rows={3}
+      rows={2}
       maxLength={MAX_COMMENT_LENGTH}
-      placeholder="Leave a note… Markdown works: **bold**, - lists, `code`."
-      className={cn(
-        inputVariants(),
-        "h-auto resize-y py-2.5 outline-none placeholder:text-muted-foreground",
-      )}
+      placeholder="Write a comment"
+      className="max-h-48 min-h-12 w-full resize-none bg-transparent px-3 pt-3 text-sm text-foreground outline-none placeholder:text-muted-foreground [field-sizing:content]"
     />
   );
 }
