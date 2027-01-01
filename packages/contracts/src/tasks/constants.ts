@@ -22,7 +22,7 @@ export const TASK_STATUSES = [
 ] as const;
 
 /** Lowest to highest: the order Postgres sorts the enum in. */
-export const TASK_PRIORITIES = ["low", "medium", "high"] as const;
+export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"] as const;
 
 export const MAX_TASK_TITLE_LENGTH = 200;
 
