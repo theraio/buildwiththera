@@ -1,3 +1,4 @@
+import { MAX_SOURCES } from "@thera/contracts/leads";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../db/client.ts";
@@ -36,6 +37,22 @@ describe("mergeSources", () => {
       a,
       b,
     ]);
+  });
+});
+
+describe("mergeSources cap", () => {
+  it("keeps the existing ones and cuts the incoming ones at MAX_SOURCES", () => {
+    const make = (from: number, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        label: `S${from + i}`,
+        url: `https://s${from + i}.test`,
+      }));
+    const existing = make(0, MAX_SOURCES - 2);
+
+    const merged = mergeSources(existing, make(MAX_SOURCES - 2, 10));
+
+    expect(merged).toHaveLength(MAX_SOURCES);
+    expect(merged.slice(0, existing.length)).toEqual(existing);
   });
 });
 
@@ -140,6 +157,37 @@ describe("upsertLead", () => {
       incomeReasoning: null,
       sources: [a],
     });
+  });
+
+  it("leaves a deleted lead untouched and flags it", async () => {
+    const { id } = await upsertLead(db, {
+      instagramHandle: "gone",
+      name: "Gone",
+      sells: "Shoes",
+      sources: [a],
+    });
+    await db
+      .update(lead)
+      .set({ deletedAt: new Date(), status: "lost" })
+      .where(eq(lead.id, id));
+    const before = await getRow();
+
+    const result = await upsertLead(db, {
+      instagramHandle: "@Gone",
+      name: "Back again",
+      sells: "Boots",
+      sources: [b],
+    });
+
+    expect(result).toEqual({
+      id,
+      instagramHandle: "gone",
+      status: "lost",
+      created: false,
+      deleted: true,
+    });
+    expect(await db.select().from(lead)).toHaveLength(1);
+    expect(await getRow()).toEqual(before);
   });
 
   it("refuses an invalid handle", async () => {

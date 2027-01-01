@@ -62,6 +62,16 @@ function section(
   ];
 }
 
+/** Sources come from an untrusted writer, so only http(s) links reach the page. */
+function isWebUrl(url: string): boolean {
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 const amount = new Intl.NumberFormat("en-US");
 
 /**
@@ -71,6 +81,7 @@ const amount = new Intl.NumberFormat("en-US");
  */
 export function buildAnalysisContent(lead: AnalysisLead): unknown[] {
   const { income } = lead;
+  const sources = lead.sources.filter(({ url }) => isWebUrl(url));
   const incomeText = income
     ? `${amount.format(income.min)}–${amount.format(income.max)} ${income.currency} ${INCOME_PERIOD_SUFFIX[income.period]}`
     : null;
@@ -96,10 +107,10 @@ export function buildAnalysisContent(lead: AnalysisLead): unknown[] {
       [null, incomeText],
       [null, income?.reasoning ?? null],
     ]),
-    ...(lead.sources.length > 0
+    ...(sources.length > 0
       ? [
           heading(2, ANALYSIS_HEADINGS.sources),
-          ...lead.sources.map(({ label, url }) =>
+          ...sources.map(({ label, url }) =>
             block("bulletListItem", [
               { type: "link", href: url, content: [text(label)] },
             ]),
