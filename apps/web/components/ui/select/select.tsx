@@ -26,6 +26,9 @@ function Select({
   onOpenChange,
   className,
   contentClassName,
+  id,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
   "aria-label": ariaLabel,
   "data-testid": dataTestId,
@@ -65,6 +68,9 @@ function Select({
     >
       <SelectCore.Trigger
         className={cn(selectTriggerVariants({ disabled }), className)}
+        id={id}
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
         aria-invalid={ariaInvalid}
         aria-label={ariaLabel}
         data-testid={dataTestId}

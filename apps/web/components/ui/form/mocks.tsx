@@ -221,3 +221,41 @@ export function RepoForm({ onSubmit }: RepoFormProps) {
     </Form>
   );
 }
+
+export const TRIAGE_SCHEMA = z.object({
+  priority: z.string().min(1),
+  tags: z.array(z.string()),
+});
+
+export const PRIORITY_OPTIONS = [
+  { value: "low", label: "Low" },
+  { value: "high", label: "High" },
+];
+
+interface TriageFormProps {
+  onSubmit?: (values: z.infer<typeof TRIAGE_SCHEMA>) => void;
+}
+
+export function TriageForm({ onSubmit }: TriageFormProps) {
+  const form = useForm({
+    schema: TRIAGE_SCHEMA,
+    defaultValues: { priority: "low", tags: [] },
+  });
+
+  return (
+    <Form
+      form={form}
+      onSubmit={(values) => onSubmit?.(values)}
+      className="flex w-80 flex-col gap-4"
+    >
+      <Form.Select
+        name="priority"
+        label="Priority"
+        options={PRIORITY_OPTIONS}
+        description="How soon it matters."
+      />
+      <Form.TagsSelect name="tags" label="Tags" options={["bug", "ui"]} />
+      <button type="submit">Save</button>
+    </Form>
+  );
+}

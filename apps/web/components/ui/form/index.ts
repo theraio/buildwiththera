@@ -6,3 +6,5 @@ export type { FormDatePickerProps } from "./form-date-picker";
 export type { FormFieldProps, FormFieldRenderProps } from "./form-field";
 export type { FormInputProps } from "./form-input";
 export type { FormRadioGroupProps } from "./form-radio-group";
+export type { FormSelectProps } from "./form-select";
+export type { FormTagsSelectProps } from "./form-tags-select";

@@ -23,6 +23,9 @@ export interface SelectProps {
   onOpenChange?: (open: boolean) => void;
   className?: string;
   contentClassName?: string;
+  id?: string;
+  "aria-labelledby"?: string;
+  "aria-describedby"?: string;
   "aria-invalid"?: boolean;
   /** Names the trigger when no visible label does, e.g. a compact select in a table row. */
   "aria-label"?: string;
