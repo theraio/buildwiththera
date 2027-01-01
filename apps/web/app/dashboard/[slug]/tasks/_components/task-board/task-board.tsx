@@ -6,7 +6,7 @@ import { getErrorMessage } from "~/utils/error-message";
 import TaskBoardView from "~/app/dashboard/[slug]/tasks/_components/task-board-view";
 import type { TaskBoardProps } from "./types";
 
-export default function TaskBoard({ clientId }: TaskBoardProps) {
+export default function TaskBoard({ clientId, view }: TaskBoardProps) {
   const {
     data: tasks,
     isPending,
@@ -35,5 +35,5 @@ export default function TaskBoard({ clientId }: TaskBoardProps) {
     );
   }
 
-  return <TaskBoardView clientId={clientId} tasks={tasks} />;
+  return <TaskBoardView clientId={clientId} tasks={tasks} view={view} />;
 }

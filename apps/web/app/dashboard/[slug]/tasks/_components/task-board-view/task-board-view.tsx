@@ -18,11 +18,18 @@ import { useReducedMotion } from "~/hooks/use-reduced-motion";
 import { useTaskBoard } from "~/app/dashboard/[slug]/tasks/_hooks/use-task-board";
 import { getAnnouncements } from "~/app/dashboard/[slug]/tasks/_utils/get-announcements";
 import BoardColumn from "~/app/dashboard/[slug]/tasks/_components/board-column";
+import TaskListHeader from "~/app/dashboard/[slug]/tasks/_components/task-list-header";
+import TaskListGroup from "~/app/dashboard/[slug]/tasks/_components/task-list-group";
 import TaskDragPreview from "~/app/dashboard/[slug]/tasks/_components/task-drag-preview";
 import { DRAG_INSTRUCTIONS } from "./constants";
+import { listCollisionDetection } from "./utils";
 import type { TaskBoardViewProps } from "./types";
 
-export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
+export default function TaskBoardView({
+  clientId,
+  tasks,
+  view,
+}: TaskBoardViewProps) {
   const dndId = useId();
   const board = useTaskBoard(tasks);
   const reducedMotion = useReducedMotion();
@@ -68,7 +75,9 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
       <DndContext
         id={dndId}
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={
+          view === "list" ? listCollisionDetection : closestCorners
+        }
         accessibility={{
           announcements,
           screenReaderInstructions: { draggable: DRAG_INSTRUCTIONS },
@@ -78,21 +87,42 @@ export default function TaskBoardView({ clientId, tasks }: TaskBoardViewProps) {
         onDragEnd={board.handleDragEnd}
         onDragCancel={board.handleDragCancel}
       >
-        <div className="relative flex items-start gap-4 overflow-x-auto pb-4">
-          {TASK_STATUSES.map((status) => (
-            <BoardColumn
-              key={status}
-              clientId={clientId}
-              status={status}
-              taskIds={board.columns[status]}
-              tasksById={board.tasksById}
-              onOpenTask={setSelectedId}
-              onMoveTask={board.moveCard}
-            />
-          ))}
-        </div>
+        <ConditionalContainer conditional={view === "board"}>
+          <div className="relative flex items-start gap-4 overflow-x-auto pb-4">
+            {TASK_STATUSES.map((status) => (
+              <BoardColumn
+                key={status}
+                clientId={clientId}
+                status={status}
+                taskIds={board.columns[status]}
+                tasksById={board.tasksById}
+                onOpenTask={setSelectedId}
+                onMoveTask={board.moveCard}
+              />
+            ))}
+          </div>
+        </ConditionalContainer>
+        <ConditionalContainer conditional={view === "list"}>
+          {/* One header for every group; below md the whole list scrolls sideways as one. */}
+          <div className="relative overflow-x-auto md:overflow-visible">
+            <div className="flex min-w-[46rem] flex-col gap-6">
+              <TaskListHeader />
+              {TASK_STATUSES.map((status) => (
+                <TaskListGroup
+                  key={status}
+                  clientId={clientId}
+                  status={status}
+                  taskIds={board.columns[status]}
+                  tasksById={board.tasksById}
+                  onOpenTask={setSelectedId}
+                  onMoveTask={board.moveCard}
+                />
+              ))}
+            </div>
+          </div>
+        </ConditionalContainer>
         <DragOverlay dropAnimation={reducedMotion ? null : undefined}>
-          <TaskDragPreview task={activeTask} />
+          <TaskDragPreview task={activeTask} view={view} />
         </DragOverlay>
       </DndContext>
       <TaskSheet
