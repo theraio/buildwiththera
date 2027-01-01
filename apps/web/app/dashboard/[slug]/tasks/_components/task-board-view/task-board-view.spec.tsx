@@ -55,7 +55,9 @@ const TASKS = [
 const COLUMNS = ["Backlog", "Todo", "In progress", "Review", "Done"];
 
 function renderBoard(tasks = TASKS) {
-  return render(<TaskBoardView clientId="client-1" tasks={tasks} />);
+  return render(
+    <TaskBoardView clientId="client-1" tasks={tasks} view="board" />,
+  );
 }
 
 /** The titles of the cards in a column, top to bottom. */
@@ -202,6 +204,7 @@ describe("TaskBoardView", () => {
     rerender(
       <TaskBoardView
         clientId="client-1"
+        view="board"
         tasks={[
           TASKS[1],
           makeTask({
@@ -550,5 +553,59 @@ describe("TaskBoardView", () => {
     await waitFor(() =>
       expect(getCards("Todo")).toEqual(["Write docs", "Fix bug"]),
     );
+  });
+
+  describe("list view", () => {
+    function renderList(tasks = TASKS) {
+      return render(
+        <TaskBoardView clientId="client-1" tasks={tasks} view="list" />,
+      );
+    }
+
+    function getRows(status: string) {
+      return within(
+        screen.getByRole("list", { name: new RegExp(`^${status}`) }),
+      )
+        .queryAllByRole("button", { name: /^(?!Move task)/ })
+        .filter((button) => button.hasAttribute("data-task-open"))
+        // The short ID before the title is hidden from the accessible name.
+        .map((button) => button.textContent?.replace(/^#\S+/, ""));
+    }
+
+    it("groups rows by status in board order, under one header of column names", () => {
+      renderList();
+
+      expect(getRows("Todo")).toEqual(["Write docs", "Fix bug"]);
+      expect(getRows("Review")).toEqual(["Ship it"]);
+      expect(screen.getAllByText("Due date")).toHaveLength(1);
+      expect(
+        screen.queryByRole("combobox", { name: /^Status of/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("drags a row into another status group", async () => {
+      renderList();
+
+      await drag("a", "c", "a");
+
+      expect(getRows("Todo")).toEqual(["Fix bug"]);
+      expect(getRows("Review")).toEqual(["Write docs", "Ship it"]);
+      expect(trpcMocks.taskMove).toHaveBeenCalledWith({
+        id: "a",
+        status: "review",
+        position: 0,
+      });
+    });
+
+    it("opens a task's details from its title", async () => {
+      const user = userEvent.setup();
+      renderList();
+
+      await user.click(screen.getByRole("button", { name: "Write docs" }));
+
+      expect(
+        await screen.findByRole("dialog", { name: "Task details" }),
+      ).toBeInTheDocument();
+    });
   });
 });
