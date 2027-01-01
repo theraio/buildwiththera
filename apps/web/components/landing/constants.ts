@@ -401,9 +401,9 @@ export const LANDING_COPY: Record<Locale, LandingCopy> = {
     },
   },
 };
-/** The lime the page selects text with: every "start a project" call to action wears it. */
+/** The primary Button already wears the lime; on the landing's dark ground its glow reaches further. */
 export const LIME_BUTTON =
-  "rounded-full bg-success-500 font-semibold text-gray-900 shadow-[0_8px_32px_-6px_var(--color-success-500)] hover:bg-success-400";
+  "shadow-[0_8px_32px_-6px_var(--color-action)] hover:shadow-[0_8px_32px_-6px_var(--color-action)]";
 
 /** Window event the loading screen fires as it lifts; the hero waits for it to animate in. */
 export const REVEAL_EVENT = "thera:revealed";

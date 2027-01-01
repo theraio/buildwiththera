@@ -85,7 +85,7 @@ function GrowthStory({ hero, seasons }: GrowthStoryProps) {
               {hero.primary}
             </a>
           </Button>
-          <Button asChild size="lg" variant="outline" className="rounded-full">
+          <Button asChild size="lg" variant="outline">
             <a href="#process" onClick={onSectionLinkClick}>
               {hero.secondary}
             </a>

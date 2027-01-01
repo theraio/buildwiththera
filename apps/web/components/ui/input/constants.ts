@@ -7,7 +7,7 @@ export const inputVariants = cva(
     "flex w-full items-center gap-2", // layout
     "rounded-md border border-input bg-transparent", // shape
     "text-foreground transition-colors", // text
-    "hover:border-primary focus-within:border-primary", // hover & focus state
+    "hover:border-primary focus-within:border-primary focus-within:ring-4 focus-within:ring-action/35", // hover & focus state: the lime halo marks the field in use
     "has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-50", // disabled state
     "has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:outline-2 has-[input[aria-invalid=true]]:focus-within:outline-offset-2 has-[input[aria-invalid=true]]:focus-within:outline-destructive", // invalid state
   ],

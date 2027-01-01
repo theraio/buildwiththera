@@ -23,6 +23,9 @@ colors:
   border: "var(--color-border)"
   input: "var(--color-input)"
   ring: "var(--color-ring)"
+  action: "var(--color-action)"
+  action-hover: "var(--color-action-hover)"
+  action-foreground: "var(--color-action-foreground)"
   service-sd: "var(--color-service-sd)"
   service-ux: "var(--color-service-ux)"
   service-ps: "var(--color-service-ps)"
@@ -72,9 +75,9 @@ spacing:
 
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.primary-foreground}"
-    rounded: "{rounded.md}"
+    backgroundColor: "{colors.action}"
+    textColor: "{colors.action-foreground}"
+    rounded: "{rounded.full}"
     padding: "12px 32px"
   card:
     backgroundColor: "{colors.card}"
@@ -100,7 +103,7 @@ The core is strictly monochrome: **Thera ink** (`#1E1E1E`) on white, and white o
 - Five service colors, one per service line, used as identity accents — never as general decoration or a second "brand" hue.
 - Chillax is mandatory for all brand applications — no substitutions, no second family.
 - Geometric, node-based motifs (pentagon, connected dots, lines); the active node may glow in its service color.
-- Card radius (`{rounded.2xl}`, 16px) is deliberately softer than button radius (`{rounded.md}`, 6px) — echoes the rounded terminals of Chillax and the logo's round nodes.
+- Cards (`{rounded.2xl}`, 16px) hold pill buttons (`{rounded.full}`) and `{rounded.md}` fields — echoes the rounded terminals of Chillax and the logo's round nodes.
 
 ## Colors
 
@@ -126,30 +129,33 @@ Raw scales (50→900, 500 = brand hex): `gray` (neutral, ink at 900), `error` (m
 
 Grays between ink and white are not defined in the brandbook — they are this codebase's extension, kept strictly neutral (no warm or cool tint) to match the grayscale logo treatment.
 
-| Token                            | Light     | Dark      | Use                                                       |
-| -------------------------------- | --------- | --------- | --------------------------------------------------------- |
-| `background`                     | `#FFFFFF` | `#1E1E1E` | Page floor                                                |
-| `card`                           | `#FFFFFF` | `#262626` | Cards, popovers                                           |
-| `popover` / `popover-foreground` | = `card`  | = `card`  | Editor menus and toolbars (alias of `card`)               |
-| `secondary` / `muted`            | `#F4F4F4` | `#2E2E2E` | Secondary buttons, muted panels                           |
-| `accent`                         | `#EBEBEB` | `#383838` | Hover/highlight states                                    |
-| `border`                         | `#DEDEDE` | `#3D3D3D` | Every structural line                                     |
-| `input`                          | `#8A8A8A` | `#8A8A8A` | Control outlines (3.5:1 on white, 4.4:1+ on ink and card) |
-| `foreground` / `card-foreground` | `#1E1E1E` | `#FFFFFF` | Headings and body                                         |
-| `muted-foreground`               | `#6E6E6E` | `#B3B3B3` | Secondary copy, captions (7:1 in dark)                    |
-| `primary` / `ring`               | `#1E1E1E` | `#FFFFFF` | Primary action, active state, focus                       |
-| `primary-foreground`             | `#FFFFFF` | `#1E1E1E` | Text on primary                                           |
-| `destructive`                    | `#D2064A` | `#FF80AA` | Destructive actions/states                                |
-| `destructive-foreground`         | `#FFFFFF` | `#1E1E1E` | Text on destructive (5.4:1 / 7.1:1)                       |
+| Token                            | Light                 | Dark      | Use                                                       |
+| -------------------------------- | --------------------- | --------- | --------------------------------------------------------- |
+| `background`                     | `#FFFFFF`             | `#1E1E1E` | Page floor                                                |
+| `card`                           | `#FFFFFF`             | `#262626` | Cards, popovers                                           |
+| `popover` / `popover-foreground` | = `card`              | = `card`  | Editor menus and toolbars (alias of `card`)               |
+| `secondary` / `muted`            | `#F4F4F4`             | `#2E2E2E` | Secondary buttons, muted panels                           |
+| `accent`                         | `#EBEBEB`             | `#383838` | Hover/highlight states                                    |
+| `border`                         | `#DEDEDE`             | `#3D3D3D` | Every structural line                                     |
+| `input`                          | `#8A8A8A`             | `#8A8A8A` | Control outlines (3.5:1 on white, 4.4:1+ on ink and card) |
+| `foreground` / `card-foreground` | `#1E1E1E`             | `#FFFFFF` | Headings and body                                         |
+| `muted-foreground`               | `#6E6E6E`             | `#B3B3B3` | Secondary copy, captions (7:1 in dark)                    |
+| `primary` / `ring`               | `#1E1E1E`             | `#FFFFFF` | Primary action, active state, focus                       |
+| `primary-foreground`             | `#FFFFFF`             | `#1E1E1E` | Text on primary                                           |
+| `destructive`                    | `#D2064A`             | `#FF80AA` | Destructive actions/states                                |
+| `destructive-foreground`         | `#FFFFFF`             | `#1E1E1E` | Text on destructive (5.4:1 / 7.1:1)                       |
+| `action` / `action-hover`        | `#9BD301` / `#B4DE40` | same      | Primary action fill, current-item marker, focus halo      |
+| `action-foreground`              | `#1E1E1E`             | `#1E1E1E` | Text on action (9.3:1)                                    |
 
 ### Brand
 
 - **Primary** (`{colors.primary}`): Thera ink. Fills primary CTAs and active states. It inverts to white in dark mode, exactly like the negative logo.
 - **Primary Foreground** (`{colors.primary-foreground}`): Text/icon on primary fills.
+- **Action** (`{colors.action}`): the lime the landing selects text with, worn by every primary action across the site (landing CTAs, dashboard, portal) in both themes, always with `{colors.action-foreground}` (ink) text. It is this codebase's one deliberate exception to "service colors are identity only": lime is the _action_ accent, and it also marks the current navigation item (a `size-1.5` node dot) and the focused field (a soft halo). It never carries text on white (1.8:1) and never replaces a real focus outline or border.
 
 ### Service colors
 
-Each service line owns one color. Use it to tag, label or highlight content that belongs to that service — the service name under the logo, a node glow, a tag, a section accent. Never mix two service colors in one element, and never use a service color for generic UI (links, primary buttons, focus).
+Each service line owns one color. Use it to tag, label or highlight content that belongs to that service — the service name under the logo, a node glow, a tag, a section accent. Never mix two service colors in one element, and never use a service color for generic UI (links, focus) — the one exception is `{colors.action}` (lime) for primary actions, see Brand above.
 
 | Token                 | Hex       | Service                          | Meaning (brandbook)                         |
 | --------------------- | --------- | -------------------------------- | ------------------------------------------- |
@@ -234,14 +240,14 @@ Shadows are this codebase's extension. The brand's only "depth" effect is the **
 
 ### Border Radius Scale
 
-| Token            | Value  | Use                                                             |
-| ---------------- | ------ | --------------------------------------------------------------- |
-| `{rounded.full}` | 9999px | Pills, avatars, progress bars, toggles, node dots, the chat FAB |
-| `{rounded.2xl}`  | 16px   | Cards, feature tiles, modals, the chat widget panel             |
-| `{rounded.xl}`   | 12px   | Secondary tiles, tooltips/popovers                              |
-| `{rounded.lg}`   | 8px    | Badges/tags, smaller chrome, color swatches                     |
-| `{rounded.md}`   | 6px    | Buttons, form inputs                                            |
-| `{rounded.sm}`   | 4px    | Fine details                                                    |
+| Token            | Value  | Use                                                        |
+| ---------------- | ------ | ---------------------------------------------------------- |
+| `{rounded.full}` | 9999px | Buttons, pills, avatars, progress bars, toggles, node dots |
+| `{rounded.2xl}`  | 16px   | Cards, feature tiles, modals, the chat widget panel        |
+| `{rounded.xl}`   | 12px   | Secondary tiles, tooltips/popovers                         |
+| `{rounded.lg}`   | 8px    | Badges/tags, smaller chrome, color swatches                |
+| `{rounded.md}`   | 6px    | Form inputs and select-like triggers                       |
+| `{rounded.sm}`   | 4px    | Fine details                                               |
 
 ### Motifs
 
@@ -265,7 +271,8 @@ Shadows are this codebase's extension. The brand's only "depth" effect is the **
 
 **`button-primary`**
 
-- Fill `{colors.primary}`, label `{colors.primary-foreground}`, shape `{rounded.md}` (shadcn `Button` base chrome: `text-sm font-medium`, focus ring)
+- Fill `{colors.action}` (lime), label `{colors.action-foreground}`, shape `{rounded.full}` — the landing's pill — with a soft lime glow below (`shadow-[0_6px_20px_-10px_var(--color-action)]`, longer on the landing's dark hero). Base chrome: `text-sm font-semibold`, ink/white focus outline.
+- Every variant shares the pill: `outline` (`border-foreground/30`) is the secondary action, `ghost` the quiet one, `destructive` fills with `{colors.destructive}`.
 - Padding variants: `px-8 py-3` (standard CTA), `h-12` + `text-base` (larger hero CTA)
 
 ### Cards
@@ -286,7 +293,7 @@ Shadows are this codebase's extension. The brand's only "depth" effect is the **
 ### Inputs & Forms
 
 - `rounded-md border border-input bg-transparent text-foreground` — no filled input background. `{colors.input}` is `#8A8A8A` in both themes so control outlines hold 3:1 (WCAG 1.4.11); the lighter `border` token is for decorative structure only. Sizes track `Button`'s (`sm` `h-9 px-3 text-xs`, default `h-10 px-4 text-sm`, `lg` `h-12 px-4 text-base`).
-- Hover and focus `border-primary`; invalid (`aria-invalid`) `border-destructive` with a destructive focus outline; disabled `opacity-50`.
+- Placeholders in `muted-foreground` so they never read as values. Hover `border-primary`; focus `border-primary` plus a `ring-4 ring-action/35` lime halo; invalid (`aria-invalid`) `border-destructive` with a destructive focus outline; disabled `opacity-50`.
 
 ### Badges
 
@@ -309,14 +316,14 @@ Shadows are this codebase's extension. The brand's only "depth" effect is the **
 - Keep the base monochrome: ink `#1E1E1E` and white, inverted for dark.
 - Use Chillax for everything — headings, body, UI, logo descriptors.
 - Use each service color only to identify its service.
-- Round cards more than buttons — `{rounded.2xl}` containers holding `{rounded.md}` actions.
+- Pill every button and fill the primary one with lime — `{rounded.2xl}` containers holding `{rounded.full}` actions.
 - Respect logo clear space (½ a vertical, 1 a horizontal) and minimum sizes; drop "LLC" when it's small.
 - Theme with semantic tokens; check every new screen in light **and** dark.
 
 ### Don't
 
 - Don't introduce colors outside the Thera palette (grays between ink and white are the only exception).
-- Don't use a service color as a generic accent, link color or primary button.
+- Don't use a service color as a generic accent or link color; lime (`{colors.action}`) is reserved for primary actions and current-item markers.
 - Don't set small text in magenta, orange or lime on white — it fails contrast (see Service colors).
 - Don't substitute or pair Chillax with another typeface.
 - Don't add shadows, glows, outlines, rotation or distortion to the logo.
