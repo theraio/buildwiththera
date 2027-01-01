@@ -73,6 +73,7 @@ export const trpcMocks = {
   taskCommentDelete: vi.fn(),
   leadList: vi.fn(),
   leadGet: vi.fn(),
+  leadUpdate: vi.fn(),
   githubStats: vi.fn(),
   githubInstallationRepos: vi.fn(),
   githubLink: vi.fn(),
@@ -195,6 +196,9 @@ export const trpcModuleMock = {
     lead: {
       list: { useQuery: (...args: unknown[]) => trpcMocks.leadList(...args) },
       get: { useQuery: (...args: unknown[]) => trpcMocks.leadGet(...args) },
+      update: {
+        useMutation: createUseMutation((input) => trpcMocks.leadUpdate(input)),
+      },
     },
     github: {
       stats: {
