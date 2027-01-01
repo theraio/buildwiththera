@@ -31,3 +31,13 @@ export function getPagePath(slug: string, pageId: string): string {
 export function getTasksPath(slug: string): string {
   return joinPath(getWorkspacePath(slug), "tasks");
 }
+
+/**
+ * Gets the URL of one lead's detail page.
+ *
+ * @param id - The lead's id.
+ * @returns The lead path, e.g. `/dashboard/leads/<id>`.
+ */
+export function getLeadPath(id: string): string {
+  return joinPath(ROUTES.LEADS, id);
+}
