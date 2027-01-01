@@ -563,13 +563,17 @@ describe("TaskBoardView", () => {
     }
 
     function getRows(status: string) {
-      return within(
-        screen.getByRole("list", { name: new RegExp(`^${status}`) }),
-      )
-        .queryAllByRole("button", { name: /^(?!Move task)/ })
-        .filter((button) => button.hasAttribute("data-task-open"))
-        // The short ID before the title is hidden from the accessible name.
-        .map((button) => button.textContent?.replace(/^#\S+/, ""));
+      return (
+        within(screen.getByRole("list", { name: new RegExp(`^${status}`) }))
+          .queryAllByRole("button", { name: /^(?!Move task)/ })
+          .filter((button) => button.hasAttribute("data-task-open"))
+          // The short ID before the title is hidden from the accessible name.
+          .map((button) =>
+            button.textContent?.slice(
+              button.querySelector("[aria-hidden]")?.textContent?.length ?? 0,
+            ),
+          )
+      );
     }
 
     it("groups rows by status in board order, under one header of column names", () => {
