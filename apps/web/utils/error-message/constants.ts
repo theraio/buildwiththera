@@ -7,6 +7,7 @@ import { GITHUB_ERRORS } from "@thera/contracts/github";
 import { PAGE_ERRORS } from "@thera/contracts/pages";
 import { PORTAL_ERRORS } from "@thera/contracts/portal";
 import {
+  MAX_COMMENT_LENGTH,
   MAX_LABEL_LENGTH,
   MAX_LABELS,
   MAX_TASK_TITLE_LENGTH,
@@ -44,6 +45,9 @@ export const ERROR_MESSAGES: Record<string, string> = {
   [TASK_ERRORS.labelsInvalid]: `Use up to ${MAX_LABELS} labels of up to ${MAX_LABEL_LENGTH} characters.`,
   [TASK_ERRORS.positionInvalid]: "That position isn't valid.",
   [TASK_ERRORS.notFound]: "That task doesn't exist. It may have been deleted.",
+  [TASK_ERRORS.commentInvalid]: `Write a comment of up to ${MAX_COMMENT_LENGTH.toLocaleString("en-US")} characters.`,
+  [TASK_ERRORS.commentNotFound]:
+    "That comment doesn't exist. It may have been deleted.",
   [ACCESS_ERRORS.idInvalid]: "That access entry doesn't exist.",
   [ACCESS_ERRORS.emailInvalid]: "Enter a valid email address.",
   [ACCESS_ERRORS.emailTaken]: "That email already has access.",

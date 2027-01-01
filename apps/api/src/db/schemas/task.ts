@@ -49,3 +49,20 @@ export const task = appSchema.table(
   },
   (table) => [index("task_client_id_index").on(table.clientId)],
 );
+
+// The owner's internal notes on a task, oldest first. Never shown in the client portal.
+export const taskComment = appSchema.table(
+  "task_comment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    taskId: uuid("task_id")
+      .notNull()
+      .references(() => task.id, { onDelete: "cascade" }),
+    // Markdown text.
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("task_comment_task_id_index").on(table.taskId)],
+);

@@ -50,6 +50,13 @@
       "when": 1798707716719,
       "tag": "0006_create_github_repo_table",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798813038795,
+      "tag": "0007_create_task_comment_table",
+      "breakpoints": true
     }
   ]
 }

@@ -19,6 +19,7 @@ export function makeTask(
     position: 1000,
     createdAt: "2026-01-01T00:00:00.000Z",
     client: { name: "Acme Corp", slug: "acme" },
+    commentCount: 0,
     ...fields,
   };
 }

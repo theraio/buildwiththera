@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { MAX_LABEL_LENGTH, MAX_LABELS, TASK_ERRORS } from "./constants.ts";
 import {
+  MAX_COMMENT_LENGTH,
+  MAX_LABEL_LENGTH,
+  MAX_LABELS,
+  TASK_ERRORS,
+} from "./constants.ts";
+import {
+  createTaskCommentInputSchema,
   createTaskInputSchema,
   moveTaskInputSchema,
   taskFieldsInputSchema,
@@ -147,5 +153,19 @@ describe("task form fields", () => {
     expect(messages(taskTitleInputSchema.safeParse({ title: "  " }))).toEqual([
       TASK_ERRORS.titleInvalid,
     ]);
+  });
+});
+
+describe("task comment", () => {
+  function comment(body: unknown) {
+    return createTaskCommentInputSchema.safeParse({ taskId: ID, body });
+  }
+
+  it("is trimmed markdown, required and at most 10,000 characters", () => {
+    expect(comment("  **Done**  ").data?.body).toBe("**Done**");
+    expect(messages(comment("   "))).toEqual([TASK_ERRORS.commentInvalid]);
+    expect(comment("a".repeat(MAX_COMMENT_LENGTH)).success).toBe(true);
+    expect(comment("a".repeat(MAX_COMMENT_LENGTH + 1)).success).toBe(false);
+    expect(messages(comment("a\u0000b"))).toEqual([TASK_ERRORS.commentInvalid]);
   });
 });
