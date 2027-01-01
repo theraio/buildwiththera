@@ -73,7 +73,7 @@ describe("WorkspaceSidebar", () => {
     });
   });
 
-  it("shows a way back, the client, the workspace links and its pages in order", () => {
+  it("shows the client, the workspace links and its pages in order", () => {
     renderSidebar();
     const sidebar = screen.getByRole("navigation", { name: "Workspace" });
 
@@ -84,7 +84,6 @@ describe("WorkspaceSidebar", () => {
         .getAllByRole("link")
         .map((link) => link.textContent),
     ).toEqual([
-      "All clients",
       "Tasks",
       "GitHub",
       "Settings",
@@ -92,10 +91,6 @@ describe("WorkspaceSidebar", () => {
       "Contract",
       "Notes",
     ]);
-    expect(screen.getByRole("link", { name: "All clients" })).toHaveAttribute(
-      "href",
-      "/dashboard",
-    );
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/dashboard/acme/settings",
@@ -154,6 +149,13 @@ describe("WorkspaceSidebar", () => {
       ),
     );
     expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it("shows a loading state until the client loads", () => {
+    trpcMocks.clientGet.mockReturnValue({ data: undefined });
+    render(<WorkspaceSidebar slug="acme" />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading workspace");
   });
 
   it("shows a loading state while the pages load", () => {

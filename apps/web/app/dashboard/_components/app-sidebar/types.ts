@@ -1,4 +1,4 @@
-export interface DashboardTopBarProps {
+export interface AppSidebarProps {
   userName: string;
   userEmail: string;
 }

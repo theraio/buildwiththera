@@ -2,23 +2,28 @@
 
 import { usePathname } from "next/navigation";
 import { ROUTES } from "~/app/_constants/routes";
-import NavLink from "../../nav-link";
+import NavLink from "~/app/dashboard/_components/nav-link";
 import { DASHBOARD_LINKS } from "./constants";
 
 export default function DashboardNav() {
   const pathname = usePathname();
-  const onMyTasks = pathname.startsWith(ROUTES.TASKS);
+  // Inside a client the lit item is the client's own section, so Clients only lights on the list.
+  const activeHref = pathname.startsWith(ROUTES.TASKS)
+    ? ROUTES.TASKS
+    : pathname === ROUTES.DASHBOARD
+      ? ROUTES.DASHBOARD
+      : undefined;
 
   return (
     <nav aria-label="Dashboard">
-      <ul className="flex items-center gap-1">
+      <ul className="flex flex-col gap-0.5">
         {DASHBOARD_LINKS.map(({ label, href, Icon }) => (
           <li key={href}>
             <NavLink
               href={href}
-              active={href === ROUTES.TASKS ? onMyTasks : !onMyTasks}
+              active={href === activeHref}
               icon={<Icon />}
-              className="h-9 rounded-full px-3.5"
+              className="h-8 rounded-lg px-2"
             >
               {label}
             </NavLink>

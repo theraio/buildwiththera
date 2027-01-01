@@ -24,20 +24,27 @@ export default function UserMenu({ name, email }: UserMenuProps) {
 
   return (
     <Popover
-      align="end"
+      side="top"
+      align="start"
       contentLabel="Account"
       contentClassName="flex w-72 flex-col gap-3"
       trigger={
         <button
           type="button"
           aria-label="Account menu"
-          className={`rounded-full transition-shadow hover:ring-2 hover:ring-border ${FOCUS_RING}`}
+          className={`flex w-full min-w-0 items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-accent/60 ${FOCUS_RING}`}
         >
           <Avatar
             size="sm"
             fallback={getInitials(name)}
             fallbackClassName="bg-secondary text-xs font-semibold text-secondary-foreground"
           />
+          <span
+            title={name}
+            className="min-w-0 flex-1 truncate text-sm font-medium text-foreground"
+          >
+            {name}
+          </span>
         </button>
       }
     >
