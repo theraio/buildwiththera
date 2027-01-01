@@ -2,7 +2,12 @@
 
 import { joinPath } from "@thera/contracts/routes";
 import { useParams, usePathname, useRouter } from "next/navigation";
-import { Avatar, Button, ConditionalContainer } from "~/components/ui";
+import {
+  Avatar,
+  Button,
+  Combobox,
+  ConditionalContainer,
+} from "~/components/ui";
 import { PlusIcon } from "~/components/icons";
 import NavLink, {
   SIDEBAR_LINK_CLASS,
@@ -33,6 +38,7 @@ export default function WorkspaceSidebar({
     { slug },
     { initialData: initialClient },
   );
+  const { data: clients } = trpc.client.list.useQuery();
   const { data: pages, error } = trpc.page.tree.useQuery(
     { clientId: client?.id ?? "" },
     { enabled: Boolean(client) },
@@ -60,6 +66,10 @@ export default function WorkspaceSidebar({
     );
   }
 
+  function handleSwitchClient(nextSlug: string | null) {
+    if (nextSlug && nextSlug !== slug) router.push(getWorkspacePath(nextSlug));
+  }
+
   function handleCreatePage() {
     if (client)
       createPage.mutate({ clientId: client.id, title: NEW_PAGE_TITLE });
@@ -76,13 +86,22 @@ export default function WorkspaceSidebar({
           fallback={getInitials(client.name)}
           fallbackClassName="bg-secondary text-xs font-semibold text-secondary-foreground"
         />
-        <div className="flex min-w-0 flex-col items-start gap-1">
-          <span
-            title={client.name}
-            className="max-w-full truncate text-sm font-semibold text-foreground"
-          >
-            {client.name}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <span id="workspace-client-switcher" className="sr-only">
+            Switch client
           </span>
+          <Combobox
+            aria-labelledby="workspace-client-switcher"
+            value={slug}
+            onValueChange={handleSwitchClient}
+            options={(clients ?? [client]).map(({ slug: value, name }) => ({
+              value,
+              label: name,
+            }))}
+            searchPlaceholder="Search clients"
+            emptyMessage="No clients found"
+            className="h-auto w-full border-transparent bg-transparent px-1 py-0.5 text-sm font-semibold"
+          />
           <ClientStatusBadge status={client.status} />
         </div>
       </div>
