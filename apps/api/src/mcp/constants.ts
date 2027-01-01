@@ -21,3 +21,7 @@ export const MCP_TOOL_DESCRIPTIONS = {
   listServices:
     "Lists the services the studio offers. Base each lead's howWeHelp on these.",
 } as const;
+
+// The JSON-RPC code Better Auth's own 401 uses; the 403 bodies match it.
+export const MCP_ERROR_CODE = -32000;
+export const MCP_FORBIDDEN_MESSAGE = "Forbidden";

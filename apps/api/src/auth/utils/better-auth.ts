@@ -1,6 +1,6 @@
 import { OTP_LENGTH } from "@thera/contracts/auth";
 import { mcp } from "@better-auth/mcp";
-import { API_PATHS, joinPath, PROXY_PATHS } from "@thera/contracts/routes";
+import { API_PATHS } from "@thera/contracts/routes";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { emailOTP } from "better-auth/plugins/email-otp";
@@ -38,6 +38,7 @@ import {
 } from "../constants.ts";
 import type { AuthConfig } from "../types.ts";
 import { createOtpBeforeHook, otpAfterHook } from "./otp-hooks.ts";
+import { getMcpResource } from "./mcp-resource.ts";
 import { isOwnerUser, ownerOnlyOAuth } from "./oauth-owner.ts";
 import { createOtpGuard } from "./otp-guard.ts";
 import { createSendVerificationOtp } from "./otp-send.ts";
@@ -110,7 +111,7 @@ export function createAuth(
       mcp({
         loginPage: OAUTH_LOGIN_PAGE,
         consentPage: OAUTH_CONSENT_PAGE,
-        resource: joinPath(baseUrl, PROXY_PATHS.mcp),
+        resource: getMcpResource(config),
         // The connector registers itself: claude.ai sends no credentials (redirects are limited
         // to its callback by `ownerOnlyOAuth`).
         allowDynamicClientRegistration: true,
