@@ -64,6 +64,13 @@
       "when": 1798817680692,
       "tag": "0008_add_urgent_task_priority",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798823628510,
+      "tag": "0009_create_lead_table",
+      "breakpoints": true
     }
   ]
 }
