@@ -172,6 +172,10 @@
   /* Control outlines (inputs, radios) need 3:1 against the surface (WCAG 1.4.11); gray-500 gives 3.5:1 on white. */
   --color-input: var(--color-gray-500);
   --color-ring: var(--color-base-black);
+  /* The landing's lime, worn by every primary action in both themes; ink text on it is 9.3:1. */
+  --color-action: var(--color-success-500);
+  --color-action-hover: var(--color-success-400);
+  --color-action-foreground: var(--color-gray-900);
 
   /* Typography — Chillax is the only brand typeface (loaded in app/layout.tsx) */
   --font-sans: var(--font-chillax), ui-sans-serif, system-ui, sans-serif;
