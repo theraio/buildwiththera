@@ -7,3 +7,6 @@ export const NAV_LINK_ACTIVE_CLASS =
 
 export const NAV_LINK_IDLE_CLASS =
   "text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground";
+
+/** Shape of a link in the sidebar's lists. */
+export const SIDEBAR_LINK_CLASS = "h-8 rounded-lg px-2";
