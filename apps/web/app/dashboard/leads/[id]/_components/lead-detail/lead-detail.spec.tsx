@@ -12,6 +12,7 @@ import LeadDetail from "./lead-detail";
 
 const toast = vi.hoisted(() => ({ error: vi.fn() }));
 
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("~/hooks/use-toast", () => ({ useToast: () => toast }));
 vi.mock(
   "~/widgets/trpc/client",
@@ -26,6 +27,18 @@ function trpcCodeError(code: string) {
 
 describe("LeadDetail", () => {
   beforeEach(resetTrpcMocks);
+
+  it("offers to create the workspace, or to open it once the lead has a client", () => {
+    trpcMocks.leadGet.mockReturnValue({
+      data: makeLeadRecord({ id: "7", client: { slug: "acme" } }),
+      isPending: false,
+    });
+    render(<LeadDetail id="7" />);
+
+    expect(
+      screen.getByRole("link", { name: "Open workspace" }),
+    ).toHaveAttribute("href", "/dashboard/acme");
+  });
 
   it("shows the lead's name, Instagram link and status, and asks for it by id", () => {
     trpcMocks.leadGet.mockReturnValue({

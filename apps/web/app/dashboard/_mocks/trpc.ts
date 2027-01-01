@@ -74,6 +74,7 @@ export const trpcMocks = {
   leadList: vi.fn(),
   leadGet: vi.fn(),
   leadUpdate: vi.fn(),
+  leadConvert: vi.fn(),
   githubStats: vi.fn(),
   githubInstallationRepos: vi.fn(),
   githubLink: vi.fn(),
@@ -198,6 +199,9 @@ export const trpcModuleMock = {
       get: { useQuery: (...args: unknown[]) => trpcMocks.leadGet(...args) },
       update: {
         useMutation: createUseMutation((input) => trpcMocks.leadUpdate(input)),
+      },
+      convert: {
+        useMutation: createUseMutation((input) => trpcMocks.leadConvert(input)),
       },
     },
     github: {

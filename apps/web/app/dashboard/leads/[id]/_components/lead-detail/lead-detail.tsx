@@ -11,6 +11,7 @@ import LeadNotes from "../lead-notes";
 import LeadSection from "../lead-section";
 import LeadSources from "../lead-sources";
 import LeadStatusSelect from "../lead-status-select";
+import LeadWorkspaceAction from "../lead-workspace-action";
 import { INSTAGRAM_URL, LEAD_SECTIONS } from "./constants";
 import type { LeadDetailProps } from "./types";
 
@@ -71,6 +72,7 @@ export default function LeadDetail({ id }: LeadDetailProps) {
           </a>
           <LeadStatusBadge status={lead.status} />
           <LeadStatusSelect lead={lead} />
+          <LeadWorkspaceAction lead={lead} />
         </div>
       </header>
       {LEAD_SECTIONS.map(({ title, field }) => (
