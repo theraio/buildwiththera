@@ -28,6 +28,7 @@ export type {
   FormComboboxProps,
   FormDatePickerProps,
   FormFieldProps,
+  FormFieldRenderProps,
   FormInputProps,
   FormProps,
   FormRadioGroupProps,

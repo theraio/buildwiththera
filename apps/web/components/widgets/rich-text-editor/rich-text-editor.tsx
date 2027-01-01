@@ -16,6 +16,9 @@ export default function RichTextEditor({
   readOnly = false,
   uploadFile,
   resolveFileUrl,
+  focusOutline = true,
+  flush = false,
+  compact = false,
   "aria-label": ariaLabel,
 }: RichTextEditorProps) {
   const { resolvedTheme } = useTheme();
@@ -54,6 +57,10 @@ export default function RichTextEditor({
         theme={resolvedTheme === "dark" ? "dark" : "light"}
         className="thera-editor ph-no-capture"
         editable={!readOnly}
+        sideMenu={!compact}
+        data-focus-outline={focusOutline}
+        data-flush={flush || compact || undefined}
+        data-compact={compact || undefined}
         onChange={handleChange}
       />
     </>

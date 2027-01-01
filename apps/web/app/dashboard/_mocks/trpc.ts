@@ -68,6 +68,9 @@ export const trpcMocks = {
   taskUpdate: vi.fn(),
   taskMove: vi.fn(),
   taskDelete: vi.fn(),
+  taskCommentList: vi.fn(),
+  taskCommentCreate: vi.fn(),
+  taskCommentDelete: vi.fn(),
   githubStats: vi.fn(),
   githubInstallationRepos: vi.fn(),
   githubLink: vi.fn(),
@@ -84,6 +87,7 @@ export function resetTrpcMocks() {
   trpcMocks.pageGet.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.taskList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.taskGet.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.taskCommentList.mockReturnValue({ data: [], isPending: false });
   trpcMocks.accessList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.portalPages.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.githubStats.mockReturnValue({ data: undefined, isPending: true });
@@ -167,6 +171,21 @@ export const trpcModuleMock = {
       },
       delete: {
         useMutation: createUseMutation((input) => trpcMocks.taskDelete(input)),
+      },
+    },
+    taskComment: {
+      list: {
+        useQuery: (...args: unknown[]) => trpcMocks.taskCommentList(...args),
+      },
+      create: {
+        useMutation: createUseMutation((input) =>
+          trpcMocks.taskCommentCreate(input),
+        ),
+      },
+      delete: {
+        useMutation: createUseMutation((input) =>
+          trpcMocks.taskCommentDelete(input),
+        ),
       },
     },
     github: {

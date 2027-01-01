@@ -61,3 +61,13 @@
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
+
+/* Where the caret (or the surrounding box) already shows focus. */
+.thera-editor[data-focus-outline="false"]:focus-within {
+  outline: none;
+}
+
+/* Text starts at the container's edge (BlockNote's own stylesheet is unlayered, so this lives here). */
+.thera-editor[data-flush] .bn-editor {
+  padding-inline: 0;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Sheet } from "~/components/ui";
+import { SheetCore } from "~/components/ui/sheet";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
 import TaskForm from "~/app/dashboard/_components/task-form";
 import type { TaskSheetProps } from "./types";
@@ -24,25 +24,26 @@ export default function TaskSheet({ task, onOpenChange }: TaskSheetProps) {
     (opener ?? document.querySelector<HTMLElement>("main h1"))?.focus();
   }
 
+  function handleDeleted() {
+    deletedRef.current = true;
+    onOpenChange(false);
+  }
+
   if (!shown) return null;
 
   return (
-    <Sheet
-      open={task !== undefined}
-      onOpenChange={onOpenChange}
-      title="Task details"
-      description={`${shown.client.name} · ${TASK_STATUS_LABELS[shown.status]}`}
-      className="max-w-xl"
-      onCloseAutoFocus={handleCloseAutoFocus}
-    >
-      <TaskForm
-        key={shown.id}
-        task={shown}
-        onDeleted={() => {
-          deletedRef.current = true;
-          onOpenChange(false);
-        }}
-      />
-    </Sheet>
+    <SheetCore open={task !== undefined} onOpenChange={onOpenChange}>
+      <SheetCore.Content
+        open={task !== undefined}
+        onCloseAutoFocus={handleCloseAutoFocus}
+        className="max-w-5xl gap-0 p-0"
+      >
+        <SheetCore.Title className="sr-only">Task details</SheetCore.Title>
+        <SheetCore.Description className="sr-only">
+          {`${shown.client.name} · ${TASK_STATUS_LABELS[shown.status]}`}
+        </SheetCore.Description>
+        <TaskForm key={shown.id} task={shown} onDeleted={handleDeleted} />
+      </SheetCore.Content>
+    </SheetCore>
   );
 }

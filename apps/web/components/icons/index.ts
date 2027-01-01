@@ -1,3 +1,4 @@
+export { default as ArrowUpIcon } from "./arrow-up";
 export { default as CalendarIcon } from "./calendar";
 export { default as CheckIcon } from "./check";
 export { default as ChevronDownIcon } from "./chevron-down";
@@ -24,6 +25,7 @@ export { default as SquareKanbanIcon } from "./square-kanban";
 export { default as SunIcon } from "./sun";
 export { default as ThumbsDownIcon } from "./thumbs-down";
 export { default as ThumbsUpIcon } from "./thumbs-up";
+export { default as TrashIcon } from "./trash";
 export { default as UsersIcon } from "./users";
 export { default as XIcon } from "./x";
 export type { IconProps } from "./icon-props";
