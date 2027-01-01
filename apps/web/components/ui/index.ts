@@ -32,6 +32,8 @@ export type {
   FormInputProps,
   FormProps,
   FormRadioGroupProps,
+  FormSelectProps,
+  FormTagsSelectProps,
 } from "./form";
 export { Input } from "./input";
 export type { InputProps } from "./input";
@@ -43,6 +45,8 @@ export { Select } from "./select";
 export type { SelectOption, SelectOptionGroup, SelectProps } from "./select";
 export { Sheet } from "./sheet";
 export type { SheetProps } from "./sheet";
+export { TagsSelect } from "./tags-select";
+export type { TagsSelectProps } from "./tags-select";
 export { Toaster } from "./toast";
 export type { ToasterProps } from "./toast";
 export { Tooltip } from "./tooltip";

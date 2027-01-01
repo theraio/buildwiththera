@@ -9,6 +9,7 @@ import {
   RepoForm,
   RequiredPlanForm,
   ScheduleForm,
+  TriageForm,
 } from "./mocks";
 
 /**
@@ -427,6 +428,39 @@ describe("Form", () => {
         "Pick a repository.",
       );
       expect(onSubmit).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("select and tags fields", () => {
+    it("names each trigger with its label and links the select's description", () => {
+      render(<TriageForm />);
+
+      const priority = screen.getByRole("combobox", { name: "Priority" });
+      expect(priority).toHaveTextContent("Low");
+      expect(priority).toHaveAccessibleDescription("How soon it matters.");
+      expect(screen.getByRole("combobox", { name: "Tags" })).toHaveTextContent(
+        "Empty",
+      );
+    });
+
+    it("submits the picked option and the chosen tags", async () => {
+      const onSubmit = vi.fn();
+      const user = userEvent.setup();
+      render(<TriageForm onSubmit={onSubmit} />);
+
+      await user.click(screen.getByRole("combobox", { name: "Priority" }));
+      await user.click(screen.getByRole("option", { name: "High" }));
+      await user.click(screen.getByRole("combobox", { name: "Tags" }));
+      await user.click(screen.getByRole("option", { name: "ui" }));
+      await user.keyboard("{Escape}");
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() =>
+        expect(onSubmit).toHaveBeenCalledWith({
+          priority: "high",
+          tags: ["ui"],
+        }),
+      );
     });
   });
 });

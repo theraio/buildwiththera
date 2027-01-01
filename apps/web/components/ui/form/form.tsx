@@ -12,6 +12,8 @@ import FormError from "./form-error";
 import FormField from "./form-field";
 import FormInput from "./form-input";
 import FormRadioGroup from "./form-radio-group";
+import FormSelect from "./form-select";
+import FormTagsSelect from "./form-tags-select";
 import type { FormProps } from "./types";
 import { getFocusTarget } from "./utils";
 
@@ -96,5 +98,7 @@ export default createNamespaceComponent(Form, {
   ChipsInput: FormChipsInput,
   Combobox: FormCombobox,
   RadioGroup: FormRadioGroup,
+  Select: FormSelect,
+  TagsSelect: FormTagsSelect,
   Error: FormError,
 });
