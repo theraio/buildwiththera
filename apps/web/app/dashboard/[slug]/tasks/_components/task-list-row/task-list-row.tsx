@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  MAX_TASK_POSITION,
-  type TaskPriority,
-  type TaskStatus,
-} from "@thera/contracts/tasks";
+import type { TaskPriority } from "@thera/contracts/tasks";
 import { MessageSquareIcon } from "~/components/icons";
 import { ConditionalContainer, Select } from "~/components/ui";
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-} from "~/app/dashboard/_constants/tasks";
+import { TASK_PRIORITY_OPTIONS } from "~/app/dashboard/_constants/tasks";
+import { TASK_LIST_GRID } from "~/app/dashboard/[slug]/tasks/_constants/task-list-columns";
 import { useToast } from "~/hooks/use-toast";
 import { cn } from "~/utils/cn";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
@@ -22,48 +16,42 @@ import type { TaskListRowProps } from "./types";
 const COMPACT_SELECT =
   "h-8 w-auto gap-1 rounded-full border-transparent px-2.5 text-xs font-medium hover:border-input";
 
-export default function TaskListRow({ task, onOpen }: TaskListRowProps) {
+export default function TaskListRow({
+  task,
+  handle,
+  menu,
+  onOpen,
+  state = "idle",
+}: TaskListRowProps) {
   const toast = useToast();
   const invalidate = useInvalidate();
-  const onSettled = {
+  const updateTask = trpc.task.update.useMutation({
     onSuccess: () => invalidate(trpc.task.list),
-    onError: (error: { message: string }) =>
-      toast.error(getErrorMessage(error.message)),
-  };
-  const updateTask = trpc.task.update.useMutation(onSettled);
-  const moveTask = trpc.task.move.useMutation(onSettled);
-
-  function handleOpen() {
-    onOpen(task.id);
-  }
+    onError: (error) => toast.error(getErrorMessage(error.message)),
+  });
+  const isPlaceholder = state === "placeholder";
 
   function handlePriorityChange(priority: string) {
     updateTask.mutate({ id: task.id, priority: priority as TaskPriority });
   }
 
-  // A new status puts the task at the bottom of that column; the server clamps the position.
-  function handleStatusChange(status: string) {
-    moveTask.mutate({
-      id: task.id,
-      status: status as TaskStatus,
-      position: MAX_TASK_POSITION,
-    });
-  }
-
   return (
-    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-2 md:grid-cols-[7.5rem_minmax(0,1fr)_auto_auto_6.5rem_3rem]">
-      <Select
-        aria-label={`Status of ${task.title}`}
-        value={task.status}
-        options={TASK_STATUS_OPTIONS}
-        onValueChange={handleStatusChange}
-        disabled={moveTask.isPending}
-        className={COMPACT_SELECT}
-      />
+    <div
+      className={cn(
+        TASK_LIST_GRID,
+        "min-h-11 bg-card pr-1",
+        isPlaceholder && "bg-accent/60 [&>*:not(:first-child)]:invisible",
+        state === "overlay" && "rounded-xl border border-input shadow-xl",
+      )}
+    >
+      <div className={cn("flex self-stretch", isPlaceholder && "opacity-0")}>
+        {handle}
+      </div>
       <button
         type="button"
-        onClick={handleOpen}
+        onClick={onOpen}
         data-task-open={task.id}
+        tabIndex={onOpen ? 0 : -1}
         className={cn(
           "truncate rounded-sm text-left text-sm font-medium text-foreground hover:underline",
           FOCUS_RING,
@@ -76,28 +64,25 @@ export default function TaskListRow({ task, onOpen }: TaskListRowProps) {
         value={task.priority}
         options={TASK_PRIORITY_OPTIONS}
         onValueChange={handlePriorityChange}
-        disabled={updateTask.isPending}
+        disabled={updateTask.isPending || state !== "idle"}
         className={COMPACT_SELECT}
       />
-      <ul
-        aria-label="Labels"
-        className="col-span-3 flex min-w-0 flex-wrap gap-1 md:col-span-1 md:flex-nowrap"
-      >
+      <ul aria-label="Labels" className="flex min-w-0 gap-1 overflow-hidden">
         {task.labels.map((label) => (
           <li
             key={label}
-            className="max-w-32 truncate rounded-full border border-input px-2 py-0.5 text-xs text-muted-foreground"
+            className="max-w-28 shrink-0 truncate rounded-full border border-input px-2 py-0.5 text-xs text-muted-foreground"
           >
             {label}
           </li>
         ))}
       </ul>
-      <span className="text-xs text-muted-foreground max-md:col-span-2 md:text-right">
+      <span className="text-sm text-muted-foreground">
         {task.dueDate
           ? formatDate(parseDateOnly(task.dueDate), DATE_FORMATS.MEDIUM)
-          : "No date"}
+          : "—"}
       </span>
-      <span className="flex items-center justify-end gap-1 text-xs text-muted-foreground tabular-nums">
+      <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
         <ConditionalContainer conditional={task.commentCount > 0}>
           <MessageSquareIcon className="size-3.5" />
           {task.commentCount}
@@ -106,6 +91,7 @@ export default function TaskListRow({ task, onOpen }: TaskListRowProps) {
           </span>
         </ConditionalContainer>
       </span>
-    </li>
+      <div className="flex justify-end">{menu}</div>
+    </div>
   );
 }

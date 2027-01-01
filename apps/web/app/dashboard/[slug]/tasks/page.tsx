@@ -30,7 +30,7 @@ export default async function TasksPage({
         title="Tasks"
         description={
           view === "list"
-            ? "Change a task's status or priority right in its row; open it for the rest."
+            ? "Drag rows between statuses, or use a row's menu to move it."
             : "Drag cards between columns, or use a card's menu to move it."
         }
         actions={<TaskViewToggle tasksPath={getTasksPath(slug)} view={view} />}
