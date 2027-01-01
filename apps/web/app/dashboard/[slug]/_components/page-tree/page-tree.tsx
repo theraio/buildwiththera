@@ -51,10 +51,10 @@ export default function PageTree({
             <li key={node.id}>
               <div
                 className={cn(
-                  "flex items-center rounded-md text-sm transition-colors",
+                  "flex items-center rounded-lg text-sm transition-colors",
                   isActive
                     ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground",
                 )}
                 style={{
                   paddingInlineStart: `calc(var(--spacing) * ${depth * 3})`,
@@ -68,7 +68,7 @@ export default function PageTree({
                     aria-label={`Toggle ${node.title} subpages`}
                     onClick={() => toggle(node.id)}
                     className={cn(
-                      "grid size-6 shrink-0 place-items-center rounded-md",
+                      "grid size-6 shrink-0 place-items-center rounded-lg",
                       FOCUS_RING_INSET,
                     )}
                   >
@@ -87,7 +87,7 @@ export default function PageTree({
                   href={getPagePath(slug, node.id)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex min-w-0 flex-1 items-center gap-2 rounded-md py-1 pr-2",
+                    "flex min-w-0 flex-1 items-center gap-2 rounded-lg py-1.5 pr-2",
                     isActive && "font-medium",
                     FOCUS_RING_INSET,
                   )}
@@ -101,6 +101,12 @@ export default function PageTree({
                   <span title={node.title} className="truncate">
                     {node.title}
                   </span>
+                  <ConditionalContainer conditional={isActive}>
+                    <span
+                      aria-hidden
+                      className="ml-auto size-1.5 shrink-0 rounded-full bg-action shadow-[0_0_8px_1px_var(--color-action)]"
+                    />
+                  </ConditionalContainer>
                 </Link>
               </div>
               <ConditionalContainer conditional={hasChildren && isExpanded}>

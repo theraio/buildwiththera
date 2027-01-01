@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ROUTES } from "~/app/_constants/routes";
+import { ThemeToggle } from "~/components/theme-toggle";
 import { Avatar, Button, Popover } from "~/components/ui";
 import { authClient } from "~/widgets/auth/client";
 import { FOCUS_RING } from "~/utils/focus-ring";
@@ -25,12 +26,12 @@ export default function UserMenu({ name, email }: UserMenuProps) {
     <Popover
       align="end"
       contentLabel="Account"
-      contentClassName="flex w-64 flex-col gap-3"
+      contentClassName="flex w-72 flex-col gap-3"
       trigger={
         <button
           type="button"
           aria-label="Account menu"
-          className={`rounded-full ${FOCUS_RING}`}
+          className={`rounded-full transition-shadow hover:ring-2 hover:ring-border ${FOCUS_RING}`}
         >
           <Avatar
             size="sm"
@@ -50,6 +51,10 @@ export default function UserMenu({ name, email }: UserMenuProps) {
         <p title={email} className="truncate text-xs text-muted-foreground">
           {email}
         </p>
+      </div>
+      <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
+        <span className="text-xs text-muted-foreground">Theme</span>
+        <ThemeToggle />
       </div>
       <Button
         type="button"

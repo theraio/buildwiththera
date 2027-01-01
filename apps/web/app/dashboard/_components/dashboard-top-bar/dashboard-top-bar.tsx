@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "~/app/_constants/routes";
-import { ThemeToggle } from "~/components/theme-toggle";
 import { FOCUS_RING } from "~/utils/focus-ring";
 import UserMenu from "../user-menu";
-import { LINK_CLASS } from "./constants";
+import DashboardNav from "./dashboard-nav";
 import type { DashboardTopBarProps } from "./types";
 
 export default function DashboardTopBar({
@@ -12,37 +11,33 @@ export default function DashboardTopBar({
   userEmail,
 }: DashboardTopBarProps) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-background px-4">
-      <nav aria-label="Dashboard" className="flex items-center gap-4">
-        <Link
-          href={ROUTES.DASHBOARD}
-          aria-label="thera dashboard"
-          className={`rounded-sm ${FOCUS_RING}`}
-        >
-          {/* Primary logo without "LLC" (under 32px high); swapped by theme since the SVGs are single-colour. */}
-          <Image
-            src="/brand/thera-horizontal.svg"
-            alt=""
-            width={87}
-            height={26}
-            className="dark:hidden"
-            priority
-          />
-          <Image
-            src="/brand/thera-horizontal-white.svg"
-            alt=""
-            width={87}
-            height={26}
-            className="hidden dark:block"
-            priority
-          />
-        </Link>
-        <Link href={ROUTES.TASKS} className={LINK_CLASS}>
-          My tasks
-        </Link>
-      </nav>
-      <div className="flex items-center gap-3">
-        <ThemeToggle />
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/85 px-3 backdrop-blur-xl backdrop-saturate-150 sm:gap-5 sm:px-5">
+      <Link
+        href={ROUTES.DASHBOARD}
+        aria-label="thera dashboard"
+        className={`shrink-0 rounded-sm ${FOCUS_RING}`}
+      >
+        {/* Primary logo without "LLC" (under 32px high); swapped by theme since the SVGs are single-colour. */}
+        <Image
+          src="/brand/thera-horizontal.svg"
+          alt=""
+          width={87}
+          height={26}
+          className="dark:hidden"
+          priority
+        />
+        <Image
+          src="/brand/thera-horizontal-white.svg"
+          alt=""
+          width={87}
+          height={26}
+          className="hidden dark:block"
+          priority
+        />
+      </Link>
+      <span aria-hidden className="h-5 w-px shrink-0 bg-border max-sm:hidden" />
+      <DashboardNav />
+      <div className="ml-auto">
         <UserMenu name={userName} email={userEmail} />
       </div>
     </header>

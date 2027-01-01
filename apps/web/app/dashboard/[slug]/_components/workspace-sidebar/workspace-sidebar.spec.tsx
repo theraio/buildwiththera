@@ -73,7 +73,7 @@ describe("WorkspaceSidebar", () => {
     });
   });
 
-  it("shows the client, its pages in order and the workspace links", () => {
+  it("shows a way back, the client, the workspace links and its pages in order", () => {
     renderSidebar();
     const sidebar = screen.getByRole("navigation", { name: "Workspace" });
 
@@ -84,13 +84,18 @@ describe("WorkspaceSidebar", () => {
         .getAllByRole("link")
         .map((link) => link.textContent),
     ).toEqual([
-      "Onboarding",
-      "Contract",
-      "Notes",
+      "All clients",
       "Tasks",
       "GitHub",
       "Settings",
+      "Onboarding",
+      "Contract",
+      "Notes",
     ]);
+    expect(screen.getByRole("link", { name: "All clients" })).toHaveAttribute(
+      "href",
+      "/dashboard",
+    );
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute(
       "href",
       "/dashboard/acme/settings",
