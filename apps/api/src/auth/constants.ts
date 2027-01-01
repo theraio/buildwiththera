@@ -58,3 +58,35 @@ export const OTP_REWRITTEN_CODES: readonly string[] = [
   "OTP_EXPIRED",
   "TOO_MANY_ATTEMPTS",
 ];
+
+// Web pages the authorization flow sends the owner to.
+export const OAUTH_LOGIN_PAGE = "/login";
+export const OAUTH_CONSENT_PAGE = "/consent";
+
+// Better Auth's OAuth provider endpoints, under `API_PATHS.auth`.
+export const OAUTH_REGISTER_PATH = "/oauth2/register";
+// Where a browser grants (or starts, or resumes) an authorization: owner sessions only.
+export const OAUTH_GRANT_PATHS: ReadonlySet<string> = new Set([
+  "/oauth2/authorize",
+  "/oauth2/consent",
+  "/oauth2/continue",
+]);
+// The `jwt` plugin's session-to-JWT endpoint; nothing here uses it.
+export const JWT_TOKEN_PATH = "/token";
+
+// Dynamic client registration is open (claude.ai sends no credentials), so the only redirect a
+// client may register is the connector's own callback.
+export const OAUTH_ALLOWED_REDIRECT_URIS: readonly string[] = [
+  "https://claude.ai/api/mcp/auth_callback",
+];
+
+// The web origin, when `BETTER_AUTH_URL` is unset (dev only): the MCP resource needs a URL.
+export const DEV_AUTH_ORIGIN = "http://localhost:3000";
+
+// Fields an anonymous registration may not set: they add redirects, callbacks or keys beyond the callback.
+export const OAUTH_FORBIDDEN_REGISTER_FIELDS: readonly string[] = [
+  "post_logout_redirect_uris",
+  "backchannel_logout_uri",
+  "jwks",
+  "jwks_uri",
+];
