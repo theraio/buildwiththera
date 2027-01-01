@@ -32,7 +32,7 @@ export default function TaskSheet({ task, onOpenChange }: TaskSheetProps) {
       onOpenChange={onOpenChange}
       title="Task details"
       description={`${shown.client.name} · ${TASK_STATUS_LABELS[shown.status]}`}
-      className="max-w-xl"
+      className="max-w-4xl"
       onCloseAutoFocus={handleCloseAutoFocus}
     >
       <TaskForm

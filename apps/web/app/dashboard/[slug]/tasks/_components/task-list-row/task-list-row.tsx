@@ -1,16 +1,10 @@
 "use client";
 
-import {
-  MAX_TASK_POSITION,
-  type TaskPriority,
-  type TaskStatus,
-} from "@thera/contracts/tasks";
+import type { TaskPriority } from "@thera/contracts/tasks";
 import { MessageSquareIcon } from "~/components/icons";
 import { ConditionalContainer, Select } from "~/components/ui";
-import {
-  TASK_PRIORITY_OPTIONS,
-  TASK_STATUS_OPTIONS,
-} from "~/app/dashboard/_constants/tasks";
+import { TASK_PRIORITY_OPTIONS } from "~/app/dashboard/_constants/tasks";
+import TaskStatusSelect from "~/app/dashboard/_components/task-status-select";
 import { useToast } from "~/hooks/use-toast";
 import { cn } from "~/utils/cn";
 import { DATE_FORMATS, formatDate, parseDateOnly } from "~/utils/date";
@@ -25,13 +19,10 @@ const COMPACT_SELECT =
 export default function TaskListRow({ task, onOpen }: TaskListRowProps) {
   const toast = useToast();
   const invalidate = useInvalidate();
-  const onSettled = {
+  const updateTask = trpc.task.update.useMutation({
     onSuccess: () => invalidate(trpc.task.list),
-    onError: (error: { message: string }) =>
-      toast.error(getErrorMessage(error.message)),
-  };
-  const updateTask = trpc.task.update.useMutation(onSettled);
-  const moveTask = trpc.task.move.useMutation(onSettled);
+    onError: (error) => toast.error(getErrorMessage(error.message)),
+  });
 
   function handleOpen() {
     onOpen(task.id);
@@ -41,25 +32,9 @@ export default function TaskListRow({ task, onOpen }: TaskListRowProps) {
     updateTask.mutate({ id: task.id, priority: priority as TaskPriority });
   }
 
-  // A new status puts the task at the bottom of that column; the server clamps the position.
-  function handleStatusChange(status: string) {
-    moveTask.mutate({
-      id: task.id,
-      status: status as TaskStatus,
-      position: MAX_TASK_POSITION,
-    });
-  }
-
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-3 py-2 md:grid-cols-[7.5rem_minmax(0,1fr)_auto_auto_6.5rem_3rem]">
-      <Select
-        aria-label={`Status of ${task.title}`}
-        value={task.status}
-        options={TASK_STATUS_OPTIONS}
-        onValueChange={handleStatusChange}
-        disabled={moveTask.isPending}
-        className={COMPACT_SELECT}
-      />
+      <TaskStatusSelect task={task} className={COMPACT_SELECT} />
       <button
         type="button"
         onClick={handleOpen}
