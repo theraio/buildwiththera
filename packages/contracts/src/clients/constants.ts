@@ -21,5 +21,5 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const MAX_EMAIL_LENGTH = 254;
 
-/** Slugs no client can have: the dashboard's own routes (`/dashboard/tasks`, `/dashboard/new`) live at the same level. */
-export const RESERVED_SLUGS: readonly string[] = ["tasks", "new"];
+/** Slugs no client can have: the dashboard's own routes (`/dashboard/tasks`, `/dashboard/new`, `/dashboard/leads`) live at the same level. */
+export const RESERVED_SLUGS: readonly string[] = ["tasks", "new", "leads"];
