@@ -68,6 +68,10 @@ export const trpcMocks = {
   taskUpdate: vi.fn(),
   taskMove: vi.fn(),
   taskDelete: vi.fn(),
+  githubStats: vi.fn(),
+  githubInstallationRepos: vi.fn(),
+  githubLink: vi.fn(),
+  githubUnlink: vi.fn(),
 };
 
 /** Clears every mock and gives each procedure a resolved default. */
@@ -82,6 +86,11 @@ export function resetTrpcMocks() {
   trpcMocks.taskGet.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.accessList.mockReturnValue({ data: undefined, isPending: true });
   trpcMocks.portalPages.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.githubStats.mockReturnValue({ data: undefined, isPending: true });
+  trpcMocks.githubInstallationRepos.mockReturnValue({
+    data: undefined,
+    isPending: true,
+  });
 }
 
 /** The module `vi.mock("~/widgets/trpc/client")` swaps in. */
@@ -158,6 +167,23 @@ export const trpcModuleMock = {
       },
       delete: {
         useMutation: createUseMutation((input) => trpcMocks.taskDelete(input)),
+      },
+    },
+    github: {
+      stats: {
+        useQuery: (...args: unknown[]) => trpcMocks.githubStats(...args),
+      },
+      installationRepos: {
+        useQuery: (...args: unknown[]) =>
+          trpcMocks.githubInstallationRepos(...args),
+      },
+      link: {
+        useMutation: createUseMutation((input) => trpcMocks.githubLink(input)),
+      },
+      unlink: {
+        useMutation: createUseMutation((input) =>
+          trpcMocks.githubUnlink(input),
+        ),
       },
     },
   },

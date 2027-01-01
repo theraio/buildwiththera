@@ -6,6 +6,7 @@ import {
   DescribedByForm,
   ProfileForm,
   RequiredDueForm,
+  RepoForm,
   RequiredPlanForm,
   ScheduleForm,
 } from "./mocks";
@@ -367,6 +368,65 @@ describe("Form", () => {
 
       expect(screen.getByRole("status")).toHaveTextContent("Up to 1 tag");
       expect(onValidChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("combobox field", () => {
+    it("names the trigger with its label and its own text, and links its description", async () => {
+      const user = userEvent.setup();
+      render(<RepoForm />);
+      const trigger = screen.getByRole("combobox", { name: /Repository/ });
+
+      expect(trigger).toHaveAttribute(
+        "aria-labelledby",
+        expect.stringMatching(new RegExp(`-label ${trigger.id}$`)),
+      );
+      expect(trigger).toHaveTextContent("Select a repository");
+      expect(trigger).toHaveAccessibleDescription(
+        "Only repositories the app can see.",
+      );
+
+      await user.click(trigger);
+      await user.click(screen.getByRole("option", { name: "acme/api" }));
+
+      expect(trigger).toHaveTextContent("acme/api");
+    });
+
+    it("submits the picked value", async () => {
+      const onSubmit = vi.fn();
+      const user = userEvent.setup();
+      render(<RepoForm onSubmit={onSubmit} />);
+
+      await user.click(screen.getByRole("combobox", { name: /Repository/ }));
+      await user.click(screen.getByRole("option", { name: "acme/web" }));
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() =>
+        expect(onSubmit).toHaveBeenCalledWith({ repo: "acme/web" }),
+      );
+    });
+
+    it("flags an unpicked field, links its error and focuses the trigger", async () => {
+      const onSubmit = vi.fn();
+      const user = userEvent.setup();
+      render(<RepoForm onSubmit={onSubmit} />);
+      const trigger = screen.getByRole("combobox", { name: /Repository/ });
+      const atFocus = recordFocus(trigger);
+
+      await user.click(screen.getByRole("button", { name: "Save" }));
+
+      await waitFor(() =>
+        expect(trigger).toHaveAttribute("aria-invalid", "true"),
+      );
+      expect(trigger).toHaveAccessibleDescription(
+        "Only repositories the app can see. Pick a repository.",
+      );
+      expect(trigger).toHaveFocus();
+      expect(atFocus.invalid).toBe("true");
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Pick a repository.",
+      );
+      expect(onSubmit).not.toHaveBeenCalled();
     });
   });
 });

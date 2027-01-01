@@ -25,6 +25,8 @@ import { getEmailService } from "./email/email.ts";
 import { getStorageConfig } from "./files/config.ts";
 import { createStorage } from "./files/storage.ts";
 import { createUploadHandler } from "./files/upload.ts";
+import { getGitHubConfig } from "./github/config.ts";
+import { createGitHub } from "./github/github-app.ts";
 import { RATE_LIMITS } from "./rate-limit/constants.ts";
 import { createRateLimitMiddleware } from "./rate-limit/middleware.ts";
 import { createRateLimiter } from "./rate-limit/rate-limit.ts";
@@ -58,10 +60,14 @@ export async function createApp(): Promise<Hono> {
   // `null` when S3 isn't configured outside production: uploads answer 503 then.
   const storageConfig = getStorageConfig();
   const storage = storageConfig ? createStorage(storageConfig) : null;
+  // `null` when the GitHub App isn't configured outside production: GitHub features answer 503.
+  const githubConfig = getGitHubConfig();
+  const github = githubConfig ? createGitHub(githubConfig) : null;
   const createContext = createContextFactory(
     auth,
     authConfig.ownerEmail,
     storage,
+    github,
   );
   const rateLimiter = createRateLimiter();
 

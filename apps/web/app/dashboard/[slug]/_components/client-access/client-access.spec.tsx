@@ -164,7 +164,7 @@ describe("ClientAccess", () => {
     );
   });
 
-  it("shows a failed removal in the dialog and puts focus back on Cancel", async () => {
+  it("shows a failed removal in the dialog and leaves focus on the Remove button", async () => {
     trpcMocks.accessRemove.mockRejectedValue(trpcError("access.notFound"));
     const user = userEvent.setup();
     render(<ClientAccess client={CLIENT} />);
@@ -180,11 +180,9 @@ describe("ClientAccess", () => {
     expect(
       await within(dialog).findByText(/That access entry doesn't exist/),
     ).toBeInTheDocument();
-    await waitFor(() =>
-      expect(
-        within(dialog).getByRole("button", { name: "Cancel" }),
-      ).toHaveFocus(),
-    );
+    expect(
+      within(dialog).getByRole("button", { name: "Remove access" }),
+    ).toHaveFocus();
   });
 
   it("ignores a second click on Remove while the first is pending", async () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { XIcon } from "~/components/icons";
 import DialogCore from "./dialog-core";
 import { DialogProps } from "./types";
@@ -8,7 +9,7 @@ import { DialogProps } from "./types";
 // A dialog holding a form should open on its first field instead.
 function focusFirstField(event: Event) {
   const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
-    "input:not([type=hidden]), textarea, select",
+    "input:not([type=hidden]), textarea, select, [role=combobox]",
   );
   if (!field) return;
   event.preventDefault();
@@ -23,14 +24,35 @@ function Dialog({
   children,
   className,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   "data-testid": dataTestId,
 }: DialogProps) {
+  // No Radix Trigger to give focus back to: remember what had it when the dialog opened.
+  const openerRef = useRef<Element | null>(null);
+
+  function handleOpenAutoFocus(event: Event) {
+    openerRef.current = document.activeElement;
+    (onOpenAutoFocus ?? focusFirstField)(event);
+  }
+
+  function handleCloseAutoFocus(event: Event) {
+    onCloseAutoFocus?.(event);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (event.defaultPrevented) return;
+    if (opener instanceof HTMLElement && opener.isConnected) {
+      event.preventDefault();
+      opener.focus();
+    }
+  }
+
   return (
     <DialogCore open={open} onOpenChange={onOpenChange}>
       <DialogCore.Content
         className={className}
         data-testid={dataTestId}
-        onOpenAutoFocus={onOpenAutoFocus ?? focusFirstField}
+        onOpenAutoFocus={handleOpenAutoFocus}
+        onCloseAutoFocus={handleCloseAutoFocus}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">

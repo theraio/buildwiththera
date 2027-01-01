@@ -26,6 +26,7 @@ function createContext(overrides: Partial<Context> = {}): Context {
     user: null,
     ownerEmail: OWNER.email,
     storage: null,
+    github: null,
     resHeaders: new Headers(),
     ...overrides,
   };

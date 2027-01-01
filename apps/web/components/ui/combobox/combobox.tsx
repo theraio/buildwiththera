@@ -23,6 +23,10 @@ function Combobox(props: ComboboxProps) {
     side,
     align = "start",
     sideOffset,
+    id,
+    "aria-labelledby": ariaLabelledBy,
+    "aria-describedby": ariaDescribedBy,
+    "aria-invalid": ariaInvalid,
     "data-testid": dataTestId,
   } = props;
 
@@ -77,6 +81,10 @@ function Combobox(props: ComboboxProps) {
       <ComboboxCore.Trigger
         type="button"
         role="combobox"
+        id={id}
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
         aria-expanded={internalOpen}
         disabled={disabled}
         className={cn(comboboxTriggerVariants({ disabled }), className)}

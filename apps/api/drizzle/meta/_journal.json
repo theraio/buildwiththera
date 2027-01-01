@@ -43,6 +43,13 @@
       "when": 1798696395804,
       "tag": "0005_create_otp_send_table",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798707716719,
+      "tag": "0006_create_github_repo_table",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,7 @@
 import { accessRouter } from "../access/access.ts";
 import { clientRouter } from "../clients/clients.ts";
 import { fileRouter } from "../files/files.ts";
+import { githubRouter } from "../github/github.ts";
 import { healthRouter } from "../health/health.ts";
 import { meRouter } from "../me/me.ts";
 import { pageRouter } from "../pages/pages.ts";
@@ -12,6 +13,7 @@ export const appRouter = router({
   access: accessRouter,
   client: clientRouter,
   file: fileRouter,
+  github: githubRouter,
   health: healthRouter,
   me: meRouter,
   page: pageRouter,

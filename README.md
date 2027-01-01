@@ -71,13 +71,24 @@ Run these from the repo root; they fan out to every workspace package (`pnpm -r`
 
 Storybook, Chromatic and watch-mode tests live in the web app: `pnpm --filter @thera/web storybook` (port 6006), `... chromatic`, `... test:watch`.
 
+### 🐳 Running the whole stack locally
+
+```bash
+cp .env.example .env   # POSTGRES_PASSWORD is the only value you need
+pnpm docker:dev        # db → migrate → api → web at http://localhost:3000 (API on :3001)
+```
+
+`docker-compose.dev.yml` layers on top of the production file: no alfred `live` network, ports published on localhost, the API in development mode (Google/SMTP/S3/GitHub are optional and turn off when unset), client sign-in codes printed to `docker compose logs api`, and a throwaway `db-dev-data` volume. `pnpm docker:dev:down` stops it; `pnpm docker:dev:reset` also wipes that local database. Production never loads this file.
+
 ### 🐳 Deploying with Docker
 
 ```bash
-cp .env.example .env         # fill in the production values
-docker volume create thera_db-data   # once: the database lives in this external volume, so `down -v` can't delete it
-docker compose up -d --build # db → migrate → api (healthy) → web; alfred's Caddy serves it at https://buildwiththera.com
+cp .env.example .env   # fill in the production values
+pnpm docker:volume     # once: the database lives in the external thera_db-data volume, so `down -v` can't delete it
+pnpm docker:up         # docker compose up -d --build: db → migrate → api (healthy) → web; alfred's Caddy serves it at https://buildwiththera.com
 ```
+
+`pnpm docker:logs` follows the API and web logs; `pnpm docker:down` stops the stack.
 
 The Dockerfiles live at `apps/web/Dockerfile` and `apps/api/Dockerfile`; the build context is the repo root (Compose handles it). `NEXT_PUBLIC_*` values are baked in at build time, so rebuild after changing them. The rest (`RESEND_*`, `CONTACT_EMAIL_*`) are read from `.env` when the container starts; the web gets only the variables listed under its `environment` in `docker-compose.yml`, never the database credentials. The web container publishes no port: it joins alfred's `live` Docker network as `thera-web`, and alfred's Caddy proxies `buildwiththera.com` to it (`deploy/Caddyfile` in the alfred repo). The API (`thera-api:3001`) and Postgres are not on `live`: the web reaches the API over the project's default network, and the database only publishes `127.0.0.1:5432` on the host (for local tools).
 
