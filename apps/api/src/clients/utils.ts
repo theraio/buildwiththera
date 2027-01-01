@@ -2,7 +2,15 @@ import { RESERVED_SLUGS } from "@thera/contracts/clients";
 import { like, or, eq } from "drizzle-orm";
 import type { Database } from "../db/client.ts";
 import { client } from "../db/schemas/client.ts";
-import { FALLBACK_SLUG, MAX_SLUG_BASE_LENGTH } from "./constants.ts";
+import { page } from "../db/schemas/page.ts";
+import {
+  FALLBACK_SLUG,
+  MAX_SLUG_BASE_LENGTH,
+  TEMPLATE_PAGES,
+} from "./constants.ts";
+
+/** The handle `db.transaction` passes to its callback. */
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 /**
  * Turns a name into a slug: lowercase ASCII letters and digits joined by single hyphens
@@ -48,4 +56,29 @@ export async function getAvailableSlug(
   let suffix = 2;
   while (taken.has(`${base}-${suffix}`)) suffix++;
   return `${base}-${suffix}`;
+}
+
+/**
+ * Inserts a client and its template pages. Run it inside a transaction so they go in together or not at all.
+ *
+ * @param tx - The transaction.
+ * @param values - The client's name, contact email and the slug from `getAvailableSlug`.
+ * @returns The client and its pages, in template order.
+ */
+export async function insertClientWithPages(
+  tx: Transaction,
+  values: { name: string; contactEmail: string; slug: string },
+) {
+  const [created] = await tx.insert(client).values(values).returning();
+  const pages = await tx
+    .insert(page)
+    .values(
+      TEMPLATE_PAGES.map((template, position) => ({
+        ...template,
+        clientId: created.id,
+        position,
+      })),
+    )
+    .returning();
+  return { client: created, pages };
 }
