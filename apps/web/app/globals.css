@@ -243,8 +243,8 @@
   --color-destructive-foreground: var(--color-gray-900);
 }
 
-/* The landing is always dark; keep overscroll from flashing the light page. */
-:root:has([data-surface="landing"]) {
+/* The landing and login are always dark; keep overscroll from flashing the light page. */
+:root:has([data-surface="landing"], [data-surface="login"]) {
   background: var(--color-gray-900);
   scrollbar-color: var(--color-gray-700) var(--color-gray-900);
 }

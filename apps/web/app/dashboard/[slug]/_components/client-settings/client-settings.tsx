@@ -30,14 +30,14 @@ export default function ClientSettings({ slug }: ClientSettingsProps) {
   }
 
   return (
-    <div className="flex max-w-xl flex-col gap-8">
+    <div className="flex max-w-xl flex-col gap-10">
       <section
         aria-labelledby="client-details-heading"
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5 border-t border-border pt-8 first:border-t-0 first:pt-0"
       >
         <h2
           id="client-details-heading"
-          className="text-sm font-semibold text-foreground"
+          className="text-base font-semibold text-foreground"
         >
           Details
         </h2>
@@ -45,11 +45,11 @@ export default function ClientSettings({ slug }: ClientSettingsProps) {
       </section>
       <section
         aria-labelledby="client-access-heading"
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5 border-t border-border pt-8 first:border-t-0 first:pt-0"
       >
         <h2
           id="client-access-heading"
-          className="text-sm font-semibold text-foreground"
+          className="text-base font-semibold text-foreground"
         >
           Client access
         </h2>
@@ -61,7 +61,7 @@ export default function ClientSettings({ slug }: ClientSettingsProps) {
       >
         <h2
           id="client-danger-heading"
-          className="text-sm font-semibold text-foreground"
+          className="text-base font-semibold text-foreground"
         >
           Danger zone
         </h2>
