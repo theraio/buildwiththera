@@ -11,6 +11,7 @@ export { default as FileTextIcon } from "./file-text";
 export { default as FilterIcon } from "./filter";
 export { default as GitBranchIcon } from "./git-branch";
 export { default as GripVerticalIcon } from "./grip-vertical";
+export { default as LinkIcon } from "./link";
 export { default as ListChecksIcon } from "./list-checks";
 export { default as ListIcon } from "./list";
 export { default as MenuIcon } from "./menu";

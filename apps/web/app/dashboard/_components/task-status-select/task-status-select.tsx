@@ -1,8 +1,13 @@
 "use client";
 
-import { MAX_TASK_POSITION, type TaskStatus } from "@thera/contracts/tasks";
+import {
+  MAX_TASK_POSITION,
+  TASK_STATUSES,
+  type TaskStatus,
+} from "@thera/contracts/tasks";
 import { Select } from "~/components/ui";
-import { TASK_STATUS_OPTIONS } from "~/app/dashboard/_constants/tasks";
+import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
+import TaskStatusDot from "~/app/dashboard/_components/task-status-dot";
 import { useToast } from "~/hooks/use-toast";
 import { getErrorMessage } from "~/utils/error-message";
 import { trpc, useInvalidate } from "~/widgets/trpc/client";
@@ -28,11 +33,21 @@ export default function TaskStatusSelect({
     });
   }
 
+  const options = TASK_STATUSES.map((status) => ({
+    value: status,
+    label: (
+      <span className="flex items-center gap-2">
+        <TaskStatusDot status={status} />
+        {TASK_STATUS_LABELS[status]}
+      </span>
+    ),
+  }));
+
   return (
     <Select
       aria-label={`Status of ${task.title}`}
       value={task.status}
-      options={TASK_STATUS_OPTIONS}
+      options={options}
       onValueChange={handleStatusChange}
       disabled={moveTask.isPending}
       className={className}

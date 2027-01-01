@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSelectedTask } from "~/app/dashboard/_hooks/use-selected-task";
 import TaskSheet from "~/app/dashboard/_components/task-sheet";
 import { getErrorMessage } from "~/utils/error-message";
 import { trpc } from "~/widgets/trpc/client";
@@ -9,7 +10,7 @@ import TaskGroup from "~/app/dashboard/tasks/_components/task-group";
 
 export default function MyTasks() {
   const { data: tasks, isPending, error } = trpc.task.list.useQuery({});
-  const [selectedId, setSelectedId] = useState<string>();
+  const [selectedId, setSelectedId] = useSelectedTask();
   // Read once on mount: the groups are for the day the page was opened on.
   const [now] = useState(() => new Date());
 

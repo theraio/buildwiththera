@@ -8,6 +8,7 @@ import {
 import { useId } from "react";
 import { TASK_STATUS_LABELS } from "~/app/dashboard/_constants/tasks";
 import { cn } from "~/utils/cn";
+import TaskStatusDot from "~/app/dashboard/_components/task-status-dot";
 import AddTaskForm from "~/app/dashboard/[slug]/tasks/_components/add-task-form";
 import SortableTaskRow from "~/app/dashboard/[slug]/tasks/_components/sortable-task-row";
 import type { TaskListGroupProps } from "./types";
@@ -32,8 +33,9 @@ export default function TaskListGroup({
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
       <h2
         id={headingId}
-        className="flex items-baseline gap-2 px-1 text-sm font-semibold text-foreground"
+        className="flex items-center gap-2 px-1 text-sm font-semibold text-foreground"
       >
+        <TaskStatusDot status={status} />
         {TASK_STATUS_LABELS[status]}
         <span className="text-xs font-normal text-muted-foreground tabular-nums">
           {taskIds.length}

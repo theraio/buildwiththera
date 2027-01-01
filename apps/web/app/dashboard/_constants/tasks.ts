@@ -1,6 +1,5 @@
 import {
   TASK_PRIORITIES,
-  TASK_STATUSES,
   type TaskPriority,
   type TaskStatus,
 } from "@thera/contracts/tasks";
@@ -30,12 +29,6 @@ export const TASK_PRIORITY_BADGE_VARIANTS: Record<
   high: "primary",
 };
 
-/** The columns, as options for a status menu. */
-export const TASK_STATUS_OPTIONS = TASK_STATUSES.map((status) => ({
-  value: status,
-  label: TASK_STATUS_LABELS[status],
-}));
-
 /** The priorities, highest first, as options for a priority menu. */
 export const TASK_PRIORITY_OPTIONS = [...TASK_PRIORITIES]
   .reverse()
@@ -43,3 +36,15 @@ export const TASK_PRIORITY_OPTIONS = [...TASK_PRIORITIES]
     value: priority,
     label: TASK_PRIORITY_LABELS[priority],
   }));
+
+// A marker beside the status name, never the text colour: lime, orange and blue miss AA as text.
+export const TASK_STATUS_DOT_CLASSES: Record<TaskStatus, string> = {
+  backlog: "bg-gray-400",
+  todo: "bg-foreground",
+  in_progress: "bg-blue-500",
+  review: "bg-violet-500",
+  done: "bg-success-500",
+};
+
+/** The search param that holds the open task, so its URL can be shared. */
+export const TASK_QUERY_PARAM = "id";
