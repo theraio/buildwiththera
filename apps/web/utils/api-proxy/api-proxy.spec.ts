@@ -1,5 +1,9 @@
 import { COMMON_ERRORS } from "@thera/contracts/common";
-import { API_PATHS, PROXY_PATHS } from "@thera/contracts/routes";
+import {
+  API_PATHS,
+  FORWARDED_FETCH_MODE_HEADER,
+  PROXY_PATHS,
+} from "@thera/contracts/routes";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApiProxy } from "./api-proxy";
 import { API_PROXY } from "./constants";
@@ -46,6 +50,20 @@ describe("API proxy route", () => {
     );
     expect(init.method).toBe("GET");
     expect(init.body).toBeUndefined();
+  });
+
+  it("passes the browser's fetch mode on, since fetch overwrites sec-fetch-mode", async () => {
+    await GET(
+      new Request("http://web.test/api/trpc/health.ping", {
+        headers: {
+          "sec-fetch-mode": "navigate",
+          [FORWARDED_FETCH_MODE_HEADER]: "forged",
+        },
+      }),
+    );
+
+    const headers = new Headers(getForwardedRequest().init.headers);
+    expect(headers.get(FORWARDED_FETCH_MODE_HEADER)).toBe("navigate");
   });
 
   it("forwards the request's cookies to the API", async () => {

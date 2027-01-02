@@ -20,6 +20,7 @@ import {
 import { hasSessionCookie } from "./auth/utils/session-cookie.ts";
 import { createAuth } from "./auth/utils/better-auth.ts";
 import { getAuthConfig } from "./auth/utils/config.ts";
+import { withClientFetchMode } from "./auth/utils/fetch-mode.ts";
 import { getMcpResource } from "./auth/utils/mcp-resource.ts";
 import { withMinimumDuration } from "./auth/utils/min-duration.ts";
 import { getSessionUser } from "./auth/utils/session-user.ts";
@@ -127,15 +128,16 @@ export async function createApp(): Promise<Hono> {
   // Better Auth's routes (Google sign-in and its callback, session, sign-out).
   const handleAuth = (ctx: Context) => {
     const path = new URL(ctx.req.url).pathname;
+    const request = withClientFetchMode(ctx.req.raw);
     // Around the whole handler: Better Auth's own `after` hook never runs when a `before` hook
     // answers or throws.
     return OTP_ROUTES.has(path)
       ? withMinimumDuration(
           OTP_MIN_RESPONSE_MS,
-          () => auth.handler(ctx.req.raw),
+          () => auth.handler(request),
           warnSlowOtpRoute.bind(null, path),
         )
-      : auth.handler(ctx.req.raw);
+      : auth.handler(request);
   };
   app.on(["GET", "POST"], AUTH_ROUTES, handleAuth);
   // The provider's discovery documents at the root (the web proxies them from its own root).

@@ -1,3 +1,5 @@
+import { FORWARDED_FETCH_MODE_HEADER } from "@thera/contracts/routes";
+
 export const API_PROXY = {
   // Hop-by-hop and length/encoding headers describe a single connection, so the proxy lets `fetch`
   // set its own instead of copying them across.
@@ -19,6 +21,7 @@ export const API_PROXY = {
   // Whatever the client sends here is untrusted: the proxy drops it and sets `x-forwarded-for` itself.
   clientForwardingHeaders: [
     "forwarded",
+    FORWARDED_FETCH_MODE_HEADER,
     "x-forwarded-for",
     "x-forwarded-host",
     "x-forwarded-proto",

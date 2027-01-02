@@ -32,3 +32,8 @@ export const MAX_TRPC_BODY_BYTES = 4 * 1024 * 1024;
 
 // Most calls in one batched tRPC request.
 export const MAX_BATCH_SIZE = 10;
+
+// The browser's `Sec-Fetch-Mode`, passed from the web proxy to the API under this name: the proxy's
+// own `fetch` always sends `sec-fetch-mode: cors`, which would make every browser navigation look
+// like a script call (Better Auth then answers redirects as JSON instead of a 302).
+export const FORWARDED_FETCH_MODE_HEADER = "x-forwarded-sec-fetch-mode";

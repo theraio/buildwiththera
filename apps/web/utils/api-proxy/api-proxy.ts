@@ -1,5 +1,5 @@
 import { COMMON_ERRORS } from "@thera/contracts/common";
-import { joinPath } from "@thera/contracts/routes";
+import { FORWARDED_FETCH_MODE_HEADER, joinPath } from "@thera/contracts/routes";
 import { API_PROXY } from "./constants";
 import { getApiUrl } from "./utils";
 
@@ -119,6 +119,8 @@ export function createApiProxy(
     ]);
     const clientIp = getClientIp(request.headers);
     if (clientIp) headers.set("x-forwarded-for", clientIp);
+    const fetchMode = request.headers.get("sec-fetch-mode");
+    if (fetchMode) headers.set(FORWARDED_FETCH_MODE_HEADER, fetchMode);
 
     // Outside the try: a missing `API_URL` is a misconfiguration, so it fails loudly.
     const url = `${joinPath(getApiUrl(apiPath), pathname.slice(proxyPath.length))}${search}`;
