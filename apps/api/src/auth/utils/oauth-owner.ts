@@ -7,6 +7,7 @@ import {
 import {
   JWT_TOKEN_PATH,
   OAUTH_ALLOWED_REDIRECT_URIS,
+  OAUTH_ALLOWED_TOKEN_AUTH_METHODS,
   OAUTH_FORBIDDEN_REGISTER_FIELDS,
   OAUTH_GRANT_PATHS,
   OAUTH_REGISTER_PATH,
@@ -58,16 +59,18 @@ export function ownerOnlyOAuth(ownerEmail: string | null): BetterAuthPlugin {
           handler: createAuthMiddleware(async (ctx) => {
             const body = (ctx.body ?? {}) as Record<string, unknown>;
             const uris = body.redirect_uris;
-            // Anonymous registrations stay public clients with nothing but the callback.
+            // Anonymous registrations get nothing but the callback: no extra redirects or keys.
             const extras = OAUTH_FORBIDDEN_REGISTER_FIELDS.some(
               (field) => body[field] !== undefined,
             );
-            const publicClient =
-              body.token_endpoint_auth_method === undefined ||
-              body.token_endpoint_auth_method === "none";
+            const method = body.token_endpoint_auth_method;
+            const allowedMethod =
+              method === undefined ||
+              (typeof method === "string" &&
+                OAUTH_ALLOWED_TOKEN_AUTH_METHODS.includes(method));
             const allowed =
               !extras &&
-              publicClient &&
+              allowedMethod &&
               Array.isArray(uris) &&
               uris.length > 0 &&
               uris.every(

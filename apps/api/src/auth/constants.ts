@@ -90,3 +90,11 @@ export const OAUTH_FORBIDDEN_REGISTER_FIELDS: readonly string[] = [
   "jwks",
   "jwks_uri",
 ];
+
+// How a registered client may authenticate at the token endpoint. claude.ai registers as a
+// confidential client (`client_secret_post`); `private_key_jwt` stays out, since it needs client keys.
+export const OAUTH_ALLOWED_TOKEN_AUTH_METHODS: readonly string[] = [
+  "none",
+  "client_secret_post",
+  "client_secret_basic",
+];

@@ -122,6 +122,27 @@ describe("discovery", () => {
 });
 
 describe("dynamic client registration", () => {
+  it.each(["client_secret_post", "client_secret_basic"])(
+    "registers a confidential client (%s) for claude.ai's callback",
+    async (method) => {
+      const res = await request(authUrl("/oauth2/register"), {
+        method: "POST",
+        body: {
+          client_name: "Claude",
+          redirect_uris: [CALLBACK],
+          token_endpoint_auth_method: method,
+          grant_types: ["authorization_code", "refresh_token"],
+          response_types: ["code"],
+        },
+      });
+
+      expect(res.status).toBe(201);
+      expect(await res.json()).toEqual(
+        expect.objectContaining({ client_secret: expect.any(String) }),
+      );
+    },
+  );
+
   it("registers a public client for claude.ai's callback", async () => {
     const res = await register([CALLBACK]);
 
@@ -153,8 +174,8 @@ describe("dynamic client registration", () => {
 
   it.each([
     [
-      "a confidential client",
-      { token_endpoint_auth_method: "client_secret_basic" },
+      "key-based client auth",
+      { token_endpoint_auth_method: "private_key_jwt" },
     ],
     [
       "a logout redirect",
