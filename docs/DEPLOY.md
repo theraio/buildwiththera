@@ -115,11 +115,22 @@ Keep the private key out of the repository and logs. To revoke access, delete th
 
 ## Deploy
 
-On the VPS, from the repo root:
+On the VPS, from the repo root, after adding any new variables to `.env`:
 
 ```bash
-git pull && docker compose up -d --build
+deploy/deploy.sh --check   # optional: only checks .env and the host
+deploy/deploy.sh
 ```
+
+The script:
+
+1. Checks the host (docker, the `thera_db-data` volume, alfred's network) and `.env` (every variable the API needs in production, a 32+ character `BETTER_AUTH_SECRET`, an https `BETTER_AUTH_URL`). It stops before touching anything if one is missing.
+2. Fast-forwards `main` (it refuses if the tree has local changes).
+3. Builds the images while the current version keeps serving, then starts the new one.
+4. Waits for `migrate` to succeed and `api` to be healthy, printing the logs if either fails.
+5. Smoke-tests the public origin through Caddy: `/api/health` (200), the two OAuth discovery documents (200), and `POST /api/mcp` without a token (401).
+
+On failure it prints the rollback command (`git checkout <previous> && docker compose up -d --build`). Migrations aren't rolled back, so check them before going back past one. By hand, the deploy is still `git pull && docker compose up -d --build`.
 
 Order is `db` → `migrate` → `api` (healthy) → `web`; `backup` starts after `db` and runs one backup immediately, then every `BACKUP_INTERVAL_SECONDS`. To deploy only part of the stack, name the services, e.g. `docker compose up -d --build web`.
 
